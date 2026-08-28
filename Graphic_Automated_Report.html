@@ -32,11 +32,16 @@
 
         .search-container { width: 100%; max-width: 500px; margin-bottom: 15px; }
         .search-container input { width: 100%; box-sizing: border-box; }
-        .remark-col { width: 45%; }
+        .remark-col { width: 42%; }
         mark { background-color: #ffeb3b; color: #000; padding: 0 3px; border-radius: 3px; font-weight: bold; }
         .stats { margin-top: 10px; font-size: 15px; font-weight: bold; color: #2c3e50; }
         
-        #dashboard { display: none; } /* Hidden until file is uploaded */
+        /* Copy Button Styles */
+        .copy-btn { background: #f0f4f8; border: 1px solid #d1d8dd; border-radius: 6px; padding: 6px 10px; cursor: pointer; color: #2c3e50; font-size: 16px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; width: 100%; }
+        .copy-btn:hover { background: #3498db; border-color: #3498db; color: white; }
+        .copy-btn.copied { background: #2ecc71; border-color: #2ecc71; color: white; }
+
+        #dashboard { display: none; }
     </style>
 </head>
 <body>
@@ -69,7 +74,8 @@
                 <table id="reportTable">
                     <thead>
                         <tr>
-                            <th style="width: 7%;">Zone</th>
+                            <th style="width: 5%; text-align: center;">Share</th>
+                            <th style="width: 6%;">Zone</th>
                             <th style="width: 14%;">Classification</th>
                             <th style="width: 6%;">Div.</th>
                             <th style="width: 14%;">Date Time</th>
@@ -90,13 +96,21 @@
 
         function formatCell(v) {
             if (v instanceof Date) {
-                // Ensure date and time extracts accurately 
                 let yyyy = v.getUTCFullYear();
                 let mon = String(v.getUTCMonth() + 1).padStart(2, '0');
                 let dd = String(v.getUTCDate()).padStart(2, '0');
                 let hh = String(v.getUTCHours()).padStart(2, '0');
                 let mm = String(v.getUTCMinutes()).padStart(2, '0');
                 return `${yyyy}-${mon}-${dd} ${hh}:${mm}`;
+            }
+            if (typeof v === 'number' && v > 40000 && v < 60000) {
+                 let dt = new Date(Math.round((v - 25569) * 86400 * 1000));
+                 let yyyy = dt.getUTCFullYear();
+                 let mon = String(dt.getUTCMonth() + 1).padStart(2, '0');
+                 let dd = String(dt.getUTCDate()).padStart(2, '0');
+                 let hh = String(dt.getUTCHours()).padStart(2, '0');
+                 let mm = String(dt.getUTCMinutes()).padStart(2, '0');
+                 if (v % 1 !== 0) return `${yyyy}-${mon}-${dd} ${hh}:${mm}`;
             }
             return (v || "").toString().trim();
         }
@@ -111,11 +125,8 @@
             reader.onload = function(event) {
                 try {
                     const data = new Uint8Array(event.target.result);
-                    // Use cellDates: true so SheetJS creates javascript Date Objects instead of formatted strings
                     const workbook = XLSX.read(data, {type: 'array', cellDates: true});
                     const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-                    
-                    // Use raw: true so we receive the raw Javascript Date objects
                     const rawData = XLSX.utils.sheet_to_json(worksheet, {header: 1, defval: "", raw: true});
                     
                     let headerRowIndex = -1;
@@ -228,6 +239,24 @@
             renderTable(filteredData, searchInput);
         }
 
+        // WhatsApp specific copying function
+        function copyToWhatsApp(btn) {
+            const textToCopy = btn.getAttribute('data-share-text');
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '✅';
+                btn.classList.add('copied');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                alert("Failed to copy. Your browser might not support this feature.");
+            });
+        }
+
         function renderTable(data, searchInput) {
             const tbody = document.getElementById('tableBody');
             document.getElementById('recordCount').textContent = `Showing ${data.length} records`;
@@ -235,7 +264,7 @@
             tbody.innerHTML = "";
 
             if (data.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">No matching records found.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;">No matching records found.</td></tr>';
                 return;
             }
 
@@ -245,6 +274,12 @@
                 const tr = document.createElement('tr');
                 let remarksHtml = row['Remarks'];
                 
+                // Format the text specifically for WhatsApp (using asterisks for bolding)
+                const shareText = `🚨 *ICMS Asset Failure*\n\n*Zone:* ${row['Zone']}\n*Classification:* ${row['Classification']}\n*Division:* ${row['Div.'] || 'N/A'}\n*Date Time:* ${row['Start Date Time'] || 'N/A'}\n*Duration:* ${row['Duration'] || 'N/A'}\n\n*Remarks:*\n${row['Remarks']}`;
+                
+                // Escape quotes so it doesn't break the HTML attribute
+                const escapedShareText = shareText.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                
                 if (searchInput) {
                     const escapedSearchText = searchInput.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                     const regex = new RegExp(`(${escapedSearchText})`, "gi");
@@ -252,6 +287,9 @@
                 }
 
                 tr.innerHTML = `
+                    <td style="text-align: center; vertical-align: middle;">
+                        <button class="copy-btn" title="Copy for WhatsApp" data-share-text="${escapedShareText}" onclick="copyToWhatsApp(this)">📋</button>
+                    </td>
                     <td style="font-weight: bold; color: #3498db;">${row['Zone']}</td>
                     <td><span style="background: #eef2f5; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: #e67e22;">${row['Classification']}</span></td>
                     <td>${row['Div.']}</td>
