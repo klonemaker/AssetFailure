@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICMS Graphic Report Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f4f7f6; color: #333; }
+        .container { background-color: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; table-layout: fixed; }
+        th, td { border: 1px solid #e0e0e0; padding: 12px; text-align: left; vertical-align: top; word-wrap: break-word; font-size: 14px; }
+        th { background-color: #2c3e50; color: white; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        
+        .upload-section { background: #eef2f5; padding: 20px; border-radius: 8px; border: 1px dashed #d1d8dd; margin-bottom: 25px; display: flex; align-items: center; gap: 20px; }
+        input[type="text"], input[type="file"] { padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; outline: none; transition: border-color 0.3s; }
+        input[type="text"]:focus { border-color: #3498db; box-shadow: 0 0 5px rgba(52, 152, 219, 0.3); }
+        
+        /* Graphic Zone Selector (Grid) */
+        .selector-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; color: #2c3e50; border-bottom: 2px solid #e0e0e0; padding-bottom: 5px;}
+        .zone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 10px; margin-bottom: 25px; }
+        .zone-btn { background-color: #ffffff; border: 2px solid #d1d8dd; color: #555; padding: 12px 5px; text-align: center; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .zone-btn:hover { border-color: #3498db; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(52, 152, 219, 0.15); color: #3498db; }
+        .zone-btn.active { background-color: #3498db; color: #ffffff; border-color: #2980b9; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); transform: none; }
+
+        /* Alternate Classification Selector (Pills) */
+        .class-pills { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 25px; }
+        .class-pill { background-color: #ffffff; border: 2px solid #d1d8dd; color: #555; padding: 8px 18px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .class-pill:hover { border-color: #e67e22; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(230, 126, 34, 0.15); color: #e67e22;}
+        .class-pill.active { background-color: #e67e22; color: #ffffff; border-color: #d35400; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); transform: none; }
+
+        .search-container { width: 100%; max-width: 500px; margin-bottom: 15px; }
+        .search-container input { width: 100%; box-sizing: border-box; }
+        .remark-col { width: 45%; }
+        mark { background-color: #ffeb3b; color: #000; padding: 0 3px; border-radius: 3px; font-weight: bold; }
+        .stats { margin-top: 10px; font-size: 15px; font-weight: bold; color: #2c3e50; }
+        
+        #dashboard { display: none; } /* Hidden until file is uploaded */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="margin-top: 0; color: #2c3e50;">ICMS Asset Failures - Interactive Dashboard</h2>
+        
+        <div class="upload-section" id="uploadSection">
+            <div>
+                <label for="fileUpload" style="font-weight: bold; display: block; margin-bottom: 8px;">Upload Original ICMS File (.xlsx, .csv):</label>
+                <input type="file" id="fileUpload" accept=".xlsx, .xls, .csv" />
+            </div>
+            <div id="loadingStatus" style="font-weight: bold; color: #e67e22;"></div>
+        </div>
+
+        <div id="dashboard">
+            <div class="selector-title">Filter by Railway Zone</div>
+            <div id="zoneContainer" class="zone-grid">
+                <!-- Zone buttons injected here -->
+            </div>
+
+            <div class="selector-title">Filter by Asset Classification</div>
+            <div id="classContainer" class="class-pills">
+                <!-- Classification pills injected here -->
+            </div>
+
+            <div class="selector-title">Search Failures</div>
+            <div class="search-container">
+                <input type="text" id="searchBar" placeholder="Type to highlight and filter remarks..." onkeyup="applyFilters()" />
+            </div>
+
+            <div class="stats" id="recordCount">Records found: 0</div>
+            
+            <div style="max-height: 600px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 10px;">
+                <table id="reportTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 7%;">Zone</th>
+                            <th style="width: 14%;">Classification</th>
+                            <th style="width: 6%;">Div.</th>
+                            <th style="width: 14%;">Date Time</th>
+                            <th style="width: 8%;">Duration</th>
+                            <th class="remark-col">Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let globalData = [];
+        let currentZone = "All";
+        let currentClass = "All";
+
+        document.getElementById('fileUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            document.getElementById('loadingStatus').textContent = 'Processing file...';
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const data = new Uint8Array(event.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rawData = XLSX.utils.sheet_to_json(worksheet, {header: 1, defval: "", raw: false});
+                    
+                    let headerRowIndex = -1;
+                    let headers = [];
+
+                    for (let i = 0; i < rawData.length; i++) {
+                        const rowStr = rawData[i].map(v => (v||"").toString().trim().toLowerCase());
+                        if (rowStr.includes("zone") && rowStr.includes("classification") && rowStr.includes("remarks")) {
+                            headerRowIndex = i;
+                            headers = rawData[i].map(h => (h||"").toString().trim());
+                            break;
+                        }
+                    }
+
+                    if (headerRowIndex === -1) {
+                        alert("Could not detect standard column headers.");
+                        document.getElementById('loadingStatus').textContent = 'Invalid format.';
+                        return;
+                    }
+
+                    globalData = [];
+                    for (let i = headerRowIndex + 1; i < rawData.length; i++) {
+                        const rowArr = rawData[i];
+                        let rowObj = {};
+                        for (let j = 0; j < headers.length; j++) {
+                            if (headers[j]) rowObj[headers[j]] = rowArr[j];
+                        }
+
+                        const zone = (rowObj['Zone'] || "").toString().trim();
+                        const cls = (rowObj['Classification'] || "").toString().trim();
+                        const remarks = (rowObj['Remarks'] || "").toString().trim();
+
+                        if (zone && cls && remarks) {
+                            globalData.push({
+                                'Zone': zone,
+                                'Classification': cls,
+                                'Div.': (rowObj['Div.'] || "").toString().trim(),
+                                'Start Date Time': (rowObj['Start Date Time'] || "").toString().trim(),
+                                'Duration': (rowObj['Duration'] || "").toString().trim(),
+                                'Remarks': remarks
+                            });
+                        }
+                    }
+
+                    document.getElementById('uploadSection').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'block';
+                    
+                    renderSelectors();
+                    applyFilters();
+
+                } catch (error) {
+                    document.getElementById('loadingStatus').textContent = 'Error processing file.';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+        function renderSelectors() {
+            const zones = new Set();
+            const classifications = new Set();
+
+            globalData.forEach(row => {
+                if (row['Zone']) zones.add(row['Zone']);
+                if (row['Classification']) classifications.add(row['Classification']);
+            });
+
+            // Build Zone Grid
+            let zHtml = `<div class="zone-btn active" onclick="setZone('All', this)">All</div>`;
+            Array.from(zones).sort().forEach(z => {
+                zHtml += `<div class="zone-btn" onclick="setZone('${z}', this)">${z}</div>`;
+            });
+            document.getElementById('zoneContainer').innerHTML = zHtml;
+
+            // Build Classification Pills
+            let cHtml = `<div class="class-pill active" onclick="setClass('All', this)">All Classifications</div>`;
+            Array.from(classifications).sort().forEach(c => {
+                cHtml += `<div class="class-pill" onclick="setClass('${c}', this)">${c}</div>`;
+            });
+            document.getElementById('classContainer').innerHTML = cHtml;
+        }
+
+        function setZone(val, element) {
+            currentZone = val;
+            document.querySelectorAll('.zone-btn').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            applyFilters();
+        }
+
+        function setClass(val, element) {
+            currentClass = val;
+            document.querySelectorAll('.class-pill').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const searchInput = document.getElementById('searchBar').value.trim();
+            const searchText = searchInput.toLowerCase();
+
+            const filteredData = globalData.filter(row => {
+                const remarks = row['Remarks'].toLowerCase();
+                const matchSearch = searchText === "" || remarks.includes(searchText);
+                const matchZone = currentZone === "All" || row['Zone'] === currentZone;
+                const matchClass = currentClass === "All" || row['Classification'] === currentClass;
+
+                return matchSearch && matchZone && matchClass;
+            });
+
+            renderTable(filteredData, searchInput);
+        }
+
+        function renderTable(data, searchInput) {
+            const tbody = document.getElementById('tableBody');
+            document.getElementById('recordCount').textContent = `Showing ${data.length} records`;
+            
+            tbody.innerHTML = "";
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">No matching records found.</td></tr>';
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                let remarksHtml = row['Remarks'];
+                
+                if (searchInput) {
+                    const escapedSearchText = searchInput.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+                    const regex = new RegExp(`(${escapedSearchText})`, "gi");
+                    remarksHtml = remarksHtml.replace(regex, '<mark>$1</mark>');
+                }
+
+                tr.innerHTML = `
+                    <td style="font-weight: bold; color: #3498db;">${row['Zone']}</td>
+                    <td><span style="background: #eef2f5; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: #e67e22;">${row['Classification']}</span></td>
+                    <td>${row['Div.']}</td>
+                    <td>${row['Start Date Time']}</td>
+                    <td>${row['Duration']}</td>
+                    <td>${remarksHtml}</td>
+                `;
+                fragment.appendChild(tr);
+            });
+            
+            tbody.appendChild(fragment);
+        }
+    </script>
+</body>
+</html>
