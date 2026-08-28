@@ -53,14 +53,10 @@
 
         <div id="dashboard">
             <div class="selector-title">Filter by Railway Zone</div>
-            <div id="zoneContainer" class="zone-grid">
-                <!-- Zone buttons injected here -->
-            </div>
+            <div id="zoneContainer" class="zone-grid"></div>
 
             <div class="selector-title">Filter by Asset Classification</div>
-            <div id="classContainer" class="class-pills">
-                <!-- Classification pills injected here -->
-            </div>
+            <div id="classContainer" class="class-pills"></div>
 
             <div class="selector-title">Search Failures</div>
             <div class="search-container">
@@ -81,8 +77,7 @@
                             <th class="remark-col">Remarks</th>
                         </tr>
                     </thead>
-                    <tbody id="tableBody">
-                    </tbody>
+                    <tbody id="tableBody"></tbody>
                 </table>
             </div>
         </div>
@@ -92,6 +87,19 @@
         let globalData = [];
         let currentZone = "All";
         let currentClass = "All";
+
+        function formatCell(v) {
+            if (v instanceof Date) {
+                // Ensure date and time extracts accurately 
+                let yyyy = v.getUTCFullYear();
+                let mon = String(v.getUTCMonth() + 1).padStart(2, '0');
+                let dd = String(v.getUTCDate()).padStart(2, '0');
+                let hh = String(v.getUTCHours()).padStart(2, '0');
+                let mm = String(v.getUTCMinutes()).padStart(2, '0');
+                return `${yyyy}-${mon}-${dd} ${hh}:${mm}`;
+            }
+            return (v || "").toString().trim();
+        }
 
         document.getElementById('fileUpload').addEventListener('change', function(e) {
             const file = e.target.files[0];
@@ -103,9 +111,12 @@
             reader.onload = function(event) {
                 try {
                     const data = new Uint8Array(event.target.result);
-                    const workbook = XLSX.read(data, {type: 'array'});
+                    // Use cellDates: true so SheetJS creates javascript Date Objects instead of formatted strings
+                    const workbook = XLSX.read(data, {type: 'array', cellDates: true});
                     const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const rawData = XLSX.utils.sheet_to_json(worksheet, {header: 1, defval: "", raw: false});
+                    
+                    // Use raw: true so we receive the raw Javascript Date objects
+                    const rawData = XLSX.utils.sheet_to_json(worksheet, {header: 1, defval: "", raw: true});
                     
                     let headerRowIndex = -1;
                     let headers = [];
@@ -130,20 +141,22 @@
                         const rowArr = rawData[i];
                         let rowObj = {};
                         for (let j = 0; j < headers.length; j++) {
-                            if (headers[j]) rowObj[headers[j]] = rowArr[j];
+                            if (headers[j]) {
+                                rowObj[headers[j]] = formatCell(rowArr[j]);
+                            }
                         }
 
-                        const zone = (rowObj['Zone'] || "").toString().trim();
-                        const cls = (rowObj['Classification'] || "").toString().trim();
-                        const remarks = (rowObj['Remarks'] || "").toString().trim();
+                        const zone = rowObj['Zone'];
+                        const cls = rowObj['Classification'];
+                        const remarks = rowObj['Remarks'];
 
                         if (zone && cls && remarks) {
                             globalData.push({
                                 'Zone': zone,
                                 'Classification': cls,
-                                'Div.': (rowObj['Div.'] || "").toString().trim(),
-                                'Start Date Time': (rowObj['Start Date Time'] || "").toString().trim(),
-                                'Duration': (rowObj['Duration'] || "").toString().trim(),
+                                'Div.': rowObj['Div.'],
+                                'Start Date Time': rowObj['Start Date Time'],
+                                'Duration': rowObj['Duration'],
                                 'Remarks': remarks
                             });
                         }
@@ -157,6 +170,7 @@
 
                 } catch (error) {
                     document.getElementById('loadingStatus').textContent = 'Error processing file.';
+                    console.error(error);
                 }
             };
             reader.readAsArrayBuffer(file);
@@ -171,14 +185,12 @@
                 if (row['Classification']) classifications.add(row['Classification']);
             });
 
-            // Build Zone Grid
             let zHtml = `<div class="zone-btn active" onclick="setZone('All', this)">All</div>`;
             Array.from(zones).sort().forEach(z => {
                 zHtml += `<div class="zone-btn" onclick="setZone('${z}', this)">${z}</div>`;
             });
             document.getElementById('zoneContainer').innerHTML = zHtml;
 
-            // Build Classification Pills
             let cHtml = `<div class="class-pill active" onclick="setClass('All', this)">All Classifications</div>`;
             Array.from(classifications).sort().forEach(c => {
                 cHtml += `<div class="class-pill" onclick="setClass('${c}', this)">${c}</div>`;
@@ -234,7 +246,7 @@
                 let remarksHtml = row['Remarks'];
                 
                 if (searchInput) {
-                    const escapedSearchText = searchInput.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+                    const escapedSearchText = searchInput.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                     const regex = new RegExp(`(${escapedSearchText})`, "gi");
                     remarksHtml = remarksHtml.replace(regex, '<mark>$1</mark>');
                 }
