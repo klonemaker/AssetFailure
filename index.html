@@ -1,10 +1,3 @@
-To add an **Export to Excel** option to your live Google Sheets dashboard, I have integrated the **SheetJS (`xlsx`)** library back into the page and added an **📥 Export to Excel** button right next to the record counter.
-
-When clicked, it exports **only the currently filtered rows** (matching your active Zone, Classification, and Search query) into a clean `.xlsx` file with a dynamic filename (e.g., `ICMS_Failures_CR_ELECTRICAL_2026-11-28.xlsx`).
-
-Replace your `index.html` code on GitHub with the updated version below, and remember to re-insert your Google Sheet CSV link at `SHEET_CSV_URL`:
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
