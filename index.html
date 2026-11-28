@@ -1,9 +1,19 @@
+To add an **Export to Excel** option to your live Google Sheets dashboard, I have integrated the **SheetJS (`xlsx`)** library back into the page and added an **📥 Export to Excel** button right next to the record counter.
+
+When clicked, it exports **only the currently filtered rows** (matching your active Zone, Classification, and Search query) into a clean `.xlsx` file with a dynamic filename (e.g., `ICMS_Failures_CR_ELECTRICAL_2026-11-28.xlsx`).
+
+Replace your `index.html` code on GitHub with the updated version below, and remember to re-insert your Google Sheet CSV link at `SHEET_CSV_URL`:
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ICMS Graphic Report Dashboard</title>
+    <title>ICMS Live Graphic Dashboard</title>
+    <!-- Tool to read your Google Sheet CSV live -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <!-- Tool to export filtered data to Excel (.xlsx) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f4f7f6; color: #333; }
@@ -12,11 +22,9 @@
         th, td { border: 1px solid #e0e0e0; padding: 12px; text-align: left; vertical-align: top; word-wrap: break-word; font-size: 14px; }
         th { background-color: #2c3e50; color: white; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         tr:nth-child(even) { background-color: #f8f9fa; }
-        tr.selected { background-color: #e8f4f8; } /* Highlight selected row */
+        tr.selected { background-color: #e8f4f8; } 
         
-        .upload-section { background: #eef2f5; padding: 20px; border-radius: 8px; border: 1px dashed #d1d8dd; margin-bottom: 25px; display: flex; align-items: center; gap: 20px; }
-        input[type="text"], input[type="file"] { padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; outline: none; transition: border-color 0.3s; }
-        input[type="text"]:focus { border-color: #3498db; box-shadow: 0 0 5px rgba(52, 152, 219, 0.3); }
+        .loading-screen { text-align: center; padding: 40px; font-size: 18px; font-weight: bold; color: #3498db; }
         
         /* Graphic Zone Selector (Grid) */
         .selector-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; color: #2c3e50; border-bottom: 2px solid #e0e0e0; padding-bottom: 5px;}
@@ -32,18 +40,23 @@
         .class-pill.active { background-color: #e67e22; color: #ffffff; border-color: #d35400; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); transform: none; }
 
         .search-container { width: 100%; max-width: 500px; margin-bottom: 15px; }
-        .search-container input { width: 100%; box-sizing: border-box; }
+        .search-container input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; outline: none; }
+        .search-container input:focus { border-color: #3498db; box-shadow: 0 0 5px rgba(52, 152, 219, 0.3); }
+        
         .remark-col { width: 42%; }
         mark { background-color: #ffeb3b; color: #000; padding: 0 3px; border-radius: 3px; font-weight: bold; }
-        .stats { margin-top: 10px; font-size: 15px; font-weight: bold; color: #2c3e50; }
         
+        /* Stats & Export Bar */
+        .stats-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
+        .stats { font-size: 15px; font-weight: bold; color: #2c3e50; }
+        .export-btn { background-color: #1d6f42; color: white; border: none; border-radius: 6px; padding: 10px 18px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px; }
+        .export-btn:hover { background-color: #155733; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(29, 111, 66, 0.25); }
+
         /* Checkbox & Bulk Actions Styles */
         .custom-checkbox { width: 18px; height: 18px; cursor: pointer; accent-color: #3498db; }
         .bulk-actions { margin-top: 15px; margin-bottom: 15px; display: none; padding: 15px 20px; background: #eef2f5; border-radius: 8px; border: 1px solid #d1d8dd; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
         .bulk-copy-btn { background: #27ae60; color: white; border: none; border-radius: 6px; padding: 10px 20px; font-size: 15px; font-weight: bold; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
         .bulk-copy-btn:hover { background: #219d53; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3); }
-
-        /* Single Copy Button (kept for convenience) */
         .copy-btn { background: #f0f4f8; border: 1px solid #d1d8dd; border-radius: 6px; padding: 6px 10px; cursor: pointer; color: #2c3e50; font-size: 16px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; width: 100%; }
         .copy-btn:hover { background: #3498db; border-color: #3498db; color: white; }
         .copy-btn.copied { background: #2ecc71; border-color: #2ecc71; color: white; }
@@ -53,14 +66,10 @@
 </head>
 <body>
     <div class="container">
-        <h2 style="margin-top: 0; color: #2c3e50;">ICMS Asset Failures - Interactive Dashboard</h2>
+        <h2 style="margin-top: 0; color: #2c3e50;">ICMS Asset Failures - Live Dashboard</h2>
         
-        <div class="upload-section" id="uploadSection">
-            <div>
-                <label for="fileUpload" style="font-weight: bold; display: block; margin-bottom: 8px;">Upload Original ICMS File (.xlsx, .csv):</label>
-                <input type="file" id="fileUpload" accept=".xlsx, .xls, .csv" />
-            </div>
-            <div id="loadingStatus" style="font-weight: bold; color: #e67e22;"></div>
+        <div id="loadingStatus" class="loading-screen">
+            ⏳ Connecting to Database and downloading records...
         </div>
 
         <div id="dashboard">
@@ -75,13 +84,16 @@
                 <input type="text" id="searchBar" placeholder="Type to highlight and filter remarks..." onkeyup="applyFilters()" />
             </div>
             
-            <!-- Bulk Action Bar -->
             <div class="bulk-actions" id="bulkActions">
                 <div><span id="selectedCount" style="font-weight: bold; color: #2c3e50; font-size: 15px;">0 items selected</span></div>
                 <button id="bulkCopyBtn" class="bulk-copy-btn" onclick="copySelected()">📲 Copy Selected to WhatsApp</button>
             </div>
 
-            <div class="stats" id="recordCount">Records found: 0</div>
+            <!-- Stats & Export Bar -->
+            <div class="stats-bar">
+                <div class="stats" id="recordCount">Records found: 0</div>
+                <button class="export-btn" onclick="exportToExcel()">📥 Export Filtered to Excel</button>
+            </div>
             
             <div style="max-height: 600px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 10px;">
                 <table id="reportTable">
@@ -106,110 +118,51 @@
     </div>
 
     <script>
+        // ==========================================
+        // IMPORTANT: PASTE YOUR GOOGLE SHEET CSV LINK BELOW
+        // ==========================================
+        const SHEET_CSV_URL = "YOUR_GOOGLE_SHEET_CSV_LINK_HERE";
+        
         let globalData = [];
+        let currentFilteredData = []; // Tracks currently displayed rows for Excel export
         let currentZone = "All";
         let currentClass = "All";
 
-        function formatCell(v) {
-            if (v instanceof Date) {
-                let yyyy = v.getUTCFullYear();
-                let mon = String(v.getUTCMonth() + 1).padStart(2, '0');
-                let dd = String(v.getUTCDate()).padStart(2, '0');
-                let hh = String(v.getUTCHours()).padStart(2, '0');
-                let mm = String(v.getUTCMinutes()).padStart(2, '0');
-                return `${yyyy}-${mon}-${dd} ${hh}:${mm}`;
+        // Automatically fetch data on page load
+        window.onload = function() {
+            if (SHEET_CSV_URL === "YOUR_GOOGLE_SHEET_CSV_LINK_HERE") {
+                document.getElementById('loadingStatus').innerHTML = "⚠️ Please paste your Google Sheets CSV link into the code.";
+                document.getElementById('loadingStatus').style.color = "red";
+                return;
             }
-            if (typeof v === 'number' && v > 40000 && v < 60000) {
-                 let dt = new Date(Math.round((v - 25569) * 86400 * 1000));
-                 let yyyy = dt.getUTCFullYear();
-                 let mon = String(dt.getUTCMonth() + 1).padStart(2, '0');
-                 let dd = String(dt.getUTCDate()).padStart(2, '0');
-                 let hh = String(dt.getUTCHours()).padStart(2, '0');
-                 let mm = String(dt.getUTCMinutes()).padStart(2, '0');
-                 if (v % 1 !== 0) return `${yyyy}-${mon}-${dd} ${hh}:${mm}`;
-            }
-            return (v || "").toString().trim();
-        }
 
-        document.getElementById('fileUpload').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            document.getElementById('loadingStatus').textContent = 'Processing file...';
-
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                try {
-                    const data = new Uint8Array(event.target.result);
-                    const workbook = XLSX.read(data, {type: 'array', cellDates: true});
-                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const rawData = XLSX.utils.sheet_to_json(worksheet, {header: 1, defval: "", raw: true});
+            Papa.parse(SHEET_CSV_URL, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    globalData = results.data.filter(row => row['Zone'] && row['Classification'] && row['Remarks']);
                     
-                    let headerRowIndex = -1;
-                    let headers = [];
-
-                    for (let i = 0; i < rawData.length; i++) {
-                        const rowStr = rawData[i].map(v => (v||"").toString().trim().toLowerCase());
-                        if (rowStr.includes("zone") && rowStr.includes("classification") && rowStr.includes("remarks")) {
-                            headerRowIndex = i;
-                            headers = rawData[i].map(h => (h||"").toString().trim());
-                            break;
-                        }
-                    }
-
-                    if (headerRowIndex === -1) {
-                        alert("Could not detect standard column headers.");
-                        document.getElementById('loadingStatus').textContent = 'Invalid format.';
-                        return;
-                    }
-
-                    globalData = [];
-                    for (let i = headerRowIndex + 1; i < rawData.length; i++) {
-                        const rowArr = rawData[i];
-                        let rowObj = {};
-                        for (let j = 0; j < headers.length; j++) {
-                            if (headers[j]) {
-                                rowObj[headers[j]] = formatCell(rowArr[j]);
-                            }
-                        }
-
-                        const zone = rowObj['Zone'];
-                        const cls = rowObj['Classification'];
-                        const remarks = rowObj['Remarks'];
-
-                        if (zone && cls && remarks) {
-                            globalData.push({
-                                'Zone': zone,
-                                'Classification': cls,
-                                'Div.': rowObj['Div.'],
-                                'Start Date Time': rowObj['Start Date Time'],
-                                'Duration': rowObj['Duration'],
-                                'Remarks': remarks
-                            });
-                        }
-                    }
-
-                    document.getElementById('uploadSection').style.display = 'none';
+                    document.getElementById('loadingStatus').style.display = 'none';
                     document.getElementById('dashboard').style.display = 'block';
                     
                     renderSelectors();
                     applyFilters();
-
-                } catch (error) {
-                    document.getElementById('loadingStatus').textContent = 'Error processing file.';
-                    console.error(error);
+                },
+                error: function(err) {
+                    document.getElementById('loadingStatus').textContent = 'Error connecting to database. Make sure the Google Sheet is published to the web.';
+                    document.getElementById('loadingStatus').style.color = "red";
                 }
-            };
-            reader.readAsArrayBuffer(file);
-        });
+            });
+        };
 
         function renderSelectors() {
             const zones = new Set();
             const classifications = new Set();
 
             globalData.forEach(row => {
-                if (row['Zone']) zones.add(row['Zone']);
-                if (row['Classification']) classifications.add(row['Classification']);
+                if (row['Zone']) zones.add(row['Zone'].trim());
+                if (row['Classification']) classifications.add(row['Classification'].trim());
             });
 
             let zHtml = `<div class="zone-btn active" onclick="setZone('All', this)">All</div>`;
@@ -240,7 +193,6 @@
         }
 
         function applyFilters() {
-            // Reset Select All state when filters change
             document.getElementById('selectAll').checked = false;
             updateBulkUI();
             
@@ -248,15 +200,20 @@
             const searchText = searchInput.toLowerCase();
 
             const filteredData = globalData.filter(row => {
-                const remarks = row['Remarks'].toLowerCase();
+                const remarks = (row['Remarks'] || "").toLowerCase();
+                const zone = (row['Zone'] || "").trim();
+                const cls = (row['Classification'] || "").trim();
+                
                 const matchSearch = searchText === "" || remarks.includes(searchText);
-                const matchZone = currentZone === "All" || row['Zone'] === currentZone;
-                const matchClass = currentClass === "All" || row['Classification'] === currentClass;
+                const matchZone = currentZone === "All" || zone === currentZone;
+                const matchClass = currentClass === "All" || cls === currentClass;
 
                 return matchSearch && matchZone && matchClass;
             });
 
-            renderTable(filteredData, searchInput);
+            // Save reversed (newest first) data for both rendering and Excel export
+            currentFilteredData = filteredData.reverse();
+            renderTable(currentFilteredData, searchInput);
         }
 
         function renderTable(data, searchInput) {
@@ -275,14 +232,13 @@
             data.forEach((row, idx) => {
                 const tr = document.createElement('tr');
                 tr.id = `row-${idx}`;
-                let remarksHtml = row['Remarks'];
+                let remarksHtml = row['Remarks'] || "";
                 
-                // Format the text specifically for WhatsApp (using asterisks for bolding)
                 const shareText = `*Zone:* ${row['Zone']} | *Classification:* ${row['Classification']}\n*Division:* ${row['Div.'] || 'N/A'} | *Date:* ${row['Start Date Time'] || 'N/A'}\n*Remarks:*\n${row['Remarks']}`;
                 const escapedShareText = encodeURIComponent(shareText);
                 
                 if (searchInput) {
-                    const escapedSearchText = searchInput.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+                    const escapedSearchText = searchInput.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                     const regex = new RegExp(`(${escapedSearchText})`, "gi");
                     remarksHtml = remarksHtml.replace(regex, '<mark>$1</mark>');
                 }
@@ -296,9 +252,9 @@
                     </td>
                     <td style="font-weight: bold; color: #3498db;">${row['Zone']}</td>
                     <td><span style="background: #eef2f5; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: #e67e22;">${row['Classification']}</span></td>
-                    <td>${row['Div.']}</td>
-                    <td>${row['Start Date Time']}</td>
-                    <td>${row['Duration']}</td>
+                    <td>${row['Div.'] || ""}</td>
+                    <td>${row['Start Date Time'] || ""}</td>
+                    <td>${row['Duration'] || ""}</td>
                     <td>${remarksHtml}</td>
                 `;
                 fragment.appendChild(tr);
@@ -308,7 +264,35 @@
             updateBulkUI();
         }
 
-        // --- Bulk Selection & Copying Logic ---
+        // --- Export to Excel Function ---
+        function exportToExcel() {
+            if (currentFilteredData.length === 0) {
+                alert("No records available to export.");
+                return;
+            }
+
+            // Format clean columns for the Excel sheet
+            const exportRows = currentFilteredData.map(row => ({
+                "Zone": row['Zone'] || "",
+                "Classification": row['Classification'] || "",
+                "Division": row['Div.'] || "",
+                "Start Date Time": row['Start Date Time'] || "",
+                "Duration": row['Duration'] || "",
+                "Remarks": row['Remarks'] || ""
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(exportRows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Asset_Failures");
+
+            // Generate a clean filename based on active filters and today's date
+            const today = new Date().toISOString().slice(0, 10);
+            const safeZone = currentZone.replace(/\s+/g, '_');
+            const safeClass = currentClass.replace(/\s+/g, '_');
+            const fileName = `ICMS_Failures_${safeZone}_${safeClass}_${today}.xlsx`;
+
+            XLSX.writeFile(workbook, fileName);
+        }
         
         function toggleRowSelection(checkbox, rowId) {
             const row = document.getElementById(rowId);
@@ -372,7 +356,6 @@
                 btn.innerHTML = '✅ Copied to Clipboard!';
                 btn.classList.add('copied');
                 
-                // Also uncheck everything after successful copy
                 document.getElementById('selectAll').checked = false;
                 toggleSelectAll();
                 
@@ -381,12 +364,10 @@
                     btn.classList.remove('copied');
                 }, 2500);
             }).catch(err => {
-                console.error('Failed to copy text: ', err);
                 alert("Failed to copy. Your browser might not support this feature.");
             });
         }
 
-        // Single Row Copy (Kept for convenience)
         function copySingle(btn) {
             const textToCopy = decodeURIComponent(btn.getAttribute('data-share-text'));
             navigator.clipboard.writeText("🚨 *ICMS Asset Failure* 🚨\n\n" + textToCopy).then(() => {
@@ -399,10 +380,11 @@
                     btn.classList.remove('copied');
                 }, 2000);
             }).catch(err => {
-                console.error('Failed to copy text: ', err);
                 alert("Failed to copy. Your browser might not support this feature.");
             });
         }
     </script>
 </body>
 </html>
+
+```
