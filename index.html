@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ICMS Live Graphic Dashboard</title>
-    <!-- Tool to read your Google Sheet CSV live -->
+    <title>ICMS Asset Failures Dashboard</title>
+    <!-- Tool to read Google Sheet CSV live -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
-    <!-- Tool to export filtered data to Excel (.xlsx) -->
+    <!-- Tool to read uploaded Excel/CSV files and export filtered data to Excel (.xlsx) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f4f7f6; color: #333; }
@@ -17,10 +17,13 @@
         tr:nth-child(even) { background-color: #f8f9fa; }
         tr.selected { background-color: #e8f4f8; } 
         
-        .loading-screen { text-align: center; padding: 40px; font-size: 18px; font-weight: bold; color: #3498db; }
+        .loading-screen { text-align: center; padding: 40px; font-size: 18px; font-weight: bold; color: #3498db; display: none; }
+        
+        .upload-section { background: #eef2f5; padding: 20px; border-radius: 8px; border: 1px dashed #d1d8dd; margin-bottom: 25px; display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; }
+        input[type="file"] { padding: 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
         
         /* Graphic Zone Selector (Grid) */
-        .selector-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; color: #2c3e50; border-bottom: 2px solid #e0e0e0; padding-bottom: 5px;}
+        .selector-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; color: #2c3e50; border-bottom: 2px solid #e0e0e0; padding-bottom: 5px; }
         .zone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 10px; margin-bottom: 25px; }
         .zone-btn { background-color: #ffffff; border: 2px solid #d1d8dd; color: #555; padding: 12px 5px; text-align: center; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
         .zone-btn:hover { border-color: #3498db; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(52, 152, 219, 0.15); color: #3498db; }
@@ -29,7 +32,7 @@
         /* Alternate Classification Selector (Pills) */
         .class-pills { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 25px; }
         .class-pill { background-color: #ffffff; border: 2px solid #d1d8dd; color: #555; padding: 8px 18px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-        .class-pill:hover { border-color: #e67e22; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(230, 126, 34, 0.15); color: #e67e22;}
+        .class-pill:hover { border-color: #e67e22; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(230, 126, 34, 0.15); color: #e67e22; }
         .class-pill.active { background-color: #e67e22; color: #ffffff; border-color: #d35400; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); transform: none; }
 
         .search-container { width: 100%; max-width: 500px; margin-bottom: 15px; }
@@ -59,10 +62,19 @@
 </head>
 <body>
     <div class="container">
-        <h2 style="margin-top: 0; color: #2c3e50;">ICMS Asset Failures - Live Dashboard</h2>
+        <h2 style="margin-top: 0; color: #2c3e50;">ICMS Asset Failures - Interactive Dashboard</h2>
         
         <div id="loadingStatus" class="loading-screen">
             ⏳ Connecting to Database and downloading records...
+        </div>
+
+        <!-- Fallback File Upload Section (Shown if no Google Sheet link is provided or if link fails) -->
+        <div class="upload-section" id="uploadSection">
+            <div>
+                <label for="fileUpload" style="font-weight: bold; display: block; margin-bottom: 8px;">Upload Original ICMS File (.xlsx, .xls, .csv):</label>
+                <input type="file" id="fileUpload" accept=".xlsx, .xls, .csv" />
+            </div>
+            <div id="uploadStatus" style="font-weight: bold; color: #e67e22;"></div>
         </div>
 
         <div id="dashboard">
@@ -82,7 +94,6 @@
                 <button id="bulkCopyBtn" class="bulk-copy-btn" onclick="copySelected()">📲 Copy Selected to WhatsApp</button>
             </div>
 
-            <!-- Stats & Export Bar -->
             <div class="stats-bar">
                 <div class="stats" id="recordCount">Records found: 0</div>
                 <button class="export-btn" onclick="exportToExcel()">📥 Export Filtered to Excel</button>
@@ -112,22 +123,47 @@
 
     <script>
         // ==========================================
-        // IMPORTANT: PASTE YOUR GOOGLE SHEET CSV LINK BELOW
+        // OPTIONAL: PASTE YOUR GOOGLE SHEET CSV LINK BELOW
+        // Leave blank ("") or as placeholder to use the File Upload option
         // ==========================================
-        const SHEET_CSV_URL = "YOUR_GOOGLE_SHEET_CSV_LINK_HERE";
+        const SHEET_CSV_URL = "";
         
         let globalData = [];
-        let currentFilteredData = []; // Tracks currently displayed rows for Excel export
+        let currentFilteredData = [];
         let currentZone = "All";
         let currentClass = "All";
 
-        // Automatically fetch data on page load
+        function formatCell(v) {
+            if (v instanceof Date) {
+                let yyyy = v.getUTCFullYear();
+                let mon = String(v.getUTCMonth() + 1).padStart(2, '0');
+                let dd = String(v.getUTCDate()).padStart(2, '0');
+                let hh = String(v.getUTCHours()).padStart(2, '0');
+                let mm = String(v.getUTCMinutes()).padStart(2, '0');
+                return `${yyyy}-${mon}-${dd} ${hh}:${mm}`;
+            }
+            if (typeof v === 'number' && v > 40000 && v < 60000) {
+                let dt = new Date(Math.round((v - 25569) * 86400 * 1000));
+                let yyyy = dt.getUTCFullYear();
+                let mon = String(dt.getUTCMonth() + 1).padStart(2, '0');
+                let dd = String(dt.getUTCDate()).padStart(2, '0');
+                let hh = String(dt.getUTCHours()).padStart(2, '0');
+                let mm = String(dt.getUTCMinutes()).padStart(2, '0');
+                if (v % 1 !== 0) return `${yyyy}-${mon}-${dd} ${hh}:${mm}`;
+            }
+            return (v || "").toString().trim();
+        }
+
+        // Check on load whether to fetch from Google Sheets or show File Upload
         window.onload = function() {
-            if (SHEET_CSV_URL === "YOUR_GOOGLE_SHEET_CSV_LINK_HERE") {
-                document.getElementById('loadingStatus').innerHTML = "⚠️ Please paste your Google Sheets CSV link into the code.";
-                document.getElementById('loadingStatus').style.color = "red";
+            const hasValidLink = SHEET_CSV_URL && SHEET_CSV_URL.trim() !== "" && SHEET_CSV_URL !== "YOUR_GOOGLE_SHEET_CSV_LINK_HERE";
+
+            if (!hasValidLink) {
+                document.getElementById('uploadSection').style.display = 'flex';
                 return;
             }
+
+            document.getElementById('loadingStatus').style.display = 'block';
 
             Papa.parse(SHEET_CSV_URL, {
                 download: true,
@@ -136,6 +172,13 @@
                 complete: function(results) {
                     globalData = results.data.filter(row => row['Zone'] && row['Classification'] && row['Remarks']);
                     
+                    if (globalData.length === 0) {
+                        document.getElementById('loadingStatus').style.display = 'none';
+                        document.getElementById('uploadSection').style.display = 'flex';
+                        document.getElementById('uploadStatus').textContent = 'No valid records found in Google Sheet. You can upload a file manually.';
+                        return;
+                    }
+
                     document.getElementById('loadingStatus').style.display = 'none';
                     document.getElementById('dashboard').style.display = 'block';
                     
@@ -143,11 +186,93 @@
                     applyFilters();
                 },
                 error: function(err) {
-                    document.getElementById('loadingStatus').textContent = 'Error connecting to database. Make sure the Google Sheet is published to the web.';
-                    document.getElementById('loadingStatus').style.color = "red";
+                    document.getElementById('loadingStatus').style.display = 'none';
+                    document.getElementById('uploadSection').style.display = 'flex';
+                    document.getElementById('uploadStatus').textContent = 'Could not load Google Sheet. Please upload a file manually.';
                 }
             });
         };
+
+        // Handle Manual File Upload (.xlsx, .xls, .csv)
+        document.getElementById('fileUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            document.getElementById('uploadStatus').textContent = 'Processing file...';
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const data = new Uint8Array(event.target.result);
+                    const workbook = XLSX.read(data, {type: 'array', cellDates: true});
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rawData = XLSX.utils.sheet_to_json(worksheet, {header: 1, defval: "", raw: true});
+                    
+                    let headerRowIndex = -1;
+                    let headers = [];
+
+                    for (let i = 0; i < rawData.length; i++) {
+                        const rowStr = rawData[i].map(v => (v || "").toString().trim().toLowerCase());
+                        if (rowStr.includes("zone") && rowStr.includes("classification") && rowStr.includes("remarks")) {
+                            headerRowIndex = i;
+                            headers = rawData[i].map(h => (h || "").toString().trim());
+                            break;
+                        }
+                    }
+
+                    if (headerRowIndex === -1) {
+                        alert("Could not detect standard column headers (Zone, Classification, Remarks).");
+                        document.getElementById('uploadStatus').textContent = 'Invalid file format.';
+                        return;
+                    }
+
+                    globalData = [];
+                    for (let i = headerRowIndex + 1; i < rawData.length; i++) {
+                        const rowArr = rawData[i];
+                        let rowObj = {};
+                        for (let j = 0; j < headers.length; j++) {
+                            if (headers[j]) {
+                                rowObj[headers[j]] = formatCell(rowArr[j]);
+                            }
+                        }
+
+                        const zone = rowObj['Zone'];
+                        const cls = rowObj['Classification'];
+                        const remarks = rowObj['Remarks'];
+
+                        if (zone && cls && remarks) {
+                            globalData.push({
+                                'Zone': zone,
+                                'Classification': cls,
+                                'Div.': rowObj['Div.'] || "",
+                                'Start Date Time': rowObj['Start Date Time'] || "",
+                                'Duration': rowObj['Duration'] || "",
+                                'Remarks': remarks
+                            });
+                        }
+                    }
+
+                    if (globalData.length === 0) {
+                        document.getElementById('uploadStatus').textContent = 'No valid records found in the file.';
+                        return;
+                    }
+
+                    currentZone = "All";
+                    currentClass = "All";
+                    document.getElementById('searchBar').value = "";
+                    document.getElementById('uploadStatus').textContent = `Loaded: ${file.name}`;
+                    document.getElementById('dashboard').style.display = 'block';
+                    
+                    renderSelectors();
+                    applyFilters();
+
+                } catch (error) {
+                    document.getElementById('uploadStatus').textContent = 'Error processing file.';
+                    console.error(error);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
 
         function renderSelectors() {
             const zones = new Set();
@@ -204,8 +329,7 @@
                 return matchSearch && matchZone && matchClass;
             });
 
-            // Save reversed (newest first) data for both rendering and Excel export
-            currentFilteredData = filteredData.reverse();
+            currentFilteredData = filteredData.slice().reverse();
             renderTable(currentFilteredData, searchInput);
         }
 
@@ -257,14 +381,12 @@
             updateBulkUI();
         }
 
-        // --- Export to Excel Function ---
         function exportToExcel() {
             if (currentFilteredData.length === 0) {
                 alert("No records available to export.");
                 return;
             }
 
-            // Format clean columns for the Excel sheet
             const exportRows = currentFilteredData.map(row => ({
                 "Zone": row['Zone'] || "",
                 "Classification": row['Classification'] || "",
@@ -278,7 +400,6 @@
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "Asset_Failures");
 
-            // Generate a clean filename based on active filters and today's date
             const today = new Date().toISOString().slice(0, 10);
             const safeZone = currentZone.replace(/\s+/g, '_');
             const safeClass = currentClass.replace(/\s+/g, '_');
