@@ -13,7 +13,11 @@
         .container { background-color: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; table-layout: fixed; }
         th, td { border: 1px solid #e0e0e0; padding: 12px; text-align: left; vertical-align: top; word-wrap: break-word; font-size: 14px; }
-        th { background-color: #2c3e50; color: white; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        th { background-color: #2c3e50; color: white; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.1); user-select: none; }
+        th.sortable { cursor: pointer; transition: background-color 0.2s; }
+        th.sortable:hover { background-color: #34495e; }
+        .sort-icon { font-size: 11px; margin-left: 5px; opacity: 0.7; }
+        th.sorted .sort-icon { opacity: 1; color: #ffeb3b; }
         tr:nth-child(even) { background-color: #f8f9fa; }
         tr.selected { background-color: #e8f4f8; } 
         
@@ -50,8 +54,9 @@
 
         /* Checkbox & Bulk Actions Styles */
         .custom-checkbox { width: 18px; height: 18px; cursor: pointer; accent-color: #3498db; }
-        .bulk-actions { margin-top: 15px; margin-bottom: 15px; display: none; padding: 15px 20px; background: #eef2f5; border-radius: 8px; border: 1px solid #d1d8dd; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        .bulk-copy-btn { background: #27ae60; color: white; border: none; border-radius: 6px; padding: 10px 20px; font-size: 15px; font-weight: bold; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
+        .bulk-actions { margin-top: 15px; margin-bottom: 15px; display: none; padding: 15px 20px; background: #eef2f5; border-radius: 8px; border: 1px solid #d1d8dd; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .bulk-btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .bulk-copy-btn { background: #27ae60; color: white; border: none; border-radius: 6px; padding: 10px 20px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
         .bulk-copy-btn:hover { background: #219d53; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3); }
         .copy-btn { background: #f0f4f8; border: 1px solid #d1d8dd; border-radius: 6px; padding: 6px 10px; cursor: pointer; color: #2c3e50; font-size: 16px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; width: 100%; }
         .copy-btn:hover { background: #3498db; border-color: #3498db; color: white; }
@@ -68,7 +73,7 @@
             ⏳ Connecting to Database and downloading records...
         </div>
 
-        <!-- Fallback File Upload Section (Shown if no Google Sheet link is provided or if link fails) -->
+        <!-- Fallback File Upload Section -->
         <div class="upload-section" id="uploadSection">
             <div>
                 <label for="fileUpload" style="font-weight: bold; display: block; margin-bottom: 8px;">Upload Original ICMS File (.xlsx, .xls, .csv):</label>
@@ -91,12 +96,15 @@
             
             <div class="bulk-actions" id="bulkActions">
                 <div><span id="selectedCount" style="font-weight: bold; color: #2c3e50; font-size: 15px;">0 items selected</span></div>
-                <button id="bulkCopyBtn" class="bulk-copy-btn" onclick="copySelected()">📲 Copy Selected to WhatsApp</button>
+                <div class="bulk-btn-group">
+                    <button id="bulkCopyBtn" class="bulk-copy-btn" onclick="copySelected()">📲 Copy Selected to WhatsApp</button>
+                    <button class="export-btn" onclick="exportToExcel()">📥 Export Selected to Excel</button>
+                </div>
             </div>
 
             <div class="stats-bar">
                 <div class="stats" id="recordCount">Records found: 0</div>
-                <button class="export-btn" onclick="exportToExcel()">📥 Export Filtered to Excel</button>
+                <button id="mainExportBtn" class="export-btn" onclick="exportToExcel()">📥 Export Filtered to Excel</button>
             </div>
             
             <div style="max-height: 600px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 10px;">
@@ -107,12 +115,12 @@
                                 <input type="checkbox" id="selectAll" class="custom-checkbox" onclick="toggleSelectAll()">
                             </th>
                             <th style="width: 5%; text-align: center;">Copy</th>
-                            <th style="width: 6%;">Zone</th>
-                            <th style="width: 14%;">Classification</th>
-                            <th style="width: 6%;">Div.</th>
-                            <th style="width: 14%;">Date Time</th>
-                            <th style="width: 8%;">Duration</th>
-                            <th class="remark-col">Remarks</th>
+                            <th class="sortable" style="width: 7%;" data-col="Zone" onclick="sortTable('Zone')">Zone<span class="sort-icon">↕</span></th>
+                            <th class="sortable" style="width: 14%;" data-col="Classification" onclick="sortTable('Classification')">Classification<span class="sort-icon">↕</span></th>
+                            <th class="sortable" style="width: 7%;" data-col="Div." onclick="sortTable('Div.')">Div.<span class="sort-icon">↕</span></th>
+                            <th class="sortable" style="width: 14%;" data-col="Start Date Time" onclick="sortTable('Start Date Time')">Date Time<span class="sort-icon">↕</span></th>
+                            <th class="sortable" style="width: 9%;" data-col="Duration" onclick="sortTable('Duration')">Duration<span class="sort-icon">↕</span></th>
+                            <th class="sortable remark-col" data-col="Remarks" onclick="sortTable('Remarks')">Remarks<span class="sort-icon">↕</span></th>
                         </tr>
                     </thead>
                     <tbody id="tableBody"></tbody>
@@ -132,6 +140,7 @@
         let currentFilteredData = [];
         let currentZone = "All";
         let currentClass = "All";
+        let currentSort = { column: null, asc: true };
 
         function formatCell(v) {
             if (v instanceof Date) {
@@ -154,7 +163,6 @@
             return (v || "").toString().trim();
         }
 
-        // Check on load whether to fetch from Google Sheets or show File Upload
         window.onload = function() {
             const hasValidLink = SHEET_CSV_URL && SHEET_CSV_URL.trim() !== "" && SHEET_CSV_URL !== "YOUR_GOOGLE_SHEET_CSV_LINK_HERE";
 
@@ -193,7 +201,6 @@
             });
         };
 
-        // Handle Manual File Upload (.xlsx, .xls, .csv)
         document.getElementById('fileUpload').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -259,6 +266,8 @@
 
                     currentZone = "All";
                     currentClass = "All";
+                    currentSort = { column: null, asc: true };
+                    updateSortIcons();
                     document.getElementById('searchBar').value = "";
                     document.getElementById('uploadStatus').textContent = `Loaded: ${file.name}`;
                     document.getElementById('dashboard').style.display = 'block';
@@ -310,6 +319,58 @@
             applyFilters();
         }
 
+        // --- Column Sorting Logic ---
+        function sortTable(column) {
+            if (currentSort.column === column) {
+                currentSort.asc = !currentSort.asc;
+            } else {
+                currentSort.column = column;
+                currentSort.asc = true;
+            }
+            updateSortIcons();
+            applyFilters();
+        }
+
+        function updateSortIcons() {
+            document.querySelectorAll('th.sortable').forEach(th => {
+                const col = th.getAttribute('data-col');
+                const icon = th.querySelector('.sort-icon');
+                if (col === currentSort.column) {
+                    th.classList.add('sorted');
+                    icon.textContent = currentSort.asc ? '▲' : '▼';
+                } else {
+                    th.classList.remove('sorted');
+                    icon.textContent = '↕';
+                }
+            });
+        }
+
+        function sortDataArray(data) {
+            if (!currentSort.column) return data;
+            const col = currentSort.column;
+            const dir = currentSort.asc ? 1 : -1;
+
+            return data.sort((a, b) => {
+                let valA = (a[col] || "").toString().trim();
+                let valB = (b[col] || "").toString().trim();
+
+                // Push empty values to the bottom regardless of sort direction
+                if (valA === "" && valB === "") return 0;
+                if (valA === "") return 1;
+                if (valB === "") return -1;
+
+                if (col === 'Duration') {
+                    const numA = parseFloat(valA);
+                    const numB = parseFloat(valB);
+                    if (!isNaN(numA) && !isNaN(numB)) {
+                        return (numA - numB) * dir;
+                    }
+                }
+
+                return valA.localeCompare(valB, undefined, { numeric: true, sensitivity: 'base' }) * dir;
+            });
+        }
+
         function applyFilters() {
             document.getElementById('selectAll').checked = false;
             updateBulkUI();
@@ -317,7 +378,7 @@
             const searchInput = document.getElementById('searchBar').value.trim();
             const searchText = searchInput.toLowerCase();
 
-            const filteredData = globalData.filter(row => {
+            let filteredData = globalData.filter(row => {
                 const remarks = (row['Remarks'] || "").toLowerCase();
                 const zone = (row['Zone'] || "").trim();
                 const cls = (row['Classification'] || "").trim();
@@ -329,7 +390,13 @@
                 return matchSearch && matchZone && matchClass;
             });
 
-            currentFilteredData = filteredData.slice().reverse();
+            // Default newest first if no column sort is active; otherwise apply active sort
+            if (!currentSort.column) {
+                currentFilteredData = filteredData.slice().reverse();
+            } else {
+                currentFilteredData = sortDataArray(filteredData.slice());
+            }
+
             renderTable(currentFilteredData, searchInput);
         }
 
@@ -362,7 +429,7 @@
 
                 tr.innerHTML = `
                     <td style="text-align: center; vertical-align: middle;">
-                        <input type="checkbox" class="row-checkbox custom-checkbox" value="${escapedShareText}" onchange="toggleRowSelection(this, 'row-${idx}')">
+                        <input type="checkbox" class="row-checkbox custom-checkbox" data-index="${idx}" value="${escapedShareText}" onchange="toggleRowSelection(this, 'row-${idx}')">
                     </td>
                     <td style="text-align: center; vertical-align: middle;">
                         <button class="copy-btn" title="Copy for WhatsApp" data-share-text="${escapedShareText}" onclick="copySingle(this)">📋</button>
@@ -381,13 +448,32 @@
             updateBulkUI();
         }
 
+        // --- Export to Excel (Respects Current Sort & Selection) ---
         function exportToExcel() {
-            if (currentFilteredData.length === 0) {
+            const checkedBoxes = document.querySelectorAll('.row-checkbox:checked');
+            let dataToExport = [];
+            let exportScope = "Filtered";
+
+            if (checkedBoxes.length > 0) {
+                // Export only selected items in their current sorted order
+                exportScope = "Selected";
+                checkedBoxes.forEach(cb => {
+                    const idx = parseInt(cb.getAttribute('data-index'), 10);
+                    if (!isNaN(idx) && currentFilteredData[idx]) {
+                        dataToExport.push(currentFilteredData[idx]);
+                    }
+                });
+            } else {
+                // Export all currently filtered & sorted rows
+                dataToExport = currentFilteredData;
+            }
+
+            if (dataToExport.length === 0) {
                 alert("No records available to export.");
                 return;
             }
 
-            const exportRows = currentFilteredData.map(row => ({
+            const exportRows = dataToExport.map(row => ({
                 "Zone": row['Zone'] || "",
                 "Classification": row['Classification'] || "",
                 "Division": row['Div.'] || "",
@@ -403,7 +489,7 @@
             const today = new Date().toISOString().slice(0, 10);
             const safeZone = currentZone.replace(/\s+/g, '_');
             const safeClass = currentClass.replace(/\s+/g, '_');
-            const fileName = `ICMS_Failures_${safeZone}_${safeClass}_${today}.xlsx`;
+            const fileName = `ICMS_Failures_${exportScope}_${safeZone}_${safeClass}_${today}.xlsx`;
 
             XLSX.writeFile(workbook, fileName);
         }
@@ -443,12 +529,15 @@
             const checkedBoxes = document.querySelectorAll('.row-checkbox:checked');
             const bulkDiv = document.getElementById('bulkActions');
             const countSpan = document.getElementById('selectedCount');
+            const mainExportBtn = document.getElementById('mainExportBtn');
             
             if(checkedBoxes.length > 0) {
                 bulkDiv.style.display = 'flex';
                 countSpan.textContent = `${checkedBoxes.length} item(s) selected`;
+                mainExportBtn.textContent = `📥 Export Selected (${checkedBoxes.length}) to Excel`;
             } else {
                 bulkDiv.style.display = 'none';
+                mainExportBtn.textContent = `📥 Export Filtered to Excel`;
             }
         }
 
@@ -500,5 +589,3 @@
     </script>
 </body>
 </html>
-
-```
