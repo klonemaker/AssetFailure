@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Indian Railways Asset Failure Analyzer</title>
+  <title>Indian Railways — ICMS Asset Failure Analyzer</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- SheetJS for Excel / CSV Parsing & Export -->
@@ -22,11 +22,11 @@
           },
           colors: {
             brand: {
-              bg: '#F0F7FF',
-              primary: '#1D4ED8',
-              deep: '#1E3A8A',
+              page: '#F4F8FC',
+              bg: '#EFF6FF',
+              primary: '#2563EB',
+              deep: '#1E40AF',
               soft: '#DBEAFE',
-              tint: '#EFF6FF',
               border: '#E2E8F0',
             }
           }
@@ -36,12 +36,12 @@
   </script>
 
   <style>
-    /* Executive minimalist white & light-blue theme for high readability */
+    /* Clean minimalist white & light-blue executive theme */
     html, body {
-      background-color: #FFFFFF;
+      background-color: #F4F8FC;
       color: #0F172A;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 16px;
+      font-size: 15.5px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
@@ -55,7 +55,7 @@
       border-radius: 3px;
     }
 
-    /* Clean unbanded white table rows with subtle 1px bottom border */
+    /* Unbanded clean table rows with sticky header */
     .clean-table {
       border-collapse: separate;
       border-spacing: 0;
@@ -64,9 +64,9 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      background-color: #F0F7FF;
+      background-color: #EFF6FF;
       border-bottom: 2px solid #BFDBFE;
-      color: #1E3A8A;
+      color: #1E40AF;
     }
     .clean-table tbody tr {
       background-color: #FFFFFF;
@@ -79,35 +79,35 @@
       background-color: #F8FBFF;
     }
     .clean-table tbody tr.row-selected {
-      background-color: #F0F7FF;
+      background-color: #EFF6FF;
     }
 
-    /* Identical Zone & Division Badge Styling */
+    /* Identical Zone & Division Badge Pill */
     .geo-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 64px;
-      padding: 5px 12px;
+      min-width: 62px;
+      padding: 5px 11px;
       border-radius: 8px;
       font-size: 14px;
       font-weight: 800;
       letter-spacing: 0.02em;
-      background-color: #F0F7FF;
-      color: #1E3A8A;
+      background-color: #EFF6FF;
+      color: #1E40AF;
       border: 1px solid #BFDBFE;
       line-height: 1.2;
     }
 
-    /* Large, senior-friendly checkboxes */
+    /* Senior-friendly checkboxes */
     input[type="checkbox"].big-check {
-      width: 20px;
-      height: 20px;
-      accent-color: #1D4ED8;
+      width: 19px;
+      height: 19px;
+      accent-color: #2563EB;
       cursor: pointer;
     }
 
-    /* Sortable headers */
+    /* Sortable table headers */
     th.sortable {
       cursor: pointer;
       user-select: none;
@@ -116,62 +116,171 @@
       background-color: #DBEAFE;
     }
 
-    /* Drag-over active state */
+    /* Drag-over state */
     .drop-active {
-      border-color: #1D4ED8 !important;
+      border-color: #2563EB !important;
       background-color: #DBEAFE !important;
     }
 
-    /* Scrollable table container for sticky headers */
+    /* Scrollable table container */
     .table-scroll {
       max-height: 70vh;
       overflow: auto;
     }
+
+    /* Custom Calendar Day Buttons */
+    .cal-day {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+    .cal-day-available {
+      background-color: #DCFCE7;
+      color: #15803D;
+      border: 1.5px solid #22C55E;
+      cursor: pointer;
+    }
+    .cal-day-available:hover {
+      background-color: #BBF7D0;
+      transform: scale(1.05);
+    }
+    .cal-day-selected {
+      background-color: #16A34A !important;
+      color: #FFFFFF !important;
+      border: 1.5px solid #15803D !important;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35);
+      cursor: pointer;
+    }
+    .cal-day-disabled {
+      background-color: #F8FAFC;
+      color: #CBD5E1;
+      border: 1px solid #F1F5F9;
+      cursor: not-allowed;
+      font-weight: 500;
+    }
   </style>
 </head>
-<body class="bg-white text-slate-900 min-h-screen flex flex-col">
+<body class="bg-brand-page text-slate-900 min-h-screen flex flex-col">
 
   <!-- Floating Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
 
-  <!-- Top Corporate Header -->
-  <header class="bg-white border-b-2 border-blue-100 sticky top-0 z-30 shadow-xs">
-    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-xl bg-brand-deep text-white flex items-center justify-center shrink-0 shadow-sm">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+  <!-- ========================================================================= -->
+  <!-- COMPACT TOP HEADER BAR: TITLE + TABS + CUSTOM CALENDAR PICKER + UTILITIES -->
+  <!-- ========================================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Left: App Title -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-brand-deep text-white flex items-center justify-center shrink-0 shadow-xs">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
           </svg>
         </div>
         <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold text-brand-deep tracking-tight leading-tight">
-            Indian Railways Asset Failure Analyzer
+          <h1 class="text-lg sm:text-xl font-extrabold text-brand-deep tracking-tight leading-none">
+            ICMS Asset Failure Analyzer
           </h1>
-          <div class="flex flex-wrap items-center gap-2 mt-1 text-sm sm:text-base text-slate-600">
-            <span>Daily ICMS_REPORT_363 Critical Safety Screening &amp; Division Forwarding</span>
-            <span id="totalRowsBadge" class="hidden inline-flex items-center px-3 py-0.5 rounded-full text-sm font-bold bg-brand-bg text-brand-deep border border-blue-200">
-              0 Total Rows
-            </span>
+          <div class="text-xs font-semibold text-slate-500 mt-0.5">Indian Railways</div>
+        </div>
+      </div>
+
+      <!-- Center / Primary Row: Navigation Tabs + Custom Calendar Date Picker -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <!-- Main Navigation Tabs -->
+        <div class="inline-flex items-center bg-brand-bg p-1 rounded-xl border border-blue-200" role="tablist">
+          <button id="tabBtnKey" type="button" role="tab" aria-selected="true"
+            class="px-3.5 sm:px-4 py-2 rounded-lg text-sm sm:text-[15px] font-extrabold bg-brand-primary text-white shadow-xs transition cursor-pointer flex items-center gap-2">
+            <span>Key Serious Failures</span>
+          </button>
+          <button id="tabBtnAll" type="button" role="tab" aria-selected="false"
+            class="px-3.5 sm:px-4 py-2 rounded-lg text-sm sm:text-[15px] font-bold text-slate-700 hover:text-brand-deep transition cursor-pointer flex items-center gap-2">
+            <span>All Failures - Full Search</span>
+          </button>
+        </div>
+
+        <!-- Custom Interactive Calendar Date Picker -->
+        <div class="relative flex items-center gap-1.5" id="calendarPickerWrapper">
+          <button id="btnCalendarTrigger" type="button" aria-haspopup="true" aria-expanded="false"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-brand-bg border-2 border-blue-200 text-sm sm:text-[15px] font-bold text-brand-deep transition cursor-pointer inline-flex items-center gap-2 shadow-2xs">
+            <span aria-hidden="true">📅</span>
+            <span id="calendarTriggerLabel">Select Date</span>
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <button id="btnCopyDateLink" type="button" title="Copy direct link for this report date"
+            class="hidden px-2.5 py-2 rounded-xl bg-white hover:bg-brand-soft text-brand-deep border border-blue-200 transition cursor-pointer inline-flex items-center gap-1 text-xs sm:text-sm font-bold">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+            </svg>
+            <span class="hidden sm:inline">Copy Link</span>
+          </button>
+
+          <!-- Calendar Popover -->
+          <div id="calendarPopover"
+            class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-[310px] bg-white border-2 border-blue-200 rounded-2xl shadow-xl p-4 z-50">
+            <!-- Month / Year Header -->
+            <div class="flex items-center justify-between mb-3">
+              <button id="btnCalPrevMonth" type="button" aria-label="Previous month"
+                class="w-8 h-8 rounded-lg bg-brand-bg hover:bg-brand-soft text-brand-deep font-extrabold flex items-center justify-center cursor-pointer">
+                &lsaquo;
+              </button>
+              <div id="calMonthYearLabel" class="text-base font-extrabold text-brand-deep">November 2026</div>
+              <button id="btnCalNextMonth" type="button" aria-label="Next month"
+                class="w-8 h-8 rounded-lg bg-brand-bg hover:bg-brand-soft text-brand-deep font-extrabold flex items-center justify-center cursor-pointer">
+                &rsaquo;
+              </button>
+            </div>
+
+            <!-- Weekday Headers -->
+            <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold text-slate-500 mb-1.5">
+              <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+            </div>
+
+            <!-- Calendar Days Grid -->
+            <div id="calDaysGrid" class="grid grid-cols-7 gap-1 place-items-center"></div>
+
+            <!-- Legend + Quick Latest Jump -->
+            <div class="mt-3.5 pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                  <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>Data available
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-slate-400">
+                  <span class="w-3 h-3 rounded-full bg-slate-200 inline-block"></span>No data
+                </span>
+              </div>
+              <button id="btnCalLatest" type="button"
+                class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold cursor-pointer">
+                Latest
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Header Actions -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button id="btnLoadSampleTop" type="button"
-          class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold text-brand-deep bg-brand-bg hover:bg-brand-soft border border-blue-200 transition cursor-pointer">
-          Load Sample (25)
-        </button>
+      <!-- Right: Compact Utility Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
         <label for="fileInputLocalTop"
-          class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold text-brand-deep bg-white hover:bg-brand-bg border-2 border-blue-200 transition cursor-pointer inline-flex items-center gap-2">
+          class="px-3.5 py-2 rounded-xl text-sm font-bold text-brand-deep bg-white hover:bg-brand-bg border border-blue-200 transition cursor-pointer inline-flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
           </svg>
-          Upload Local Excel
+          Upload Excel
         </label>
         <input id="fileInputLocalTop" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+
         <button id="btnOpenAdmin" type="button"
-          class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold text-white bg-brand-primary hover:bg-brand-deep shadow-xs transition cursor-pointer inline-flex items-center gap-2">
+          class="px-3.5 py-2 rounded-xl text-sm font-bold text-white bg-brand-deep hover:bg-brand-primary transition cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
           </svg>
@@ -179,358 +288,257 @@
         </button>
       </div>
     </div>
-
-    <!-- ZERO-UPLOAD DAILY REPORT DATE SELECTOR BAR -->
-    <div id="dateSelectorBar" class="bg-brand-bg border-t border-blue-100">
-      <div class="max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="text-sm sm:text-base font-extrabold text-brand-deep uppercase tracking-wide flex items-center gap-1.5">
-            <svg class="w-5 h-5 text-brand-primary" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-            </svg>
-            Report Date:
-          </span>
-
-          <select id="publishedDateSelect"
-            class="px-3.5 py-2 rounded-xl bg-white border-2 border-blue-200 text-sm sm:text-base font-bold text-brand-deep focus:outline-none focus:ring-2 focus:ring-brand-primary min-w-[210px]">
-            <option value="">No Published Dates Yet</option>
-          </select>
-
-          <button id="btnCopyDateLink" type="button"
-            class="hidden px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold bg-white hover:bg-brand-soft text-brand-deep border border-blue-200 transition cursor-pointer inline-flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
-            </svg>
-            Copy Date Link
-          </button>
-
-          <span id="viewerSourceBadge" class="text-sm font-semibold text-slate-600"></span>
-        </div>
-
-        <!-- Clickable Recent Published Date Pills -->
-        <div id="recentDatePills" class="flex flex-wrap items-center gap-2">
-          <!-- Populated dynamically from data/dates.json -->
-        </div>
-      </div>
-    </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-5">
 
-    <!-- Friendly Notice when data/dates.json is not found yet or no data loaded -->
+    <!-- Empty State (Shown when no published data or local Excel is loaded yet) -->
     <section id="emptyNoticeSection" class="mb-6">
       <div id="dropZoneLocal"
-        class="border-2 border-dashed border-blue-300 bg-brand-bg/50 hover:bg-brand-bg rounded-2xl p-8 sm:p-10 text-center transition cursor-pointer">
-        <div class="mx-auto w-14 h-14 rounded-2xl bg-white border border-blue-200 text-brand-primary flex items-center justify-center mb-4 shadow-xs">
+        class="bg-white border-2 border-dashed border-blue-300 hover:bg-brand-bg/50 rounded-2xl p-10 text-center transition cursor-pointer shadow-2xs">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-brand-bg border border-blue-200 text-brand-primary flex items-center justify-center mb-4">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
           </svg>
         </div>
-        <h2 id="emptyNoticeTitle" class="text-xl sm:text-2xl font-extrabold text-brand-deep mb-2">
-          Ready for Daily ICMS Asset Failure Analysis
+        <h2 class="text-xl sm:text-2xl font-extrabold text-brand-deep mb-2">
+          No Daily ICMS Report Loaded
         </h2>
-        <p id="emptyNoticeDesc" class="text-base text-slate-700 max-w-2xl mx-auto mb-6">
-          No published daily report was found at <code class="px-1.5 py-0.5 rounded bg-white border border-blue-200 text-brand-deep font-semibold">data/dates.json</code> yet. You can immediately preview with our 25-row sample dataset, upload a local ICMS Excel file, or use <strong>Admin Upload</strong> to publish daily reports for all users.
+        <p class="text-base text-slate-600 max-w-xl mx-auto mb-6">
+          Click <strong>Upload Excel</strong> (or drag &amp; drop an <code class="px-1.5 py-0.5 rounded bg-brand-bg text-brand-deep font-semibold">ICMS_REPORT_363</code> file here) to analyze immediately, or use <strong>Admin Upload</strong> to publish daily reports to GitHub Pages.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3">
-          <button id="btnLoadSampleHero" type="button"
-            class="px-6 py-3 rounded-xl text-base font-bold text-white bg-brand-primary hover:bg-brand-deep shadow-sm transition cursor-pointer">
-            Load Sample Data (25 Rows)
-          </button>
           <label for="fileInputLocalHero"
-            class="px-6 py-3 rounded-xl text-base font-bold text-brand-deep bg-white hover:bg-brand-soft border-2 border-blue-300 transition cursor-pointer">
-            Upload Local Excel
+            class="px-6 py-3 rounded-xl text-base font-bold text-white bg-brand-primary hover:bg-brand-deep shadow-xs transition cursor-pointer">
+            Upload Excel File
           </label>
           <input id="fileInputLocalHero" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
           <button id="btnOpenAdminHero" type="button"
-            class="px-6 py-3 rounded-xl text-base font-semibold text-brand-deep bg-brand-bg hover:bg-brand-soft border border-blue-200 transition cursor-pointer">
-            Open Admin Publisher
+            class="px-6 py-3 rounded-xl text-base font-bold text-brand-deep bg-brand-bg hover:bg-brand-soft border border-blue-200 transition cursor-pointer">
+            Admin Upload
           </button>
         </div>
-        <p id="uploadError" class="hidden mt-4 text-base font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-2 inline-block"></p>
+        <p id="uploadError" class="hidden mt-4 text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-2 inline-block"></p>
       </div>
     </section>
 
-    <!-- Loading Indicator for Remote Date Fetch -->
-    <section id="loadingSection" class="hidden mb-6 bg-brand-bg border border-blue-200 rounded-2xl p-8 text-center">
+    <!-- Loading Indicator -->
+    <section id="loadingSection" class="hidden mb-6 bg-white border border-blue-200 rounded-2xl p-8 text-center shadow-2xs">
       <div class="inline-block w-8 h-8 border-4 border-blue-200 border-t-brand-primary rounded-full animate-spin mb-3"></div>
       <div id="loadingMessage" class="text-base font-bold text-brand-deep">Loading daily report...</div>
     </section>
 
-    <!-- Workspace (Visible once data is loaded) -->
-    <section id="workspaceSection" class="hidden space-y-5">
-
-      <!-- Main Navigation Tabs -->
-      <div class="border-b-2 border-blue-100 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap gap-2" role="tablist">
-          <button id="tabBtnKey" type="button" role="tab" aria-selected="true"
-            class="px-5 py-3.5 text-base sm:text-lg font-extrabold rounded-t-xl border-b-4 border-brand-primary text-brand-deep bg-brand-bg/60 transition cursor-pointer flex items-center gap-2.5">
-            <span>Key Serious Failures (Critical Only)</span>
-            <span id="tabKeyCount" class="px-2.5 py-0.5 text-sm font-extrabold rounded-full bg-red-600 text-white">0</span>
-          </button>
-          <button id="tabBtnAll" type="button" role="tab" aria-selected="false"
-            class="px-5 py-3.5 text-base sm:text-lg font-semibold rounded-t-xl border-b-4 border-transparent text-slate-600 hover:text-brand-deep hover:bg-brand-bg/40 transition cursor-pointer flex items-center gap-2.5">
-            <span>All Failures — Full Search</span>
-            <span id="tabAllCount" class="px-2.5 py-0.5 text-sm font-bold rounded-full bg-brand-soft text-brand-deep">0</span>
-          </button>
-        </div>
-
-        <div class="text-sm sm:text-base text-slate-600 pb-2">
-          Active Report: <strong id="loadedFileName" class="text-brand-deep">—</strong>
-        </div>
-      </div>
+    <!-- Workspace -->
+    <section id="workspaceSection" class="hidden space-y-4">
 
       <!-- =================================================================== -->
-      <!-- TAB 1: KEY SERIOUS FAILURES (CRITICAL ONLY) — DEFAULT TAB           -->
+      <!-- TAB 1: KEY SERIOUS FAILURES (CRITICAL ONLY — 4 INTERNAL CATEGORIES) -->
       <!-- =================================================================== -->
       <div id="panelKey" class="space-y-4">
 
-        <!-- KPI Summary + Category Pills + Zone Quick Filter + Search -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
-          <div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-200">
-            <div class="flex flex-wrap items-center gap-4">
-              <div class="px-4 py-2 rounded-xl bg-brand-bg border border-blue-200">
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Total Failures</div>
-                <div id="kpiTotalLoaded" class="text-2xl font-extrabold text-brand-deep">0</div>
-              </div>
-              <div class="px-4 py-2 rounded-xl bg-red-50 border border-red-200">
-                <div class="text-xs font-bold uppercase tracking-wider text-red-700">Tier-1 Critical</div>
-                <div id="kpiTotalCritical" class="text-2xl font-extrabold text-red-700">0</div>
-              </div>
-            </div>
+        <!-- Compact Filter Bar -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xs">
+          <!-- Category Pills -->
+          <div id="keyCategoryPills" class="flex flex-wrap items-center gap-2"></div>
 
-            <div class="flex flex-wrap items-center gap-3">
-              <input id="keySearchInput" type="text"
-                placeholder="Search critical remarks, division, train..."
-                class="px-4 py-2.5 rounded-xl bg-brand-bg/50 border-2 border-blue-200 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary min-w-[240px]" />
-              <select id="keyZoneFilter"
-                class="px-4 py-2.5 rounded-xl bg-white border-2 border-blue-200 text-base font-bold text-brand-deep focus:outline-none focus:ring-2 focus:ring-brand-primary min-w-[160px]">
-                <option value="">All Zones</option>
-              </select>
-              <button id="btnResetKeyFilters" type="button"
-                class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold text-brand-deep bg-brand-bg hover:bg-brand-soft border border-blue-200 transition cursor-pointer">
-                Reset
-              </button>
-            </div>
-          </div>
-
-          <!-- Clickable Critical Category Pills -->
-          <div>
-            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Filter by Critical Asset Category:</div>
-            <div id="keyCategoryPills" class="flex flex-wrap gap-2"></div>
+          <!-- Zone, Division, Search -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-2.5 border-t border-slate-100">
+            <select id="keyZoneFilter"
+              class="px-3.5 py-2 rounded-xl bg-white border border-blue-200 text-sm sm:text-[15px] font-bold text-brand-deep focus:outline-none focus:ring-2 focus:ring-brand-primary min-w-[140px]">
+              <option value="">All Zones</option>
+            </select>
+            <select id="keyDivFilter"
+              class="px-3.5 py-2 rounded-xl bg-white border border-blue-200 text-sm sm:text-[15px] font-bold text-brand-deep focus:outline-none focus:ring-2 focus:ring-brand-primary min-w-[150px]">
+              <option value="">All Divisions</option>
+            </select>
+            <input id="keySearchInput" type="text"
+              placeholder="Search remarks, train, loco, wagon (comma or space separated)..."
+              class="flex-1 min-w-[220px] px-4 py-2 rounded-xl bg-brand-page border border-blue-200 text-sm sm:text-[15px] text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+            <button id="btnResetKeyFilters" type="button"
+              class="px-3.5 py-2 rounded-xl text-sm font-bold text-brand-deep bg-brand-bg hover:bg-brand-soft border border-blue-200 transition cursor-pointer">
+              Reset
+            </button>
           </div>
         </div>
 
-        <!-- Tab 1 Forwarding Toolbar -->
-        <div class="bg-brand-bg/60 border border-blue-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button id="btnKeySelectAll" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-white hover:bg-brand-soft text-brand-deep border border-blue-200 transition cursor-pointer">
-              Select All Critical
+        <!-- Bulk Action Bar -->
+        <div class="bg-white border border-blue-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnKeySelectVisible" type="button"
+              class="px-3.5 py-2 rounded-xl text-sm font-bold bg-brand-bg hover:bg-brand-soft text-brand-deep border border-blue-200 transition cursor-pointer">
+              Select Visible
             </button>
             <button id="btnKeyClear" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer">
+              class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer">
               Clear Selection
             </button>
-            <span id="keySelectedBadge" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-extrabold bg-brand-deep text-white">
+            <span id="keySelectedBadge" class="px-3 py-1.5 rounded-xl text-sm font-extrabold bg-brand-deep text-white">
               0 Selected
             </span>
+            <span id="keyShowingInfo" class="text-sm font-semibold text-slate-600 ml-1">Showing 0 critical failures</span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
             <button id="btnKeyCopyWA" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
-              Copy Selected for WA
+              class="px-3.5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+              Copy Selected (WA)
             </button>
             <button id="btnKeyCopyGroupedWA" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-brand-primary hover:bg-brand-deep text-white shadow-xs transition cursor-pointer">
-              Copy Grouped by Division
+              class="px-3.5 py-2 rounded-xl text-sm font-bold bg-brand-primary hover:bg-brand-deep text-white transition cursor-pointer">
+              Copy Grouped by Division (WA)
             </button>
-            <button id="btnKeyExportXlsx" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-white hover:bg-brand-bg text-brand-deep border border-blue-300 transition cursor-pointer">
-              Export Selected / Visible (.xlsx)
+            <button id="btnKeyExportSelected" type="button"
+              class="px-3.5 py-2 rounded-xl text-sm font-bold bg-white hover:bg-brand-bg text-brand-deep border border-blue-200 transition cursor-pointer">
+              Export Selected (Excel)
+            </button>
+            <button id="btnKeyExportVisible" type="button"
+              class="px-3.5 py-2 rounded-xl text-sm font-bold bg-white hover:bg-brand-bg text-brand-deep border border-blue-200 transition cursor-pointer">
+              Export Visible (Excel)
             </button>
           </div>
-        </div>
-
-        <!-- Results Info -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base text-slate-700 px-1">
-          <span id="keyShowingInfo" class="font-semibold">Showing 0 critical failures</span>
-          <span class="text-slate-500">Click any column header to sort</span>
         </div>
 
         <!-- Tab 1 Table -->
-        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
           <div class="table-scroll">
             <table class="w-full text-left clean-table">
               <thead>
-                <tr class="text-sm sm:text-base font-bold">
-                  <th class="p-4 w-12 text-center">
+                <tr class="text-sm sm:text-[15px] font-bold">
+                  <th class="p-3.5 w-12 text-center">
                     <input id="keyHeaderCheck" type="checkbox" class="big-check" title="Select all visible critical failures" />
                   </th>
-                  <th class="p-4 sortable whitespace-nowrap" data-table="key" data-sort="zone">
+                  <th class="p-3.5 sortable whitespace-nowrap" data-table="key" data-sort="zone">
                     Zone <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
-                  <th class="p-4 sortable whitespace-nowrap" data-table="key" data-sort="div">
+                  <th class="p-3.5 sortable whitespace-nowrap" data-table="key" data-sort="div">
                     Division <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
-                  <th class="p-4 sortable whitespace-nowrap" data-table="key" data-sort="category">
+                  <th class="p-3.5 sortable whitespace-nowrap" data-table="key" data-sort="category">
                     Priority Category <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
-                  <th class="p-4 sortable whitespace-nowrap" data-table="key" data-sort="startDateTime">
+                  <th class="p-3.5 sortable whitespace-nowrap" data-table="key" data-sort="startDateTime">
                     Start Time <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
-                  <th class="p-4 sortable whitespace-nowrap" data-table="key" data-sort="duration">
+                  <th class="p-3.5 sortable whitespace-nowrap" data-table="key" data-sort="duration">
                     Duration <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
-                  <th class="p-4 min-w-[380px]">Remarks</th>
-                  <th class="p-4 whitespace-nowrap text-center">Actions</th>
+                  <th class="p-3.5 min-w-[380px]">Remarks</th>
+                  <th class="p-3.5 whitespace-nowrap text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody id="keyTableBody" class="text-[15.5px] sm:text-base text-slate-900"></tbody>
+              <tbody id="keyTableBody" class="text-[15px] sm:text-[15.5px] text-slate-900"></tbody>
             </table>
           </div>
         </div>
       </div>
 
       <!-- =================================================================== -->
-      <!-- TAB 2: ALL FAILURES — FULL SEARCH                                   -->
+      <!-- TAB 2: ALL FAILURES - FULL SEARCH (COMPACT, CLUTTER-FREE)           -->
       <!-- =================================================================== -->
       <div id="panelAll" class="hidden space-y-4">
 
-        <!-- 1. GRAPHIC ZONE SELECTOR -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-brand-deep">
-              1. Select Railway Zone
-            </h3>
-            <button id="btnResetAllFilters" type="button"
-              class="px-3.5 py-1.5 rounded-lg text-sm font-bold text-brand-deep bg-brand-bg hover:bg-brand-soft border border-blue-200 transition cursor-pointer">
-              Reset All Filters
-            </button>
-          </div>
-          <div id="zoneTileGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-10 gap-2.5"></div>
-        </div>
-
-        <!-- 2. GRAPHIC DIVISION SELECTOR (IDENTICAL FORMAT TO ZONE) -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
-          <div class="flex items-center justify-between gap-2">
-            <h3 id="divisionSelectorHeading" class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-brand-deep">
-              2. Select Division
-            </h3>
-            <span id="divisionSelectorHint" class="text-xs sm:text-sm font-medium text-slate-500">
-              Showing all divisions sorted by count
-            </span>
-          </div>
-          <div id="divisionTileGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-10 gap-2.5"></div>
-        </div>
-
-        <!-- 3. CLASSIFICATION & MAIN HEAD PILLS -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
+        <!-- Compact Filter Panel: ONLY Zone (no counts), Classification (no counts), Keyword Search -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3.5 shadow-2xs">
+          <!-- 1. Zone Tiles (No numbers) -->
           <div>
-            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-brand-deep mb-2">
-              3. Classification
-            </h3>
-            <div id="classificationPills" class="flex flex-wrap gap-2"></div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-deep">Zone</span>
+              <button id="btnResetAllFilters" type="button"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold text-brand-deep bg-brand-bg hover:bg-brand-soft border border-blue-200 transition cursor-pointer">
+                Reset All Filters
+              </button>
+            </div>
+            <div id="zoneTileGrid" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <div class="pt-3 border-t border-slate-200">
-            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-brand-deep mb-2">
-              4. Main Head
-            </h3>
-            <div id="mainHeadPills" class="flex flex-wrap gap-2"></div>
+          <!-- 2. Classification Pills (No numbers) -->
+          <div class="pt-2.5 border-t border-slate-100">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-brand-deep mb-1.5">Classification</div>
+            <div id="classificationPills" class="flex flex-wrap gap-1.5"></div>
           </div>
-        </div>
 
-        <!-- 4. MULTI-KEYWORD SEARCH BAR -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
-          <label for="allSearchInput" class="block text-sm sm:text-base font-extrabold text-brand-deep mb-2">
-            5. Multi-Keyword Search (space or comma separated — highlights matches in yellow)
-          </label>
-          <div class="flex flex-col sm:flex-row gap-3">
+          <!-- 3. Keyword Search Bar -->
+          <div class="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
             <input id="allSearchInput" type="text"
-              placeholder="Search Remarks, Division, Section, Train No., Loco, Wagon/Coach No., Sub Head..."
-              class="flex-1 px-4 py-3 rounded-xl bg-brand-bg/50 border-2 border-blue-200 text-base text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+              placeholder="Search remarks, zone, division, train, loco, wagon (comma or space separated — highlights in yellow)..."
+              class="flex-1 px-4 py-2.5 rounded-xl bg-brand-page border-2 border-blue-200 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary" />
             <button id="btnClearSearch" type="button"
-              class="px-5 py-3 rounded-xl text-base font-bold text-brand-deep bg-brand-bg hover:bg-brand-soft border border-blue-200 transition cursor-pointer shrink-0">
+              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold text-brand-deep bg-brand-bg hover:bg-brand-soft border border-blue-200 transition cursor-pointer shrink-0">
               Clear Search
             </button>
           </div>
         </div>
 
-        <!-- Tab 2 Forwarding & Export Toolbar -->
-        <div class="bg-brand-bg/60 border border-blue-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Bulk Action Bar -->
+        <div class="bg-white border border-blue-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
+          <div class="flex flex-wrap items-center gap-2">
             <button id="btnAllSelectVisible" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-white hover:bg-brand-soft text-brand-deep border border-blue-200 transition cursor-pointer">
+              class="px-3.5 py-2 rounded-xl text-sm font-bold bg-brand-bg hover:bg-brand-soft text-brand-deep border border-blue-200 transition cursor-pointer">
               Select Visible
             </button>
             <button id="btnAllClear" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer">
+              class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer">
               Clear Selection
             </button>
-            <span id="allSelectedBadge" class="px-3.5 py-2 rounded-xl text-sm sm:text-base font-extrabold bg-brand-deep text-white">
+            <span id="allSelectedBadge" class="px-3 py-1.5 rounded-xl text-sm font-extrabold bg-brand-deep text-white">
               0 Selected
             </span>
+            <span id="allShowingInfo" class="text-sm font-semibold text-slate-600 ml-1">Showing 0 of 0 failures</span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
             <button id="btnAllCopyWA" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
-              Copy Selected for WA
+              class="px-3.5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+              Copy Selected (WA)
             </button>
             <button id="btnAllCopyGroupedWA" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-brand-primary hover:bg-brand-deep text-white shadow-xs transition cursor-pointer">
-              Copy Grouped by Division
+              class="px-3.5 py-2 rounded-xl text-sm font-bold bg-brand-primary hover:bg-brand-deep text-white transition cursor-pointer">
+              Copy Grouped by Division (WA)
             </button>
-            <button id="btnAllExportXlsx" type="button"
-              class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-white hover:bg-brand-bg text-brand-deep border border-blue-300 transition cursor-pointer">
-              Export Selected / Visible (.xlsx)
+            <button id="btnAllExportSelected" type="button"
+              class="px-3.5 py-2 rounded-xl text-sm font-bold bg-white hover:bg-brand-bg text-brand-deep border border-blue-200 transition cursor-pointer">
+              Export Selected (Excel)
             </button>
-          </div>
-        </div>
-
-        <!-- Results Info & Page Size -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base text-slate-700 px-1">
-          <span id="allShowingInfo" class="font-semibold">Showing 0 failures</span>
-          <div class="flex items-center gap-2">
-            <label for="allPageSize" class="font-semibold text-slate-700">Display rows:</label>
-            <select id="allPageSize" class="px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-sm sm:text-base font-bold text-brand-deep">
-              <option value="100" selected>100</option>
-              <option value="250">250</option>
-              <option value="500">500</option>
-              <option value="99999">All</option>
+            <button id="btnAllExportVisible" type="button"
+              class="px-3.5 py-2 rounded-xl text-sm font-bold bg-white hover:bg-brand-bg text-brand-deep border border-blue-200 transition cursor-pointer">
+              Export Visible (Excel)
+            </button>
+            <select id="allPageSize" class="px-2.5 py-2 rounded-xl bg-brand-bg border border-blue-200 text-sm font-bold text-brand-deep">
+              <option value="100" selected>Show 100</option>
+              <option value="250">Show 250</option>
+              <option value="500">Show 500</option>
+              <option value="99999">Show All</option>
             </select>
           </div>
         </div>
 
         <!-- Tab 2 Table -->
-        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
           <div class="table-scroll">
             <table class="w-full text-left clean-table">
               <thead>
-                <tr class="text-sm sm:text-base font-bold">
-                  <th class="p-4 w-12 text-center">
+                <tr class="text-sm sm:text-[15px] font-bold">
+                  <th class="p-3.5 w-12 text-center">
                     <input id="allHeaderCheck" type="checkbox" class="big-check" title="Select all visible rows" />
                   </th>
-                  <th class="p-4 sortable whitespace-nowrap" data-table="all" data-sort="zone">
+                  <th class="p-3.5 sortable whitespace-nowrap" data-table="all" data-sort="zone">
                     Zone <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
-                  <th class="p-4 sortable whitespace-nowrap" data-table="all" data-sort="div">
+                  <th class="p-3.5 sortable whitespace-nowrap" data-table="all" data-sort="div">
                     Division <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
-                  <th class="p-4 sortable whitespace-nowrap" data-table="all" data-sort="startDateTime">
+                  <th class="p-3.5 sortable whitespace-nowrap" data-table="all" data-sort="startDateTime">
                     Start Time <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
-                  <th class="p-4 sortable whitespace-nowrap" data-table="all" data-sort="duration">
+                  <th class="p-3.5 sortable whitespace-nowrap" data-table="all" data-sort="duration">
                     Duration <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
-                  <th class="p-4 min-w-[380px]">Remarks</th>
-                  <th class="p-4 whitespace-nowrap text-center">Actions</th>
+                  <th class="p-3.5 min-w-[380px]">Remarks</th>
+                  <th class="p-3.5 whitespace-nowrap text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody id="allTableBody" class="text-[15.5px] sm:text-base text-slate-900"></tbody>
+              <tbody id="allTableBody" class="text-[15px] sm:text-[15.5px] text-slate-900"></tbody>
             </table>
           </div>
         </div>
@@ -548,23 +556,23 @@
       <div class="sticky top-0 z-10 bg-brand-bg border-b border-blue-200 px-6 py-4 flex items-center justify-between">
         <div>
           <h2 class="text-xl font-extrabold text-brand-deep">Admin Daily Publisher</h2>
-          <p class="text-sm text-slate-600">Publish daily ICMS_REPORT_363 Excel files directly to GitHub Pages (zero backend).</p>
+          <p class="text-sm text-slate-600">Publish daily ICMS_REPORT_363 Excel files directly to GitHub Pages.</p>
         </div>
         <button id="btnCloseAdmin" type="button"
-          class="w-10 h-10 rounded-xl bg-white hover:bg-blue-100 text-brand-deep border border-blue-200 font-extrabold text-xl flex items-center justify-center cursor-pointer">
+          class="w-9 h-9 rounded-xl bg-white hover:bg-blue-100 text-brand-deep border border-blue-200 font-extrabold text-xl flex items-center justify-center cursor-pointer">
           &times;
         </button>
       </div>
 
-      <div class="p-6 space-y-6">
-        <!-- 1. Collapsible GitHub Repository Settings -->
+      <div class="p-6 space-y-5">
+        <!-- 1. GitHub Repository Settings -->
         <div class="border border-slate-200 rounded-2xl overflow-hidden">
           <button id="btnToggleRepoSettings" type="button"
-            class="w-full px-5 py-3.5 bg-brand-bg/60 hover:bg-brand-bg flex items-center justify-between text-left cursor-pointer">
+            class="w-full px-5 py-3 bg-brand-bg/70 hover:bg-brand-bg flex items-center justify-between text-left cursor-pointer">
             <div class="flex items-center gap-2">
               <span class="text-base font-extrabold text-brand-deep">1. GitHub Repository Settings</span>
               <span id="repoSavedBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                Saved in Browser
+                Saved
               </span>
             </div>
             <span id="repoToggleArrow" class="text-brand-deep font-bold text-sm">Hide ▲</span>
@@ -572,42 +580,34 @@
 
           <div id="repoSettingsBody" class="p-5 bg-white space-y-4 border-t border-slate-200">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label for="ghOwner" class="block text-sm font-bold text-slate-700 mb-1">Owner</label>
-                <input id="ghOwner" type="text" value="klonemaker"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary" />
-              </div>
-              <div>
-                <label for="ghRepo" class="block text-sm font-bold text-slate-700 mb-1">Repository</label>
-                <input id="ghRepo" type="text" value="AssetFailure"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+              <div class="sm:col-span-2">
+                <label for="ghRepoFull" class="block text-sm font-bold text-slate-700 mb-1">Repository (owner/repo)</label>
+                <input id="ghRepoFull" type="text" value="klonemaker/AssetFailure"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary" />
               </div>
               <div>
                 <label for="ghBranch" class="block text-sm font-bold text-slate-700 mb-1">Branch</label>
                 <input id="ghBranch" type="text" value="main"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary" />
               </div>
             </div>
 
             <div>
               <label for="ghToken" class="block text-sm font-bold text-slate-700 mb-1">
-                Fine-Grained GitHub Personal Access Token (Contents: Read &amp; Write)
+                GitHub Fine-Grained Personal Access Token (Contents: Read &amp; Write)
               </label>
-              <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="flex flex-col sm:flex-row gap-2">
                 <input id="ghToken" type="password" placeholder="github_pat_..."
-                  class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+                  class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-2 focus:ring-brand-primary" />
                 <button id="btnSaveRepoSettings" type="button"
-                  class="px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-primary hover:bg-brand-deep text-white cursor-pointer">
-                  Save Settings
+                  class="px-4 py-2 rounded-xl text-sm font-bold bg-brand-primary hover:bg-brand-deep text-white cursor-pointer">
+                  Save
                 </button>
                 <button id="btnClearToken" type="button"
-                  class="px-4 py-2.5 rounded-xl text-sm font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 cursor-pointer">
+                  class="px-4 py-2 rounded-xl text-sm font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 cursor-pointer">
                   Clear Token
                 </button>
               </div>
-              <p class="text-xs text-slate-500 mt-1.5">
-                Stored locally in your browser's <code class="font-semibold">localStorage</code> only. Never sent anywhere except GitHub's official API.
-              </p>
             </div>
           </div>
         </div>
@@ -620,65 +620,60 @@
             <div>
               <label for="adminDateInput" class="block text-sm font-bold text-slate-700 mb-1">Report Date (YYYY-MM-DD)</label>
               <input id="adminDateInput" type="date"
-                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blue-200 text-base font-bold text-brand-deep focus:outline-none focus:ring-2 focus:ring-brand-primary" />
+                class="w-full px-3.5 py-2 rounded-xl border-2 border-blue-200 text-base font-bold text-brand-deep focus:outline-none focus:ring-2 focus:ring-brand-primary" />
             </div>
             <div>
               <label for="adminFileInput"
-                class="w-full px-4 py-2.5 rounded-xl text-base font-bold text-brand-deep bg-brand-bg hover:bg-brand-soft border-2 border-dashed border-blue-300 transition cursor-pointer flex items-center justify-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                </svg>
+                class="w-full px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold text-brand-deep bg-brand-bg hover:bg-brand-soft border-2 border-dashed border-blue-300 transition cursor-pointer flex items-center justify-center gap-2">
                 Choose ICMS_REPORT_363 Excel
               </label>
               <input id="adminFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
             </div>
           </div>
 
-          <!-- Drag & Drop Area for Admin -->
           <div id="adminDropZone"
-            class="border-2 border-dashed border-blue-200 bg-brand-bg/40 hover:bg-brand-bg rounded-xl p-5 text-center text-sm text-slate-600 transition cursor-pointer">
-            Drag and drop <strong class="text-brand-deep">ICMS_REPORT_363*.xlsx</strong> here to parse and preview before publishing.
+            class="border-2 border-dashed border-blue-200 bg-brand-page hover:bg-brand-bg rounded-xl p-4 text-center text-sm text-slate-600 transition cursor-pointer">
+            Drag and drop <strong class="text-brand-deep">ICMS_REPORT_363*.xlsx</strong> here to parse and preview.
           </div>
 
-          <!-- Live Preview Box -->
+          <!-- Live Preview Card -->
           <div id="adminPreviewBox" class="hidden bg-brand-bg border border-blue-200 rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-sm font-extrabold text-brand-deep uppercase tracking-wide">Parsed File Preview</span>
-              <span id="adminPreviewFileName" class="text-sm font-semibold text-slate-600">—</span>
+              <span class="text-xs font-extrabold text-brand-deep uppercase tracking-wide">Parsed File Preview</span>
+              <span id="adminPreviewFileName" class="text-xs font-semibold text-slate-600">—</span>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div class="bg-white rounded-lg p-3 border border-blue-100">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="bg-white rounded-lg p-2.5 border border-blue-100">
                 <div class="text-xs font-bold text-slate-500">Detected Date</div>
                 <div id="adminPrevDate" class="text-base font-extrabold text-brand-deep mt-0.5">—</div>
               </div>
-              <div class="bg-white rounded-lg p-3 border border-blue-100">
+              <div class="bg-white rounded-lg p-2.5 border border-blue-100">
                 <div class="text-xs font-bold text-slate-500">Total Failures</div>
                 <div id="adminPrevTotal" class="text-base font-extrabold text-brand-deep mt-0.5">0</div>
               </div>
-              <div class="bg-white rounded-lg p-3 border border-red-100">
-                <div class="text-xs font-bold text-red-700">Tier-1 Critical</div>
+              <div class="bg-white rounded-lg p-2.5 border border-red-100">
+                <div class="text-xs font-bold text-red-700">Critical Failures</div>
                 <div id="adminPrevCritical" class="text-base font-extrabold text-red-700 mt-0.5">0</div>
               </div>
-              <div class="bg-white rounded-lg p-3 border border-blue-100">
-                <div class="text-xs font-bold text-slate-500">Compact JSON Size</div>
+              <div class="bg-white rounded-lg p-2.5 border border-blue-100">
+                <div class="text-xs font-bold text-slate-500">JSON Payload</div>
                 <div id="adminPrevSize" class="text-base font-extrabold text-brand-deep mt-0.5">0 KB</div>
               </div>
             </div>
           </div>
 
-          <!-- Publish Button & Progress -->
-          <div class="flex flex-wrap items-center gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-3">
             <button id="btnPublishPortal" type="button" disabled
-              class="px-6 py-3 rounded-xl text-base font-bold text-white bg-brand-primary hover:bg-brand-deep disabled:bg-slate-300 disabled:cursor-not-allowed shadow-xs transition cursor-pointer">
-              Publish to Portal
+              class="px-5 py-2.5 rounded-xl text-base font-bold text-white bg-brand-primary hover:bg-brand-deep disabled:bg-slate-300 disabled:cursor-not-allowed transition cursor-pointer">
+              Publish to GitHub
             </button>
             <button id="btnCopyShareableLink" type="button"
-              class="hidden px-5 py-3 rounded-xl text-base font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
+              class="hidden px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
               Copy Shareable Viewer Link
             </button>
           </div>
 
-          <div id="adminProgressLog" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm font-mono space-y-1 text-slate-800"></div>
+          <div id="adminProgressLog" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs sm:text-sm font-mono space-y-1 text-slate-800"></div>
         </div>
 
         <!-- 3. Manage Published Dates -->
@@ -687,93 +682,91 @@
             <h3 class="text-base font-extrabold text-brand-deep">3. Manage Published Dates</h3>
             <button id="btnRefreshPublishedDates" type="button"
               class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-bg hover:bg-brand-soft text-brand-deep border border-blue-200 cursor-pointer">
-              Refresh List
+              Refresh
             </button>
           </div>
           <div id="adminDatesList" class="space-y-2 text-sm text-slate-600">
-            No published dates loaded yet.
+            No published dates found yet.
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <footer class="bg-white border-t border-slate-200 py-4 text-center text-sm text-slate-600 mt-10">
-    Indian Railways Asset Failure Analyzer &bull; Zero-Upload Daily Portal &amp; Client-Side Excel Screening
+  <footer class="bg-white border-t border-slate-200 py-3.5 text-center text-xs sm:text-sm text-slate-500 mt-8">
+    Indian Railways &bull; ICMS Asset Failure Analyzer
   </footer>
 
   <script>
     /* =========================================================================
-       APPLICATION STATE & CONSTANTS
+       CONSTANTS & APPLICATION STATE
     ========================================================================= */
     const CRITICAL_CATEGORIES = [
       'Coach & Wagon',
       'Track / Engineering',
       'OHE & Locomotive',
       'Signaling & Telecom',
-      'External Safety Hazards',
     ];
 
-    const PREFERRED_CLASSIFICATIONS = [
-      'ENGINEERING',
-      'MECHANICAL',
-      'ELECTRICAL',
-      'SIGN AND TELE',
-      'UNUSUAL',
-      'LAW AND ORDER',
-      'OTHER',
-    ];
+    const CATEGORY_BADGE_STYLES = {
+      'Coach & Wagon': 'bg-red-50 text-red-800 border-red-200',
+      'Track / Engineering': 'bg-amber-50 text-amber-900 border-amber-200',
+      'OHE & Locomotive': 'bg-purple-50 text-purple-800 border-purple-200',
+      'Signaling & Telecom': 'bg-sky-50 text-sky-900 border-sky-200',
+    };
 
-    const LS_KEY_GH = 'ir_asset_failure_gh_settings_v1';
+    const LS_KEY_GH = 'ir_icms_gh_settings_v2';
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MONTH_MAP = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 
     const state = {
       publishedDates: [], // [{ date: 'YYYY-MM-DD', total, critical, updatedAt }]
-      activeDate: '',     // 'YYYY-MM-DD' when viewing a published date
+      publishedDateSet: new Set(),
+      activeDate: '',     // 'YYYY-MM-DD'
       reportDate: '',
-      fileName: '',
+      calViewYear: new Date().getFullYear(),
+      calViewMonth: new Date().getMonth(), // 0-11
+
       allRecords: [],
       criticalRecords: [],
       activeTab: 'key',
 
       // Tab 1 (Critical Only)
-      keyFilters: { category: '', zone: '', search: '' },
+      keyFilters: { category: '', zone: '', div: '', search: '' },
       keySort: { field: 'duration', dir: 'desc' },
       keySelectedIds: new Set(),
 
       // Tab 2 (All Failures — Full Search)
-      allFilters: { zone: '', div: '', classification: '', mainHead: '', search: '', pageSize: 100 },
+      allFilters: { zone: '', classification: '', search: '', pageSize: 100 },
       allSort: { field: 'duration', dir: 'desc' },
       allSelectedIds: new Set(),
 
-      // Admin parsed staging
-      adminParsed: null, // { date, records, criticalCount, jsonStr, fileName }
+      // Admin state
+      adminParsed: null,
       deleteConfirmDate: null,
     };
 
     /* =========================================================================
-       UTILITIES: DATE PARSING, ESCAPING, HIGHLIGHTING, CLIPBOARD, TOAST
+       UTILITIES
     ========================================================================= */
     function pad2(n) {
       return n < 10 ? '0' + n : String(n);
     }
 
-    const MONTH_MAP = {
-      jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
-      jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
-    };
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return 'Select Date';
+      const m = String(isoDate).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return isoDate;
+      const monIdx = parseInt(m[2], 10) - 1;
+      return `${m[3]}-${MONTH_SHORT[monIdx] || m[2]}-${m[1]}`;
+    }
 
-    /**
-     * Converts various date formats ("30-Nov-2026", "30-11-2026", "2026-11-30") into "YYYY-MM-DD"
-     */
     function normalizeToISODate(str) {
       if (!str) return '';
       const s = String(str).trim();
-
-      // YYYY-MM-DD
       let m = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
       if (m) return `${m[1]}-${pad2(parseInt(m[2], 10))}-${pad2(parseInt(m[3], 10))}`;
-
-      // DD-MMM-YYYY (e.g. 30-Nov-2026)
       m = s.match(/(\d{1,2})[-\/\s]([A-Za-z]{3,9})[-\/\s](\d{2,4})/);
       if (m) {
         const mon = MONTH_MAP[m[2].slice(0, 3).toLowerCase()];
@@ -782,27 +775,23 @@
           return `${yr}-${pad2(mon)}-${pad2(parseInt(m[1], 10))}`;
         }
       }
-
-      // DD-MM-YYYY
       m = s.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})/);
       if (m) {
         const yr = m[3].length === 2 ? `20${m[3]}` : m[3];
         return `${yr}-${pad2(parseInt(m[2], 10))}-${pad2(parseInt(m[1], 10))}`;
       }
-
       return '';
     }
 
     /**
-     * Parses Excel serial numbers, JS Date objects, or date strings into "YYYY-MM-DD HH:MM"
+     * Parses Excel serial datetimes or string datetimes into "YYYY-MM-DD HH:MM"
+     * without local timezone drift.
      */
     function formatExcelDateTime(val) {
       if (val === null || val === undefined || val === '') return '—';
-
       if (val instanceof Date && !isNaN(val.getTime())) {
         return `${val.getFullYear()}-${pad2(val.getMonth() + 1)}-${pad2(val.getDate())} ${pad2(val.getHours())}:${pad2(val.getMinutes())}`;
       }
-
       if (typeof val === 'number' && val > 20000 && val < 90000) {
         const totalSeconds = Math.round((val - 25569) * 86400);
         const dt = new Date(totalSeconds * 1000);
@@ -810,20 +799,13 @@
           return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())} ${pad2(dt.getUTCHours())}:${pad2(dt.getUTCMinutes())}`;
         }
       }
-
       const str = String(val).trim();
       if (/^\d{5}(\.\d+)?$/.test(str)) {
         const num = parseFloat(str);
         if (num > 20000 && num < 90000) return formatExcelDateTime(num);
       }
-
-      // YYYY-MM-DD HH:MM
       let m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
-      if (m) {
-        return `${m[1]}-${pad2(parseInt(m[2], 10))}-${pad2(parseInt(m[3], 10))} ${m[4] ? pad2(parseInt(m[4], 10)) : '00'}:${m[5] || '00'}`;
-      }
-
-      // DD-MMM-YYYY HH:MM
+      if (m) return `${m[1]}-${pad2(parseInt(m[2], 10))}-${pad2(parseInt(m[3], 10))} ${m[4] ? pad2(parseInt(m[4], 10)) : '00'}:${m[5] || '00'}`;
       m = str.match(/^(\d{1,2})[-\/\s]([A-Za-z]{3,9})[-\/\s](\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/);
       if (m) {
         const mon = MONTH_MAP[m[2].slice(0, 3).toLowerCase()];
@@ -832,14 +814,11 @@
           return `${yr}-${pad2(mon)}-${pad2(parseInt(m[1], 10))} ${m[4] ? pad2(parseInt(m[4], 10)) : '00'}:${m[5] || '00'}`;
         }
       }
-
-      // DD-MM-YYYY HH:MM
       m = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/);
       if (m) {
         const yr = m[3].length === 2 ? `20${m[3]}` : m[3];
         return `${yr}-${pad2(parseInt(m[2], 10))}-${pad2(parseInt(m[1], 10))} ${m[4] ? pad2(parseInt(m[4], 10)) : '00'}:${m[5] || '00'}`;
       }
-
       return str;
     }
 
@@ -870,7 +849,6 @@
       const safe = escapeHtml(text);
       const keywords = parseKeywords(searchStr);
       if (!keywords.length) return safe;
-
       const escaped = keywords
         .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
         .sort((a, b) => b.length - a.length);
@@ -881,28 +859,19 @@
     function showToast(message, isError = false) {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto px-5 py-3.5 rounded-xl shadow-lg font-bold text-base flex items-center gap-2.5 transition-all duration-300 ${
-        isError
-          ? 'bg-red-600 text-white border border-red-700'
-          : 'bg-emerald-600 text-white border border-emerald-700'
+      toast.className = `pointer-events-auto px-5 py-3 rounded-xl shadow-lg font-bold text-sm sm:text-base flex items-center gap-2 transition-all duration-300 ${
+        isError ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'
       }`;
-      toast.innerHTML = `
-        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          ${isError
-            ? '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>'
-            : '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>'}
-        </svg>
-        <span>${escapeHtml(message)}</span>
-      `;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(8px)';
         setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      }, 3000);
     }
 
-    function copyToClipboard(text, successMsg = 'Copied to clipboard!') {
+    function copyToClipboard(text, successMsg = 'Copied for WhatsApp!') {
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -939,11 +908,20 @@
     }
 
     /* =========================================================================
-       TIER-1 CRITICAL SAFETY & MATERIAL-DEFECT SCREENING ENGINE
+       TIER-1 CRITICAL SCREENING ENGINE (4 INTERNAL ASSET CATEGORIES ONLY)
+       Explicitly excludes External Safety Hazards, ACPs, Crew delays, False HABD
     ========================================================================= */
     const FALSE_ALARM_HABD = [
       'no hot axle', 'no symptoms of hot axle', 'no h/a', 'within limit',
       'found nothing', 'nothing found', 'no defect found', 'temp normal', 'temperature normal'
+    ];
+
+    const EXTERNAL_EXCLUSIONS = [
+      'cattle run', 'cattle hit', 'cro', 'human run', 'hro', 'run over', 'runover',
+      'stone pelt', 'miscreant', 'outsider', 'unauthorized',
+      'trackside fire', 'fire near track', 'bush fire', 'dry grass', 'fire broke out near',
+      'lc gate', 'level crossing', 'boom broken', 'boom broke', 'height gauge',
+      'dashed with gate', 'truck hit', 'auto dashed', 'bike dashed', 'tractor'
     ];
 
     function matchAny(text, phrases) {
@@ -955,196 +933,123 @@
 
     function evaluateCriticalFailure(rec) {
       const rem = (rec.remarks || '').toLowerCase();
+      const cls = (rec.classification || '').toUpperCase().trim();
       const mh = (rec.mainHead || '').toUpperCase().trim();
       const sh = (rec.subHead || '').toUpperCase().trim();
 
+      // Exclude false-alarm HABD checks
       const isFalseHabd = matchAny(rem, FALSE_ALARM_HABD) !== null;
-      if (isFalseHabd && !['RF', 'WF', 'TRB', 'IMR', 'TUG', 'HNPG'].includes(sh)) {
+      if (isFalseHabd && !['RF', 'WF', 'TRB', 'IMR', 'TUG', 'HNPG'].includes(sh)) return null;
+
+      // Exclude routine ACPs & crew shortages
+      const isRoutineAcpOrCrew =
+        (sh === 'ACP' || mh === 'ACP' || rem.includes('crew shortage') || rem.includes('want of crew')) &&
+        !matchAny(rem, ['fire', 'smoke', 'derail', 'parting', 'uncoupl', 'hot axle', 'rail fracture']);
+      if (isRoutineAcpOrCrew) return null;
+
+      // Explicitly exclude External Safety Hazards (LC collisions, CRO/HRO, trackside fires, stone pelting, miscreants)
+      if (
+        cls === 'LAW AND ORDER' && !matchAny(rem, ['fire', 'smoke']) ||
+        ['LC', 'RUNO'].includes(mh) ||
+        ['CRO', 'HRO', 'BOOM', 'LCG'].includes(sh) ||
+        (matchAny(rem, EXTERNAL_EXCLUSIONS) && !matchAny(rem, ['rail fracture', 'weld failure', 'derail', 'relay room']))
+      ) {
         return null;
       }
 
-      const isRoutineAcpOrCrew =
-        (sh === 'ACP' || mh === 'ACP' || rem.includes('crew shortage') || rem.includes('want of crew')) &&
-        !matchAny(rem, ['fire', 'smoke', 'derail', 'parting', 'uncoupl', 'hot axle', 'rail fracture', 'mobile burst']);
-      if (isRoutineAcpOrCrew) return null;
-
       // 1. Track / Engineering
-      const isTrackInsertFlyBack = (rem.includes('flew back') || rem.includes('fly back')) && (rem.includes('insert') || rem.includes('sleeper'));
+      const isTrackFlyBack = (rem.includes('flew back') || rem.includes('fly back') || rem.includes('auto put back')) &&
+        (rem.includes('insert') || rem.includes('sleeper') || rem.includes('track') || cls === 'ENGINEERING');
       if (
         ['RF', 'WF', 'TRB', 'IMR'].includes(sh) ||
-        isTrackInsertFlyBack ||
+        isTrackFlyBack ||
         matchAny(rem, [
           'rail fracture', 'weld failure', 'weld crack', 'flash butt', 'flash-butt',
           'bridge girder', 'diagonal member', 'sej crack', 'crack in sej', 'tongue rail crack',
-          'visual crack', 'visual rail crack', 'imr', 'dfwr',
-          'cms chipped', 'cms crossing chipped', 'fishplate crack', 'fishplate hair crack',
-          'fish plate opened', 'stretcher bar broken', 'slide chair bolt', 'glued joint'
+          'visual crack', 'visual rail crack', 'imr', 'dfwr', 'fishplate crack', 'fishplate hair crack',
+          'fish plate opened', 'stretcher bar', 'slide chair bolt', 'cms chipped', 'cms crossing',
+          'glued joint', 'shorted sleeper', 'sleeper short'
         ]) ||
         (rem.includes('jcb') && rem.includes('cable'))
       ) {
-        let reasonTag = 'Critical Track Defect';
-        if (rem.includes('bridge girder') || rem.includes('diagonal member')) reasonTag = 'Bridge Girder Crack';
-        else if (rem.includes('rail fracture') || sh === 'RF') reasonTag = 'Rail Fracture';
-        else if (rem.includes('flash butt') || rem.includes('flash-butt')) reasonTag = 'Flash-Butt Weld Crack';
-        else if (rem.includes('weld') || sh === 'WF') reasonTag = 'Weld Failure / Crack';
-        else if (rem.includes('sej') || rem.includes('tongue rail') || sh === 'TRB') reasonTag = 'SEJ / Tongue Rail Crack';
-        else if (rem.includes('imr') || rem.includes('dfwr') || sh === 'IMR') reasonTag = 'USFD IMR / DFWR Flaw';
-        else if (rem.includes('visual')) reasonTag = 'Visual Rail Crack';
-        else if (rem.includes('glued joint')) reasonTag = 'Defective Glued Joint';
-        else if (rem.includes('jcb') && rem.includes('cable')) reasonTag = 'Engineering JCB Cable Cut';
-        else if (rem.includes('cms')) reasonTag = 'CMS Crossing Chipped Off';
-        else if (rem.includes('fishplate') || rem.includes('fish plate')) reasonTag = 'Fishplate Crack / Opened';
-        else if (rem.includes('stretcher bar') || rem.includes('slide chair')) reasonTag = 'Turnout Hardware Breakage';
-        else if (isTrackInsertFlyBack) reasonTag = 'Track Insert Short — Signal Fly-Back';
-        return { category: 'Track / Engineering', reasonTag };
+        return { category: 'Track / Engineering' };
       }
 
       // 2. Coach & Wagon
-      const confirmedHotAxle = (sh === 'HEG' || rem.includes('hot axle') || (rem.includes('habd') && rem.includes('detach'))) && !isFalseHabd;
-      const coachWagonFire = (rem.includes('fire') || rem.includes('smoke')) &&
-        !rem.includes('fire near track') && !rem.includes('trackside fire') && !rem.includes('fire broke out near') &&
+      const confirmedHotAxle = (sh === 'HEG' || rem.includes('hot axle') || (rem.includes('habd') && (rem.includes('detach') || rem.includes('temp')))) && !isFalseHabd;
+      const coachFireOrSmoke = (rem.includes('fire') || rem.includes('smoke') || rem.includes('fsds') || rem.includes('fiba')) &&
         !rem.includes('relay room') && !rem.includes('transformer') && !rem.includes('static inverter') && !rem.includes('traction motor');
-
       if (
         ['TUG', 'HNPG'].includes(sh) ||
         confirmedHotAxle ||
-        coachWagonFire ||
+        coachFireOrSmoke ||
         matchAny(rem, [
           'derail', 'parting', 'uncoupl', 'decoupl', 'knuckle pin', 'buffer entangled',
           'spring broken', 'springs were found broken', 'primary spring', 'outer spring',
-          'inner spring', 'snubber spring', 'coil spring', 'flat wheel', 'flat tyre', 'defective wheel',
-          'metal deposit', 'heavy metal', 'em pad', 'canted adaptor', 'adaptor canted',
-          'adopter canted', 'bss hanger', 'oil leakage', 'hanging part', 'body bulge', 'bottom hole'
+          'inner spring', 'snubber spring', 'helical spring', 'flat wheel', 'flat tyre', 'defective wheel',
+          'metal deposit', 'heavy metal', 'em pad', 'canted adaptor', 'adaptor canted', 'adopter canted',
+          'bss hanger', 'oil leakage', 'hanging part', 'body bulge', 'bottom hole', 'pressure drop'
         ]) ||
-        (rem.includes('brake binding') && (rem.includes('smoke') || rem.includes('spark')))
+        (rem.includes('brake binding') && (rem.includes('smoke') || rem.includes('spark') || rem.includes('jam') || rem.includes('heavy')))
       ) {
-        let reasonTag = 'Critical Rolling Stock Defect';
-        if (rem.includes('derail')) reasonTag = 'Derailment';
-        else if (confirmedHotAxle) reasonTag = 'Confirmed Hot Axle';
-        else if (coachWagonFire) reasonTag = 'Coach / Wagon Fire or Smoke';
-        else if (rem.includes('parting') || rem.includes('uncoupl') || rem.includes('decoupl') || rem.includes('knuckle pin') || sh === 'TUG') reasonTag = 'Train Parting / CBC Uncoupling';
-        else if (rem.includes('buffer entangled')) reasonTag = 'Buffer Entanglement';
-        else if (rem.includes('spring')) reasonTag = 'Broken Suspension Spring';
-        else if (rem.includes('flat wheel') || rem.includes('flat tyre') || rem.includes('defective wheel')) reasonTag = 'Flat / Defective Wheel';
-        else if (rem.includes('metal deposit') || rem.includes('heavy metal')) reasonTag = 'Wheel Metal Deposits';
-        else if (rem.includes('brake binding')) reasonTag = 'Brake Binding with Smoke/Spark';
-        else if (rem.includes('em pad')) reasonTag = 'Burnt / Broken EM Pad';
-        else if (rem.includes('adaptor') || rem.includes('adopter')) reasonTag = 'Canted Adaptor';
-        else if (rem.includes('bss hanger')) reasonTag = 'Broken BSS Hanger';
-        else if (rem.includes('oil leakage')) reasonTag = 'BTPN Tank Wagon Oil Leakage';
-        else if (rem.includes('hanging part') || sh === 'HNPG') reasonTag = 'Hanging Part';
-        else if (rem.includes('body bulge') || rem.includes('bottom hole')) reasonTag = 'Wagon Body Bulge / Bottom Hole';
-        return { category: 'Coach & Wagon', reasonTag };
+        // If helical spring is on a loco, route to OHE & Locomotive
+        if (rem.includes('helical spring') && (rem.includes('loco') || mh === 'ELEC_LOCO' || cls === 'ELECTRICAL')) {
+          return { category: 'OHE & Locomotive' };
+        }
+        return { category: 'Coach & Wagon' };
       }
 
       // 3. OHE & Locomotive
       if (
         matchAny(rem, [
-          'ohe breakdown', 'ohe snap', 'ohe grid', 'catenary snap', 'contact wire snap',
+          'ohe breakdown', 'ohe snap', 'ohe grid', 'ohe trip', 'low voltage', 'catenary snap', 'contact wire',
           'core insulator', 'section insulator', 'bracket insulator', 'drop arm',
-          'panto broken', 'pantograph broken', 'panto horn', 'entangled with pantograph',
-          'transformer smoke', 'smoke from transformer', 'smoke emmission from transformer',
-          'rc panel', 'static inverter', 'traction motor', 'helical spring', 'damper bolt',
-          'inside tunnel', 'inside a tunnel', 'mcb burnt', 'all signal no light', 'all signals no light',
-          'mid-section loco', 'loco power failure'
-        ]) ||
-        (rem.includes('mcb') && rem.includes('burnt'))
+          'panto broken', 'pantograph broken', 'panto horn', 'entangled with pantograph', 'panto not raising', 'carbon strip',
+          'transformer smoke', 'smoke from transformer', 'rc panel', 'static inverter', 'traction motor',
+          'damper bolt', 'helical spring', 'traction fail', 'mid-section power', 'loco power fail',
+          'brake electronics', 'dj not hold', 'vcb', 'vcd isolate', 'rf comm', 'cab horn', 'mcb burnt'
+        ])
       ) {
-        let reasonTag = 'Critical OHE / Loco Failure';
-        if (rem.includes('core insulator') || rem.includes('section insulator') || rem.includes('bracket insulator')) reasonTag = 'OHE Insulator Breakage';
-        else if (rem.includes('entangled with pantograph') || rem.includes('panto')) reasonTag = 'Pantograph Breakage / Entanglement';
-        else if (rem.includes('drop arm')) reasonTag = 'OHE Drop Arm Contact';
-        else if (rem.includes('ohe breakdown') || rem.includes('snap') || rem.includes('ohe grid')) reasonTag = 'OHE Breakdown / Grid Failure';
-        else if (rem.includes('transformer') || rem.includes('static inverter') || rem.includes('traction motor') || rem.includes('rc panel')) reasonTag = 'Loco Transformer / Panel Overheat';
-        else if (rem.includes('helical spring') || rem.includes('damper bolt')) reasonTag = 'Loco Bogie / Spring Defect';
-        else if (rem.includes('tunnel')) reasonTag = 'OHE Trip Inside Tunnel';
-        else if (rem.includes('mcb') || rem.includes('no light')) reasonTag = 'Burnt Power Supply MCB';
-        else if (rem.includes('loco power')) reasonTag = 'Mid-Section Loco Power Failure';
-        return { category: 'OHE & Locomotive', reasonTag };
+        return { category: 'OHE & Locomotive' };
       }
 
       // 4. Signaling & Telecom
       if (
         ['PANF', 'STCC', 'KAVACH'].includes(sh) ||
         matchAny(rem, [
-          'relay room fire', 'relay room smoke', 'fire in relay room',
-          'all panel no light', 'vdu no light', 'both vdu', 'vdu & panel', 'panel locked',
-          'all track circuits red', 'all track circuit', 'all up/dn tracks failed',
-          'auto put back', 'auto put-back', 'flew back to danger', 'raised back automatically',
-          'battery system fail', 'euyn', 'cancellation button broken', 'button broken',
-          'cable cut', 'quad cable cut', 'severed', 'kavach', 'data logger', 'all communication failed'
-        ]) ||
-        (rem.includes('relay') && (rem.includes('home') || rem.includes('point')))
-      ) {
-        let reasonTag = 'Critical Signaling Failure';
-        if (rem.includes('relay room')) reasonTag = 'Relay Room Fire / Smoke';
-        else if (rem.includes('vdu') || rem.includes('panel') || sh === 'PANF') reasonTag = 'VDU / Panel Blackout';
-        else if (rem.includes('all track') || rem.includes('all up/dn')) reasonTag = 'All Track Circuits Red';
-        else if (rem.includes('auto put') || rem.includes('flew back') || rem.includes('raised back')) reasonTag = 'Signal Auto Put-Back / Fly-Back';
-        else if (rem.includes('battery system')) reasonTag = 'Battery Failure — Mass Flashing';
-        else if (rem.includes('euyn') || rem.includes('button broken')) reasonTag = 'Broken Cancellation Button';
-        else if (rem.includes('cable') || rem.includes('severed') || sh === 'STCC') reasonTag = 'Signaling / Quad Cable Cut';
-        else if (rem.includes('kavach') || sh === 'KAVACH') reasonTag = 'Kavach Emergency / Malfunction';
-        else if (rem.includes('data logger') || rem.includes('all communication')) reasonTag = 'Data Logger / Control Outage';
-        else if (rem.includes('relay')) reasonTag = 'Relay Fault (Home / Point)';
-        return { category: 'Signaling & Telecom', reasonTag };
-      }
-
-      // 5. External Safety Hazards
-      if (
-        matchAny(rem, [
-          'entangled with ohe', 'barrier entangled', 'dashed with train', 'bike dashed',
-          'vehicle collided', 'truck hit train', 'axle broken inside', 'broke axle',
-          'height gauge', 'boom broken', 'boom broke',
-          'fuel glow', 'fuel nozzle', 'bp pipe broken', 'fp pipe broken', 'mr pipe broken',
-          'mr pipe crack', 'bp/fp pipe', 'bp & fp pipe', 'air spring leakage', 'cbc coupler damage',
-          'fire near track', 'trackside fire', 'fire broke out near',
-          'container door', 'wagon door open', 'doors open'
+          'relay room fire', 'relay room smoke', 'all panel no light', 'vdu no light', 'both vdu', 'vdu & panel',
+          'vdu out of order', 'panel locked', 'all track circuits red', 'all tracks red', 'all tracks failed',
+          'auto put back', 'auto put-back', 'flew back', 'raised back automatically', 'not obeyed', 'flashing',
+          'kavach', 'euyn', 'cancellation button', 'battery system', 'relay defective', 'relay fault',
+          'bpac', 'axle counter', 'ufsbi', 'hsdac', 'block instrument', 'cable cut', 'quad cable',
+          'data logger', 'control phone'
         ])
       ) {
-        let reasonTag = 'Critical External Hazard';
-        if (rem.includes('entangled with ohe') || rem.includes('barrier entangled')) reasonTag = 'LC Barrier Entangled in OHE';
-        else if (rem.includes('dashed') || rem.includes('collided') || rem.includes('hit train')) reasonTag = 'Road Vehicle Collision';
-        else if (rem.includes('axle')) reasonTag = 'Truck Axle Broken Inside LC';
-        else if (rem.includes('height gauge') || rem.includes('boom')) reasonTag = 'Major LC Boom / Height Gauge Breakage';
-        else if (rem.includes('fuel')) reasonTag = 'CRO Fuel Nozzle Breakage';
-        else if (rem.includes('pipe') || rem.includes('air spring') || rem.includes('cbc coupler')) reasonTag = 'CRO Brake Pipe / Coupler Damage';
-        else if (rem.includes('fire')) reasonTag = 'Trackside Fire Near Active Track';
-        else if (rem.includes('door')) reasonTag = 'Open Container / Wagon Door';
-        return { category: 'External Safety Hazards', reasonTag };
+        return { category: 'Signaling & Telecom' };
       }
 
       return null;
     }
 
-    /**
-     * Enriches raw normalized records with critical evaluation and searchBlob
-     */
     function hydrateRecords(rawList) {
       return rawList.map((item, idx) => {
         const rec = {
           uid: item.uid || `${item.failureId || 'R'}_${idx}`,
           failureId: String(item.failureId || ''),
-          zone: String(item.zone || '').toUpperCase(),
-          div: String(item.div || '').toUpperCase(),
-          classification: String(item.classification || 'OTHER').toUpperCase(),
-          mainHead: String(item.mainHead || '').toUpperCase(),
-          subHead: String(item.subHead || '').toUpperCase(),
-          location: String(item.location || ''),
-          trainNo: String(item.trainNo || ''),
-          asset: String(item.asset || ''),
+          zone: String(item.zone || '').trim().toUpperCase(),
+          div: String(item.div || '').trim().toUpperCase(),
+          classification: String(item.classification || 'OTHER').trim().toUpperCase(),
+          mainHead: String(item.mainHead || '').trim().toUpperCase(),
+          subHead: String(item.subHead || '').trim().toUpperCase(),
           startDateTime: String(item.startDateTime || '—'),
           duration: parseDuration(item.duration),
-          remarks: String(item.remarks || ''),
+          remarks: String(item.remarks || '').trim(),
         };
-        rec.zoneDiv = `${rec.zone}/${rec.div}`;
-        rec.searchBlob = `${rec.zone} ${rec.div} ${rec.classification} ${rec.mainHead} ${rec.subHead} ${rec.location} ${rec.trainNo} ${rec.asset} ${rec.remarks}`.toLowerCase();
-
+        rec.searchBlob = `${rec.zone} ${rec.div} ${rec.classification} ${rec.mainHead} ${rec.subHead} ${rec.remarks}`.toLowerCase();
         const crit = evaluateCriticalFailure(rec);
         if (crit) {
           rec.isCritical = true;
           rec.category = crit.category;
-          rec.reasonTag = crit.reasonTag;
         } else {
           rec.isCritical = false;
         }
@@ -1153,10 +1058,12 @@
     }
 
     /* =========================================================================
-       EXCEL / CSV PARSER (SHARED BY LOCAL UPLOAD & ADMIN PUBLISHER)
+       STRICT EXCEL PARSER (ICMS_REPORT_363)
+       - Header scan in first 60 rows
+       - Numeric Failure ID only (/^\d+$/)
+       - Strict Column G (index 6) fallback for Div.
     ========================================================================= */
     function parseSheetRows(rows) {
-      // 1. Extract Report Date from top 35 rows
       let detectedRawDate = '';
       for (let r = 0; r < Math.min(rows.length, 35); r++) {
         const rowText = rows[r].join(' ');
@@ -1168,22 +1075,31 @@
       }
       const detectedISODate = normalizeToISODate(detectedRawDate);
 
-      // 2. Scan first 60 rows for header containing both "Failure ID" and "Main Head"
       let headerRowIdx = -1;
       for (let r = 0; r < Math.min(rows.length, 60); r++) {
         const norm = rows[r].map(c => String(c || '').trim().toLowerCase());
-        if (norm.includes('failure id') && norm.includes('main head')) {
+        if (norm.includes('failure id') || norm.includes('main head')) {
           headerRowIdx = r;
           break;
         }
       }
       if (headerRowIdx === -1) {
-        throw new Error('Could not locate ICMS header row containing both "Failure ID" and "Main Head" in the first 60 rows.');
+        throw new Error('Could not find ICMS header row ("Failure ID" or "Main Head") in the first 60 rows.');
       }
 
       const headers = rows[headerRowIdx].map(h => String(h || '').trim());
       const colIdx = {};
       headers.forEach((h, idx) => { colIdx[h.toLowerCase()] = idx; });
+
+      // Strictly resolve Division column header ("div.", "div", "division") with strict fallback to Column G (index 6)
+      let divColIdx = 6;
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i].toLowerCase().replace(/\./g, '').trim();
+        if (h === 'div' || h === 'division') {
+          divColIdx = i;
+          break;
+        }
+      }
 
       const getVal = (row, ...names) => {
         for (const n of names) {
@@ -1197,18 +1113,18 @@
       for (let r = headerRowIdx + 1; r < rows.length; r++) {
         const row = rows[r];
         const failureId = String(getVal(row, 'Failure ID')).trim();
-        if (!failureId) continue;
+        // Skip summary / zone-header rows: Failure ID must be numeric
+        if (!/^\d+$/.test(failureId)) continue;
+
+        const rawDiv = row[divColIdx] !== undefined && row[divColIdx] !== null ? String(row[divColIdx]).trim() : '';
 
         compactRecords.push({
           failureId,
           zone: String(getVal(row, 'Zone', 'Rly')).trim().toUpperCase(),
-          div: String(getVal(row, 'Div', 'Division')).trim().toUpperCase(),
+          div: rawDiv.toUpperCase(),
           classification: String(getVal(row, 'Classification', 'Class')).trim().toUpperCase() || 'OTHER',
           mainHead: String(getVal(row, 'Main Head')).trim().toUpperCase(),
           subHead: String(getVal(row, 'Sub Head')).trim().toUpperCase(),
-          location: String(getVal(row, 'Location', 'Stn/Sec', 'Section')).trim(),
-          trainNo: String(getVal(row, 'Train No', 'Train No.', 'Train')).trim(),
-          asset: String(getVal(row, 'Asset', 'Asset ID', 'Loco/Train', 'Loco')).trim(),
           startDateTime: formatExcelDateTime(getVal(row, 'Start Date Time', 'Start Date', 'Start Time')),
           duration: parseDuration(getVal(row, 'Duration', 'Duration(Min)', 'Duration (Mins)')),
           remarks: String(getVal(row, 'Remarks', 'Remark', 'Description')).trim(),
@@ -1216,16 +1132,11 @@
       }
 
       if (!compactRecords.length) {
-        throw new Error('No valid failure records with a non-empty Failure ID were found.');
+        throw new Error('No valid failure records with numeric Failure ID were found.');
       }
 
-      // Fallback date detection from first record's startDateTime
       const finalISODate = detectedISODate || normalizeToISODate(compactRecords[0].startDateTime) || new Date().toISOString().slice(0, 10);
-
-      return {
-        detectedDate: finalISODate,
-        compactRecords,
-      };
+      return { detectedDate: finalISODate, compactRecords };
     }
 
     function readWorkbookFromFile(file) {
@@ -1248,51 +1159,124 @@
     }
 
     /* =========================================================================
+       CUSTOM INTERACTIVE CALENDAR DATE PICKER
+    ========================================================================= */
+    function syncCalendarMonthToDate(isoDate) {
+      if (!isoDate) return;
+      const m = String(isoDate).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) {
+        state.calViewYear = parseInt(m[1], 10);
+        state.calViewMonth = parseInt(m[2], 10) - 1;
+      }
+    }
+
+    function renderCalendarPopover() {
+      const label = document.getElementById('calMonthYearLabel');
+      const grid = document.getElementById('calDaysGrid');
+      const year = state.calViewYear;
+      const month = state.calViewMonth;
+
+      label.textContent = `${MONTH_NAMES[month]} ${year}`;
+
+      const firstDayOfWeek = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        html += '<div></div>';
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${pad2(month + 1)}-${pad2(day)}`;
+        const hasData = state.publishedDateSet.has(iso);
+        const isSelected = state.activeDate === iso;
+
+        if (hasData) {
+          html += `
+            <button type="button" data-cal-date="${iso}"
+              class="cal-day ${isSelected ? 'cal-day-selected' : 'cal-day-available'}"
+              title="Load report for ${formatDisplayDate(iso)}">
+              ${day}
+            </button>`;
+        } else {
+          html += `
+            <button type="button" disabled class="cal-day cal-day-disabled" title="No data available">
+              ${day}
+            </button>`;
+        }
+      }
+
+      grid.innerHTML = html;
+
+      grid.querySelectorAll('button[data-cal-date]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = btn.getAttribute('data-cal-date');
+          closeCalendarPopover();
+          loadPublishedDate(chosen);
+        });
+      });
+
+      const latestBtn = document.getElementById('btnCalLatest');
+      latestBtn.disabled = state.publishedDates.length === 0;
+      latestBtn.classList.toggle('opacity-40', state.publishedDates.length === 0);
+    }
+
+    function toggleCalendarPopover() {
+      const pop = document.getElementById('calendarPopover');
+      const trigger = document.getElementById('btnCalendarTrigger');
+      const isHidden = pop.classList.contains('hidden');
+      if (isHidden) {
+        if (state.activeDate) syncCalendarMonthToDate(state.activeDate);
+        else if (state.publishedDates.length) syncCalendarMonthToDate(state.publishedDates[0].date);
+        renderCalendarPopover();
+        pop.classList.remove('hidden');
+        trigger.setAttribute('aria-expanded', 'true');
+      } else {
+        closeCalendarPopover();
+      }
+    }
+
+    function closeCalendarPopover() {
+      document.getElementById('calendarPopover').classList.add('hidden');
+      document.getElementById('btnCalendarTrigger').setAttribute('aria-expanded', 'false');
+    }
+
+    /* =========================================================================
        LOAD DATASET INTO WORKSPACE
     ========================================================================= */
-    function loadDatasetIntoWorkspace(rawList, { reportDate, fileName, activeDate = '', sourceLabel = '' }) {
+    function loadDatasetIntoWorkspace(rawList, { reportDate, activeDate = '' }) {
       const hydrated = hydrateRecords(rawList);
-      state.reportDate = reportDate || 'Daily Report';
-      state.fileName = fileName || reportDate;
+      state.reportDate = reportDate || '';
       state.activeDate = activeDate;
       state.allRecords = hydrated;
       state.criticalRecords = hydrated.filter(r => r.isCritical);
 
       state.keySelectedIds.clear();
       state.allSelectedIds.clear();
-      state.keyFilters = { category: '', zone: '', search: '' };
-      state.allFilters = { zone: '', div: '', classification: '', mainHead: '', search: '', pageSize: state.allFilters.pageSize };
+      state.keyFilters = { category: '', zone: '', div: '', search: '' };
+      state.allFilters = { zone: '', classification: '', search: '', pageSize: state.allFilters.pageSize };
 
       document.getElementById('emptyNoticeSection').classList.add('hidden');
       document.getElementById('loadingSection').classList.add('hidden');
       document.getElementById('workspaceSection').classList.remove('hidden');
 
-      const totalBadge = document.getElementById('totalRowsBadge');
-      totalBadge.textContent = `${state.allRecords.length.toLocaleString('en-IN')} Total Rows`;
-      totalBadge.classList.remove('hidden');
-
-      document.getElementById('loadedFileName').textContent = state.fileName;
-      document.getElementById('viewerSourceBadge').textContent = sourceLabel;
-      document.getElementById('tabKeyCount').textContent = state.criticalRecords.length.toLocaleString('en-IN');
-      document.getElementById('tabAllCount').textContent = state.allRecords.length.toLocaleString('en-IN');
-      document.getElementById('kpiTotalLoaded').textContent = state.allRecords.length.toLocaleString('en-IN');
-      document.getElementById('kpiTotalCritical').textContent = state.criticalRecords.length.toLocaleString('en-IN');
+      // Update Date Picker trigger label
+      const displayLabel = state.activeDate
+        ? formatDisplayDate(state.activeDate)
+        : (state.reportDate ? `${formatDisplayDate(state.reportDate)} (Local)` : 'Select Date');
+      document.getElementById('calendarTriggerLabel').textContent = displayLabel;
 
       const copyLinkBtn = document.getElementById('btnCopyDateLink');
-      if (state.activeDate) {
-        copyLinkBtn.classList.remove('hidden');
-      } else {
-        copyLinkBtn.classList.add('hidden');
-      }
+      copyLinkBtn.classList.toggle('hidden', !state.activeDate);
 
-      populateKeyZoneDropdown();
+      populateKeyZoneAndDivDropdowns();
       document.getElementById('keySearchInput').value = '';
       document.getElementById('allSearchInput').value = '';
 
       switchTab('key');
       renderKeyView();
       renderAllView();
-      renderPublishedDateControls();
+      renderCalendarPopover();
     }
 
     async function handleLocalFileUpload(file) {
@@ -1303,11 +1287,9 @@
         const parsed = await readWorkbookFromFile(file);
         loadDatasetIntoWorkspace(parsed.compactRecords, {
           reportDate: parsed.detectedDate,
-          fileName: file.name,
           activeDate: '',
-          sourceLabel: 'Local Excel Upload',
         });
-        showToast(`Loaded ${parsed.compactRecords.length} failures — ${state.criticalRecords.length} Tier-1 Critical.`);
+        showToast(`Loaded ${parsed.compactRecords.length} failures (${state.criticalRecords.length} Critical).`);
       } catch (err) {
         errEl.textContent = err.message || 'Invalid Excel/CSV file.';
         errEl.classList.remove('hidden');
@@ -1316,98 +1298,55 @@
     }
 
     /* =========================================================================
-       ZERO-UPLOAD DAILY VIEWER: FETCH data/dates.json & data/{YYYY-MM-DD}.json
+       ZERO-UPLOAD DAILY VIEWER (data/dates.json & data/{YYYY-MM-DD}.json)
     ========================================================================= */
     async function initZeroUploadViewer() {
       const params = new URLSearchParams(window.location.search);
       const requestedDate = params.get('date');
-      const openAdminFlag = params.get('admin') === '1';
-
-      if (openAdminFlag) {
-        openAdminModal();
-      }
+      if (params.get('admin') === '1') openAdminModal();
 
       try {
         const res = await fetch(`data/dates.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('No published dates.json yet');
+        if (!res.ok) throw new Error('No dates.json');
         const datesArr = await res.json();
-        if (!Array.isArray(datesArr) || datesArr.length === 0) throw new Error('Empty dates.json');
+        if (!Array.isArray(datesArr) || !datesArr.length) throw new Error('Empty dates.json');
 
-        state.publishedDates = datesArr.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-        renderPublishedDateControls();
+        // Support both string arrays (["YYYY-MM-DD"]) and object arrays ([{ date, total, critical }])
+        const normalizedDates = datesArr.map(item =>
+          typeof item === 'string'
+            ? { date: item, total: 0, critical: 0 }
+            : item
+        );
+        state.publishedDates = normalizedDates.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        state.publishedDateSet = new Set(state.publishedDates.map(d => d.date));
         renderAdminDatesList();
 
-        const targetDate = (requestedDate && state.publishedDates.some(d => d.date === requestedDate))
+        const targetDate = (requestedDate && state.publishedDateSet.has(requestedDate))
           ? requestedDate
           : state.publishedDates[0].date;
 
+        syncCalendarMonthToDate(targetDate);
         await loadPublishedDate(targetDate);
       } catch (err) {
-        // Not published yet or running offline — show friendly empty notice
         state.publishedDates = [];
-        renderPublishedDateControls();
+        state.publishedDateSet = new Set();
+        renderCalendarPopover();
         renderAdminDatesList();
       }
-    }
-
-    function renderPublishedDateControls() {
-      const select = document.getElementById('publishedDateSelect');
-      const pills = document.getElementById('recentDatePills');
-
-      if (!state.publishedDates.length) {
-        select.innerHTML = '<option value="">No Published Dates Yet</option>';
-        pills.innerHTML = '';
-        return;
-      }
-
-      select.innerHTML = state.publishedDates.map(d => {
-        const label = `${d.date}  (${d.critical} Critical / ${d.total} Total)`;
-        return `<option value="${escapeHtml(d.date)}" ${d.date === state.activeDate ? 'selected' : ''}>${escapeHtml(label)}</option>`;
-      }).join('');
-
-      const recent = state.publishedDates.slice(0, 5);
-      pills.innerHTML = recent.map(d => {
-        const active = d.date === state.activeDate;
-        return `
-          <button type="button" data-pub-date="${escapeHtml(d.date)}"
-            class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer flex items-center gap-1.5 ${
-              active
-                ? 'bg-brand-primary text-white border-brand-primary shadow-xs'
-                : 'bg-white text-brand-deep border-blue-200 hover:bg-brand-soft'
-            }">
-            <span>${escapeHtml(d.date)}</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
-              active ? 'bg-white text-brand-primary' : 'bg-red-50 text-red-700 border border-red-200'
-            }">${d.critical}/${d.total}</span>
-          </button>
-        `;
-      }).join('');
-
-      pills.querySelectorAll('button[data-pub-date]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          loadPublishedDate(btn.getAttribute('data-pub-date'));
-        });
-      });
     }
 
     async function loadPublishedDate(dateStr) {
       if (!dateStr) return;
       document.getElementById('emptyNoticeSection').classList.add('hidden');
       document.getElementById('loadingSection').classList.remove('hidden');
-      document.getElementById('loadingMessage').textContent = `Loading published report for ${dateStr}...`;
+      document.getElementById('loadingMessage').textContent = `Loading report for ${formatDisplayDate(dateStr)}...`;
 
       try {
         const res = await fetch(`data/${encodeURIComponent(dateStr)}.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`Report file data/${dateStr}.json not found.`);
+        if (!res.ok) throw new Error(`Report data/${dateStr}.json not found.`);
         const records = await res.json();
-        loadDatasetIntoWorkspace(records, {
-          reportDate: dateStr,
-          fileName: `Published Report (${dateStr})`,
-          activeDate: dateStr,
-          sourceLabel: 'Published Portal Data',
-        });
+        loadDatasetIntoWorkspace(records, { reportDate: dateStr, activeDate: dateStr });
 
-        // Update URL ?date= without reloading
         const url = new URL(window.location.href);
         url.searchParams.set('date', dateStr);
         window.history.replaceState({}, '', url.toString());
@@ -1419,19 +1358,422 @@
     }
 
     /* =========================================================================
+       SORTING & SEARCH HELPERS
+    ========================================================================= */
+    function sortRecords(list, sortCfg) {
+      const dir = sortCfg.dir === 'asc' ? 1 : -1;
+      const f = sortCfg.field;
+      return [...list].sort((a, b) => {
+        if (f === 'duration') return (a.duration - b.duration) * dir;
+        return String(a[f] || '').localeCompare(String(b[f] || '')) * dir;
+      });
+    }
+
+    function updateSortArrows(tableKey, sortCfg) {
+      document.querySelectorAll(`th.sortable[data-table="${tableKey}"]`).forEach(th => {
+        const arrow = th.querySelector('.sort-arrow');
+        if (!arrow) return;
+        if (th.getAttribute('data-sort') === sortCfg.field) {
+          arrow.textContent = sortCfg.dir === 'asc' ? '▲' : '▼';
+          arrow.classList.add('text-brand-primary');
+        } else {
+          arrow.textContent = '↕';
+          arrow.classList.remove('text-brand-primary');
+        }
+      });
+    }
+
+    function matchesSearch(rec, searchStr) {
+      const kws = parseKeywords(searchStr).map(k => k.toLowerCase());
+      if (!kws.length) return true;
+      return kws.every(k => rec.searchBlob.includes(k));
+    }
+
+    /* =========================================================================
+       TAB 1: KEY SERIOUS FAILURES (CRITICAL ONLY)
+    ========================================================================= */
+    function populateKeyZoneAndDivDropdowns() {
+      const zoneSel = document.getElementById('keyZoneFilter');
+      const divSel = document.getElementById('keyDivFilter');
+
+      const zones = Array.from(new Set(state.criticalRecords.map(r => r.zone).filter(Boolean))).sort();
+      zoneSel.innerHTML = `<option value="">All Zones</option>` +
+        zones.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
+      zoneSel.value = state.keyFilters.zone;
+
+      const divPool = state.keyFilters.zone
+        ? state.criticalRecords.filter(r => r.zone === state.keyFilters.zone)
+        : state.criticalRecords;
+      const divs = Array.from(new Set(divPool.map(r => r.div).filter(Boolean))).sort();
+      divSel.innerHTML = `<option value="">All Divisions</option>` +
+        divs.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      if (!divs.includes(state.keyFilters.div)) state.keyFilters.div = '';
+      divSel.value = state.keyFilters.div;
+    }
+
+    function getFilteredKeyRecords() {
+      const f = state.keyFilters;
+      const filtered = state.criticalRecords.filter(r => {
+        if (f.category && r.category !== f.category) return false;
+        if (f.zone && r.zone !== f.zone) return false;
+        if (f.div && r.div !== f.div) return false;
+        if (!matchesSearch(r, f.search)) return false;
+        return true;
+      });
+      return sortRecords(filtered, state.keySort);
+    }
+
+    function renderKeyCategoryPills() {
+      const container = document.getElementById('keyCategoryPills');
+      const pills = [
+        { key: '', label: 'All Critical' },
+        ...CRITICAL_CATEGORIES.map(c => ({ key: c, label: c }))
+      ];
+
+      container.innerHTML = pills.map(p => {
+        const active = state.keyFilters.category === p.key;
+        return `
+          <button type="button" data-cat="${escapeHtml(p.key)}"
+            class="px-3.5 py-1.5 rounded-full text-sm font-bold border transition cursor-pointer ${
+              active
+                ? 'bg-brand-primary text-white border-brand-primary shadow-2xs'
+                : 'bg-brand-bg text-brand-deep border-blue-200 hover:bg-brand-soft'
+            }">
+            ${escapeHtml(p.label)}
+          </button>`;
+      }).join('');
+
+      container.querySelectorAll('button[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.keyFilters.category = btn.getAttribute('data-cat');
+          renderKeyView();
+        });
+      });
+    }
+
+    function renderKeyView() {
+      renderKeyCategoryPills();
+      updateSortArrows('key', state.keySort);
+
+      const rows = getFilteredKeyRecords();
+      const tbody = document.getElementById('keyTableBody');
+      const search = state.keyFilters.search;
+
+      document.getElementById('keyShowingInfo').textContent =
+        `Showing ${rows.length.toLocaleString('en-IN')} of ${state.criticalRecords.length.toLocaleString('en-IN')} critical failures`;
+      document.getElementById('keySelectedBadge').textContent = `${state.keySelectedIds.size} Selected`;
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-10 text-center text-slate-500 text-base">No critical failures match your current filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const checked = state.keySelectedIds.has(r.uid);
+        const durClass = r.duration >= 60 ? 'font-extrabold text-red-700' : 'font-semibold text-slate-800';
+        const catStyle = CATEGORY_BADGE_STYLES[r.category] || 'bg-brand-bg text-brand-deep border-blue-200';
+        return `
+          <tr class="${checked ? 'row-selected' : ''}">
+            <td class="p-3.5 text-center align-top">
+              <input type="checkbox" class="big-check key-row-check" data-uid="${escapeHtml(r.uid)}" ${checked ? 'checked' : ''} />
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap">
+              <span class="geo-badge">${highlightText(r.zone, search)}</span>
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap">
+              <span class="geo-badge">${highlightText(r.div, search)}</span>
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-full text-xs font-extrabold border ${catStyle}">
+                ${escapeHtml(r.category)}
+              </span>
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap text-slate-800 font-medium">
+              ${escapeHtml(r.startDateTime)}
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap ${durClass}">
+              ${r.duration} min
+            </td>
+            <td class="p-3.5 align-top leading-relaxed">
+              ${highlightText(r.remarks, search)}
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap">
+              <div class="flex flex-col gap-1.5">
+                <button type="button" class="btn-row-copy px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-brand-bg hover:bg-brand-soft text-brand-deep border border-blue-200 transition cursor-pointer" data-uid="${escapeHtml(r.uid)}">
+                  Copy WA
+                </button>
+                <button type="button" class="btn-row-wa px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer" data-uid="${escapeHtml(r.uid)}">
+                  WhatsApp
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      attachRowEvents(tbody, 'key');
+    }
+
+    /* =========================================================================
+       TAB 2: ALL FAILURES - FULL SEARCH (NO COUNTS ON ZONES OR CLASSIFICATIONS)
+    ========================================================================= */
+    function renderZoneTiles() {
+      const grid = document.getElementById('zoneTileGrid');
+      const zones = Array.from(new Set(state.allRecords.map(r => r.zone).filter(Boolean))).sort();
+      const tiles = [{ code: '', label: 'ALL' }, ...zones.map(z => ({ code: z, label: z }))];
+
+      grid.innerHTML = tiles.map(t => {
+        const active = state.allFilters.zone === t.code;
+        return `
+          <button type="button" data-zone="${escapeHtml(t.code)}"
+            class="px-3 py-1.5 rounded-lg text-sm font-extrabold border transition cursor-pointer ${
+              active
+                ? 'bg-brand-primary text-white border-brand-primary shadow-2xs'
+                : 'bg-brand-bg text-brand-deep border-blue-200 hover:bg-brand-soft'
+            }">
+            ${escapeHtml(t.label)}
+          </button>`;
+      }).join('');
+
+      grid.querySelectorAll('button[data-zone]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const clicked = btn.getAttribute('data-zone');
+          state.allFilters.zone = (state.allFilters.zone === clicked && clicked !== '') ? '' : clicked;
+          renderAllView();
+        });
+      });
+    }
+
+    function renderClassificationPills() {
+      const container = document.getElementById('classificationPills');
+      const classes = Array.from(new Set(state.allRecords.map(r => r.classification).filter(Boolean))).sort();
+      const pills = [{ key: '', label: 'ALL' }, ...classes.map(c => ({ key: c, label: c }))];
+
+      container.innerHTML = pills.map(p => {
+        const active = state.allFilters.classification === p.key;
+        return `
+          <button type="button" data-cls="${escapeHtml(p.key)}"
+            class="px-3.5 py-1.5 rounded-full text-sm font-bold border transition cursor-pointer ${
+              active
+                ? 'bg-brand-primary text-white border-brand-primary shadow-2xs'
+                : 'bg-brand-bg text-brand-deep border-blue-200 hover:bg-brand-soft'
+            }">
+            ${escapeHtml(p.label)}
+          </button>`;
+      }).join('');
+
+      container.querySelectorAll('button[data-cls]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const clicked = btn.getAttribute('data-cls');
+          state.allFilters.classification = (state.allFilters.classification === clicked && clicked !== '') ? '' : clicked;
+          renderAllView();
+        });
+      });
+    }
+
+    function getFilteredAllRecords() {
+      const f = state.allFilters;
+      const filtered = state.allRecords.filter(r => {
+        if (f.zone && r.zone !== f.zone) return false;
+        if (f.classification && r.classification !== f.classification) return false;
+        if (!matchesSearch(r, f.search)) return false;
+        return true;
+      });
+      return sortRecords(filtered, state.allSort);
+    }
+
+    function renderAllView() {
+      renderZoneTiles();
+      renderClassificationPills();
+      updateSortArrows('all', state.allSort);
+
+      const allFiltered = getFilteredAllRecords();
+      const visible = allFiltered.slice(0, state.allFilters.pageSize);
+      const tbody = document.getElementById('allTableBody');
+      const search = state.allFilters.search;
+
+      document.getElementById('allShowingInfo').textContent =
+        `Showing ${visible.length.toLocaleString('en-IN')} of ${allFiltered.length.toLocaleString('en-IN')} matching failures`;
+      document.getElementById('allSelectedBadge').textContent = `${state.allSelectedIds.size} Selected`;
+
+      if (!visible.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-slate-500 text-base">No failures match your current filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = visible.map(r => {
+        const checked = state.allSelectedIds.has(r.uid);
+        const durClass = r.duration >= 60 ? 'font-extrabold text-red-700' : 'font-semibold text-slate-800';
+        return `
+          <tr class="${checked ? 'row-selected' : ''}">
+            <td class="p-3.5 text-center align-top">
+              <input type="checkbox" class="big-check all-row-check" data-uid="${escapeHtml(r.uid)}" ${checked ? 'checked' : ''} />
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap">
+              <span class="geo-badge">${highlightText(r.zone, search)}</span>
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap">
+              <span class="geo-badge">${highlightText(r.div, search)}</span>
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap text-slate-800 font-medium">
+              ${escapeHtml(r.startDateTime)}
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap ${durClass}">
+              ${r.duration} min
+            </td>
+            <td class="p-3.5 align-top leading-relaxed">
+              ${highlightText(r.remarks, search)}
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap">
+              <div class="flex flex-col gap-1.5">
+                <button type="button" class="btn-row-copy px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-brand-bg hover:bg-brand-soft text-brand-deep border border-blue-200 transition cursor-pointer" data-uid="${escapeHtml(r.uid)}">
+                  Copy WA
+                </button>
+                <button type="button" class="btn-row-wa px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer" data-uid="${escapeHtml(r.uid)}">
+                  WhatsApp
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      attachRowEvents(tbody, 'all');
+    }
+
+    function attachRowEvents(tbody, mode) {
+      const selectedSet = mode === 'key' ? state.keySelectedIds : state.allSelectedIds;
+      const badgeEl = document.getElementById(mode === 'key' ? 'keySelectedBadge' : 'allSelectedBadge');
+
+      tbody.querySelectorAll(`input.${mode}-row-check`).forEach(chk => {
+        chk.addEventListener('change', () => {
+          const uid = chk.getAttribute('data-uid');
+          if (chk.checked) {
+            selectedSet.add(uid);
+            chk.closest('tr').classList.add('row-selected');
+          } else {
+            selectedSet.delete(uid);
+            chk.closest('tr').classList.remove('row-selected');
+          }
+          badgeEl.textContent = `${selectedSet.size} Selected`;
+        });
+      });
+
+      tbody.querySelectorAll('.btn-row-copy').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.allRecords.find(r => r.uid === btn.getAttribute('data-uid'));
+          if (!rec) return;
+          copyToClipboard(formatWhatsAppList([rec]), 'Copied for WhatsApp!');
+        });
+      });
+
+      tbody.querySelectorAll('.btn-row-wa').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.allRecords.find(r => r.uid === btn.getAttribute('data-uid'));
+          if (!rec) return;
+          window.open(`https://wa.me/?text=${encodeURIComponent(formatWhatsAppList([rec]))}`, '_blank', 'noopener,noreferrer');
+        });
+      });
+    }
+
+    /* =========================================================================
+       EXACT WHATSAPP EXPORT TEMPLATE & EXCEL EXPORT
+    ========================================================================= */
+    function formatSingleWhatsAppRecord(r) {
+      return [
+        `🚨 ICMS Asset Failures Summary 🚨`,
+        ``,
+        `Zone: ${r.zone} | Classification: ${r.classification}`,
+        `Division: ${r.div} | Date: ${r.startDateTime}`,
+        `Remarks:`,
+        `${r.remarks}`
+      ].join('\n');
+    }
+
+    function formatWhatsAppList(records) {
+      return records.map(formatSingleWhatsAppRecord).join('\n\n────────────────────\n\n');
+    }
+
+    function formatWhatsAppGrouped(records) {
+      const groups = new Map();
+      records.forEach(r => {
+        const key = `${r.div} (${r.zone})`;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(r);
+      });
+
+      const sections = [];
+      Array.from(groups.keys()).sort().forEach(divKey => {
+        const list = groups.get(divKey);
+        const items = list.map(formatSingleWhatsAppRecord).join('\n\n────────────────────\n\n');
+        sections.push(`📍 Division: ${divKey}\n\n${items}`);
+      });
+
+      return sections.join('\n\n====================\n\n');
+    }
+
+    function exportRecordsToExcel(records, filePrefix) {
+      if (!records.length) {
+        showToast('No records available to export.', true);
+        return;
+      }
+      const rows = records.map(r => ({
+        'Failure ID': r.failureId,
+        'Zone': r.zone,
+        'Division': r.div,
+        'Priority Category': r.isCritical ? r.category : '',
+        'Classification': r.classification,
+        'Main Head': r.mainHead,
+        'Sub Head': r.subHead,
+        'Start Time': r.startDateTime,
+        'Duration (Min)': r.duration,
+        'Remarks': r.remarks,
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Failures');
+      const safeDate = (state.reportDate || 'Report').replace(/[^0-9A-Za-z-]/g, '_');
+      XLSX.writeFile(wb, `${filePrefix}_${safeDate}.xlsx`);
+      showToast(`Exported ${records.length} failure(s) to Excel!`);
+    }
+
+    /* =========================================================================
+       TAB SWITCHING
+    ========================================================================= */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const btnKey = document.getElementById('tabBtnKey');
+      const btnAll = document.getElementById('tabBtnAll');
+      const panelKey = document.getElementById('panelKey');
+      const panelAll = document.getElementById('panelAll');
+
+      if (tab === 'key') {
+        btnKey.className = 'px-3.5 sm:px-4 py-2 rounded-lg text-sm sm:text-[15px] font-extrabold bg-brand-primary text-white shadow-xs transition cursor-pointer flex items-center gap-2';
+        btnAll.className = 'px-3.5 sm:px-4 py-2 rounded-lg text-sm sm:text-[15px] font-bold text-slate-700 hover:text-brand-deep transition cursor-pointer flex items-center gap-2';
+        btnKey.setAttribute('aria-selected', 'true');
+        btnAll.setAttribute('aria-selected', 'false');
+        panelKey.classList.remove('hidden');
+        panelAll.classList.add('hidden');
+      } else {
+        btnAll.className = 'px-3.5 sm:px-4 py-2 rounded-lg text-sm sm:text-[15px] font-extrabold bg-brand-primary text-white shadow-xs transition cursor-pointer flex items-center gap-2';
+        btnKey.className = 'px-3.5 sm:px-4 py-2 rounded-lg text-sm sm:text-[15px] font-bold text-slate-700 hover:text-brand-deep transition cursor-pointer flex items-center gap-2';
+        btnAll.setAttribute('aria-selected', 'true');
+        btnKey.setAttribute('aria-selected', 'false');
+        panelAll.classList.remove('hidden');
+        panelKey.classList.add('hidden');
+      }
+    }
+
+    /* =========================================================================
        ADMIN DAILY PUBLISHER (GITHUB CONTENTS API)
     ========================================================================= */
     function loadGhSettings() {
       try {
         const saved = JSON.parse(localStorage.getItem(LS_KEY_GH) || 'null');
         if (saved) {
-          document.getElementById('ghOwner').value = saved.owner || 'klonemaker';
-          document.getElementById('ghRepo').value = saved.repo || 'AssetFailure';
+          document.getElementById('ghRepoFull').value = saved.repoFull || 'klonemaker/AssetFailure';
           document.getElementById('ghBranch').value = saved.branch || 'main';
           document.getElementById('ghToken').value = saved.token || '';
           if (saved.token) {
             document.getElementById('repoSavedBadge').classList.remove('hidden');
-            // Collapse settings once saved
             document.getElementById('repoSettingsBody').classList.add('hidden');
             document.getElementById('repoToggleArrow').textContent = 'Show ▼';
           }
@@ -1440,9 +1782,12 @@
     }
 
     function getGhSettings() {
+      const repoFull = document.getElementById('ghRepoFull').value.trim();
+      const parts = repoFull.split('/');
       return {
-        owner: document.getElementById('ghOwner').value.trim(),
-        repo: document.getElementById('ghRepo').value.trim(),
+        repoFull,
+        owner: (parts[0] || '').trim(),
+        repo: (parts[1] || '').trim(),
         branch: document.getElementById('ghBranch').value.trim() || 'main',
         token: document.getElementById('ghToken').value.trim(),
       };
@@ -1450,20 +1795,19 @@
 
     function saveGhSettings() {
       const cfg = getGhSettings();
-      localStorage.setItem(LS_KEY_GH, JSON.stringify(cfg));
+      localStorage.setItem(LS_KEY_GH, JSON.stringify({ repoFull: cfg.repoFull, branch: cfg.branch, token: cfg.token }));
       document.getElementById('repoSavedBadge').classList.remove('hidden');
       document.getElementById('repoSettingsBody').classList.add('hidden');
       document.getElementById('repoToggleArrow').textContent = 'Show ▼';
-      showToast('GitHub repository settings saved in this browser.');
+      showToast('GitHub settings saved in browser.');
     }
 
     function clearGhToken() {
       const cfg = getGhSettings();
-      cfg.token = '';
       document.getElementById('ghToken').value = '';
-      localStorage.setItem(LS_KEY_GH, JSON.stringify(cfg));
+      localStorage.setItem(LS_KEY_GH, JSON.stringify({ repoFull: cfg.repoFull, branch: cfg.branch, token: '' }));
       document.getElementById('repoSavedBadge').classList.add('hidden');
-      showToast('GitHub token cleared from browser.');
+      showToast('GitHub token cleared.');
     }
 
     function openAdminModal() {
@@ -1521,10 +1865,7 @@
     async function githubGetFile(cfg, path) {
       const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${encodeURIComponent(cfg.branch)}`;
       const res = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${cfg.token}`,
-          'Accept': 'application/vnd.github+json',
-        }
+        headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
       });
       if (res.status === 404) return null;
       if (!res.ok) {
@@ -1536,11 +1877,7 @@
 
     async function githubPutFile(cfg, path, contentStr, message, existingSha = null) {
       const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
-      const body = {
-        message,
-        content: utf8ToBase64(contentStr),
-        branch: cfg.branch,
-      };
+      const body = { message, content: utf8ToBase64(contentStr), branch: cfg.branch };
       if (existingSha) body.sha = existingSha;
 
       const res = await fetch(url, {
@@ -1582,91 +1919,71 @@
       const dateStr = document.getElementById('adminDateInput').value.trim();
 
       if (!cfg.owner || !cfg.repo || !cfg.token) {
-        showToast('Please enter GitHub Owner, Repo, and Personal Access Token first.', true);
+        showToast('Enter GitHub Repository (owner/repo) and Token first.', true);
         document.getElementById('repoSettingsBody').classList.remove('hidden');
         return;
       }
-      if (!dateStr) {
-        showToast('Please select a Report Date.', true);
-        return;
-      }
-      if (!state.adminParsed) {
-        showToast('Please select an ICMS Excel file first.', true);
+      if (!dateStr || !state.adminParsed) {
+        showToast('Select a Report Date and Excel file first.', true);
         return;
       }
 
       const btn = document.getElementById('btnPublishPortal');
       btn.disabled = true;
       btn.textContent = 'Publishing...';
-      const logEl = document.getElementById('adminProgressLog');
-      logEl.innerHTML = '';
+      document.getElementById('adminProgressLog').innerHTML = '';
 
       try {
         const dataPath = `data/${dateStr}.json`;
-        appendAdminLog(`1/4 Checking existing ${dataPath} on GitHub...`);
+        appendAdminLog(`1/4 Checking ${dataPath}...`);
         const existingDataFile = await githubGetFile(cfg, dataPath);
 
         appendAdminLog(`2/4 Committing ${dataPath} (${state.adminParsed.records.length} records)...`);
         await githubPutFile(
-          cfg,
-          dataPath,
-          state.adminParsed.jsonStr,
+          cfg, dataPath, state.adminParsed.jsonStr,
           `Publish ICMS Asset Failures for ${dateStr}`,
           existingDataFile ? existingDataFile.sha : null
         );
 
-        appendAdminLog('3/4 Fetching data/dates.json index...');
+        appendAdminLog('3/4 Updating data/dates.json...');
         const existingIndexFile = await githubGetFile(cfg, 'data/dates.json');
         let datesList = [];
         if (existingIndexFile && existingIndexFile.content) {
-          try {
-            const decoded = atob(existingIndexFile.content.replace(/\n/g, ''));
-            datesList = JSON.parse(decoded);
-          } catch (e) {
-            datesList = [];
-          }
+          try { datesList = JSON.parse(atob(existingIndexFile.content.replace(/\n/g, ''))); } catch (e) {}
         }
 
-        const entry = {
+        datesList = datesList.filter(d => d.date !== dateStr);
+        datesList.push({
           date: dateStr,
           total: state.adminParsed.records.length,
           critical: state.adminParsed.criticalCount,
           updatedAt: new Date().toISOString(),
-        };
-        datesList = datesList.filter(d => d.date !== dateStr);
-        datesList.push(entry);
+        });
         datesList.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-        appendAdminLog('4/4 Updating data/dates.json index...');
+        appendAdminLog('4/4 Committing data/dates.json...');
         await githubPutFile(
-          cfg,
-          'data/dates.json',
-          JSON.stringify(datesList, null, 2),
+          cfg, 'data/dates.json', JSON.stringify(datesList, null, 2),
           `Update published dates index for ${dateStr}`,
           existingIndexFile ? existingIndexFile.sha : null
         );
 
         state.publishedDates = datesList;
-        renderPublishedDateControls();
+        state.publishedDateSet = new Set(datesList.map(d => d.date));
         renderAdminDatesList();
 
-        appendAdminLog(`Published successfully! Note: GitHub Pages may take 30–60 seconds to serve the updated JSON.`, 'success');
+        appendAdminLog('Published! GitHub Pages may take 30–60s to serve the updated JSON.', 'success');
         document.getElementById('btnCopyShareableLink').classList.remove('hidden');
-        showToast(`Published ${dateStr} to GitHub Pages!`);
+        showToast(`Published ${dateStr} to GitHub!`);
 
-        // Also load immediately into viewer workspace
-        loadDatasetIntoWorkspace(state.adminParsed.records, {
-          reportDate: dateStr,
-          fileName: `Published Report (${dateStr})`,
-          activeDate: dateStr,
-          sourceLabel: 'Just Published',
-        });
+        syncCalendarMonthToDate(dateStr);
+        loadDatasetIntoWorkspace(state.adminParsed.records, { reportDate: dateStr, activeDate: dateStr });
       } catch (err) {
         appendAdminLog(`Error: ${err.message}`, 'error');
-        showToast(err.message || 'Publishing failed.', true);
+        showToast(err.message || 'Publish failed.', true);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Publish to Portal';
+        btn.textContent = 'Publish to GitHub';
       }
     }
 
@@ -1680,34 +1997,32 @@
       container.innerHTML = state.publishedDates.map(d => {
         const confirming = state.deleteConfirmDate === d.date;
         return `
-          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-brand-bg/50 border border-blue-100">
-            <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-brand-page border border-blue-100">
+            <div class="flex flex-wrap items-center gap-2.5">
               <span class="font-extrabold text-brand-deep">${escapeHtml(d.date)}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800">${d.critical} Critical</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200">${d.total} Total</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800">${d.critical} Critical</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200">${d.total} Total</span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
               <button type="button" data-view-date="${escapeHtml(d.date)}"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-brand-soft text-brand-deep border border-blue-200 cursor-pointer">
+                class="px-3 py-1 rounded-lg text-xs font-bold bg-white hover:bg-brand-soft text-brand-deep border border-blue-200 cursor-pointer">
                 View
               </button>
               ${confirming
                 ? `<button type="button" data-confirm-del="${escapeHtml(d.date)}"
-                     class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-700 text-white cursor-pointer">
+                     class="px-3 py-1 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-700 text-white cursor-pointer">
                      Confirm Delete
                    </button>
                    <button type="button" data-cancel-del="1"
-                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-300 cursor-pointer">
+                     class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-300 cursor-pointer">
                      Cancel
                    </button>`
                 : `<button type="button" data-req-del="${escapeHtml(d.date)}"
-                     class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 cursor-pointer">
+                     class="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 cursor-pointer">
                      Delete
-                   </button>`
-              }
+                   </button>`}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
 
       container.querySelectorAll('button[data-view-date]').forEach(btn => {
@@ -1717,673 +2032,41 @@
         });
       });
       container.querySelectorAll('button[data-req-del]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.deleteConfirmDate = btn.getAttribute('data-req-del');
-          renderAdminDatesList();
-        });
+        btn.addEventListener('click', () => { state.deleteConfirmDate = btn.getAttribute('data-req-del'); renderAdminDatesList(); });
       });
       container.querySelectorAll('button[data-cancel-del]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.deleteConfirmDate = null;
-          renderAdminDatesList();
-        });
+        btn.addEventListener('click', () => { state.deleteConfirmDate = null; renderAdminDatesList(); });
       });
       container.querySelectorAll('button[data-confirm-del]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          deletePublishedDate(btn.getAttribute('data-confirm-del'));
-        });
+        btn.addEventListener('click', () => deletePublishedDate(btn.getAttribute('data-confirm-del')));
       });
     }
 
     async function deletePublishedDate(dateStr) {
       const cfg = getGhSettings();
       if (!cfg.owner || !cfg.repo || !cfg.token) {
-        showToast('Enter GitHub settings and Token to delete a published date.', true);
+        showToast('Enter GitHub settings and Token to delete.', true);
         return;
       }
-
       try {
-        // 1. Delete data/{dateStr}.json if present
         const dataFile = await githubGetFile(cfg, `data/${dateStr}.json`);
         if (dataFile && dataFile.sha) {
           await githubDeleteFile(cfg, `data/${dateStr}.json`, `Delete ICMS report for ${dateStr}`, dataFile.sha);
         }
-
-        // 2. Update data/dates.json
         const indexFile = await githubGetFile(cfg, 'data/dates.json');
-        let datesList = state.publishedDates.filter(d => d.date !== dateStr);
+        const datesList = state.publishedDates.filter(d => d.date !== dateStr);
         if (indexFile && indexFile.sha) {
-          await githubPutFile(
-            cfg,
-            'data/dates.json',
-            JSON.stringify(datesList, null, 2),
-            `Remove ${dateStr} from published dates index`,
-            indexFile.sha
-          );
+          await githubPutFile(cfg, 'data/dates.json', JSON.stringify(datesList, null, 2), `Remove ${dateStr} from dates.json`, indexFile.sha);
         }
-
         state.deleteConfirmDate = null;
         state.publishedDates = datesList;
-        renderPublishedDateControls();
+        state.publishedDateSet = new Set(datesList.map(d => d.date));
+        renderCalendarPopover();
         renderAdminDatesList();
-        showToast(`Deleted published report for ${dateStr}.`);
+        showToast(`Deleted report for ${dateStr}.`);
       } catch (err) {
         showToast(err.message || 'Delete failed.', true);
       }
-    }
-
-    /* =========================================================================
-       SORTING & FILTERING HELPERS
-    ========================================================================= */
-    function sortRecords(list, sortCfg) {
-      const dir = sortCfg.dir === 'asc' ? 1 : -1;
-      const f = sortCfg.field;
-      return [...list].sort((a, b) => {
-        if (f === 'duration') return (a.duration - b.duration) * dir;
-        return String(a[f] || '').localeCompare(String(b[f] || '')) * dir;
-      });
-    }
-
-    function updateSortArrows(tableKey, sortCfg) {
-      document.querySelectorAll(`th.sortable[data-table="${tableKey}"]`).forEach(th => {
-        const arrow = th.querySelector('.sort-arrow');
-        if (!arrow) return;
-        if (th.getAttribute('data-sort') === sortCfg.field) {
-          arrow.textContent = sortCfg.dir === 'asc' ? '▲' : '▼';
-          arrow.classList.add('text-brand-primary');
-        } else {
-          arrow.textContent = '↕';
-          arrow.classList.remove('text-brand-primary');
-        }
-      });
-    }
-
-    function matchesSearch(rec, searchStr) {
-      const kws = parseKeywords(searchStr).map(k => k.toLowerCase());
-      if (!kws.length) return true;
-      return kws.every(k => rec.searchBlob.includes(k));
-    }
-
-    /* =========================================================================
-       TAB 1: KEY SERIOUS FAILURES (CRITICAL ONLY)
-    ========================================================================= */
-    function populateKeyZoneDropdown() {
-      const sel = document.getElementById('keyZoneFilter');
-      const zones = Array.from(new Set(state.criticalRecords.map(r => r.zone).filter(Boolean))).sort();
-      sel.innerHTML = `<option value="">All Zones (${state.criticalRecords.length})</option>` +
-        zones.map(z => {
-          const cnt = state.criticalRecords.filter(r => r.zone === z).length;
-          return `<option value="${escapeHtml(z)}">${escapeHtml(z)} (${cnt})</option>`;
-        }).join('');
-      sel.value = state.keyFilters.zone;
-    }
-
-    function getFilteredKeyRecords() {
-      const f = state.keyFilters;
-      const filtered = state.criticalRecords.filter(r => {
-        if (f.category && r.category !== f.category) return false;
-        if (f.zone && r.zone !== f.zone) return false;
-        if (!matchesSearch(r, f.search)) return false;
-        return true;
-      });
-      return sortRecords(filtered, state.keySort);
-    }
-
-    function renderKeyCategoryPills() {
-      const container = document.getElementById('keyCategoryPills');
-      const zonePool = state.keyFilters.zone
-        ? state.criticalRecords.filter(r => r.zone === state.keyFilters.zone)
-        : state.criticalRecords;
-
-      const pills = [
-        { key: '', label: 'All Critical', count: zonePool.length },
-        ...CRITICAL_CATEGORIES.map(c => ({
-          key: c,
-          label: c,
-          count: zonePool.filter(r => r.category === c).length
-        }))
-      ];
-
-      container.innerHTML = pills.map(p => {
-        const active = state.keyFilters.category === p.key;
-        return `
-          <button type="button" data-cat="${escapeHtml(p.key)}"
-            class="px-4 py-2 rounded-full text-sm sm:text-base font-bold border transition cursor-pointer flex items-center gap-2 ${
-              active
-                ? 'bg-brand-primary text-white border-brand-primary shadow-xs'
-                : 'bg-brand-bg text-brand-deep border-blue-200 hover:bg-brand-soft'
-            }">
-            <span>${escapeHtml(p.label)}</span>
-            <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${
-              active ? 'bg-white text-brand-primary' : 'bg-white text-brand-deep border border-blue-200'
-            }">${p.count}</span>
-          </button>
-        `;
-      }).join('');
-
-      container.querySelectorAll('button[data-cat]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.keyFilters.category = btn.getAttribute('data-cat');
-          renderKeyView();
-        });
-      });
-    }
-
-    function renderKeyView() {
-      renderKeyCategoryPills();
-      updateSortArrows('key', state.keySort);
-
-      const rows = getFilteredKeyRecords();
-      const tbody = document.getElementById('keyTableBody');
-      const search = state.keyFilters.search;
-
-      document.getElementById('keyShowingInfo').textContent =
-        `Showing ${rows.length.toLocaleString('en-IN')} of ${state.criticalRecords.length.toLocaleString('en-IN')} Tier-1 Critical failures`;
-      document.getElementById('keySelectedBadge').textContent = `${state.keySelectedIds.size} Selected`;
-
-      if (rows.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" class="p-10 text-center text-slate-500 text-lg">
-              No critical failures match the selected category, zone, or search filter.
-            </td>
-          </tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map(r => {
-        const checked = state.keySelectedIds.has(r.uid);
-        const durClass = r.duration >= 60 ? 'font-extrabold text-red-700' : 'font-semibold text-slate-800';
-        return `
-          <tr class="${checked ? 'row-selected' : ''}">
-            <td class="p-4 text-center align-top">
-              <input type="checkbox" class="big-check key-row-check" data-uid="${escapeHtml(r.uid)}" ${checked ? 'checked' : ''} />
-            </td>
-            <td class="p-4 align-top whitespace-nowrap">
-              <span class="geo-badge">${highlightText(r.zone, search)}</span>
-            </td>
-            <td class="p-4 align-top whitespace-nowrap">
-              <span class="geo-badge">${highlightText(r.div, search)}</span>
-              ${r.location ? `<div class="text-xs sm:text-sm text-slate-500 mt-1 whitespace-normal max-w-[190px]">${highlightText(r.location, search)}</div>` : ''}
-            </td>
-            <td class="p-4 align-top">
-              <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-brand-bg text-brand-deep border border-blue-200">
-                ${escapeHtml(r.category)}
-              </span>
-              <div class="mt-1">
-                <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-red-100 text-red-800 border border-red-200">
-                  ${escapeHtml(r.reasonTag)}
-                </span>
-              </div>
-            </td>
-            <td class="p-4 align-top whitespace-nowrap text-slate-800 font-medium">
-              ${escapeHtml(r.startDateTime)}
-            </td>
-            <td class="p-4 align-top whitespace-nowrap ${durClass}">
-              ${r.duration} min
-            </td>
-            <td class="p-4 align-top leading-relaxed">
-              <div>${highlightText(r.remarks, search)}</div>
-              ${r.trainNo || r.asset ? `<div class="text-sm text-slate-600 mt-1.5">${[
-                r.trainNo ? `Train: <strong>${highlightText(r.trainNo, search)}</strong>` : '',
-                r.asset ? `Asset: <strong>${highlightText(r.asset, search)}</strong>` : ''
-              ].filter(Boolean).join(' &bull; ')}</div>` : ''}
-            </td>
-            <td class="p-4 align-top whitespace-nowrap">
-              <div class="flex flex-col gap-2">
-                <button type="button" class="btn-row-copy px-3.5 py-2 rounded-lg text-sm font-bold bg-brand-bg hover:bg-brand-soft text-brand-deep border border-blue-200 transition cursor-pointer" data-uid="${escapeHtml(r.uid)}">
-                  Copy WA
-                </button>
-                <button type="button" class="btn-row-wa px-3.5 py-2 rounded-lg text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer" data-uid="${escapeHtml(r.uid)}">
-                  WhatsApp
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      attachRowEvents(tbody, 'key');
-    }
-
-    /* =========================================================================
-       TAB 2: ALL FAILURES — FULL SEARCH (ZONE + DIVISION TILES + PILLS)
-    ========================================================================= */
-    function renderZoneTiles() {
-      const grid = document.getElementById('zoneTileGrid');
-      const zones = Array.from(new Set(state.allRecords.map(r => r.zone).filter(Boolean))).sort();
-
-      const tiles = [
-        { code: '', label: 'ALL', count: state.allRecords.length },
-        ...zones.map(z => ({
-          code: z,
-          label: z,
-          count: state.allRecords.filter(r => r.zone === z).length
-        }))
-      ];
-
-      grid.innerHTML = tiles.map(t => {
-        const active = state.allFilters.zone === t.code;
-        return `
-          <button type="button" data-zone="${escapeHtml(t.code)}"
-            class="flex flex-col items-center justify-center p-3 rounded-xl border-2 transition cursor-pointer text-center ${
-              active
-                ? 'bg-brand-primary text-white border-brand-primary shadow-sm'
-                : 'bg-brand-bg text-slate-900 border-blue-200 hover:bg-brand-soft hover:border-blue-300'
-            }">
-            <span class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">${escapeHtml(t.label)}</span>
-            <span class="text-xs sm:text-sm font-bold mt-1 px-2 py-0.5 rounded-full ${
-              active ? 'bg-white/20 text-white' : 'bg-white text-brand-deep border border-blue-200'
-            }">${t.count}</span>
-          </button>
-        `;
-      }).join('');
-
-      grid.querySelectorAll('button[data-zone]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const clicked = btn.getAttribute('data-zone');
-          state.allFilters.zone = (state.allFilters.zone === clicked && clicked !== '') ? '' : clicked;
-          state.allFilters.div = '';
-          state.allFilters.mainHead = '';
-          renderAllView();
-        });
-      });
-    }
-
-    function renderDivisionTiles() {
-      const grid = document.getElementById('divisionTileGrid');
-      const hint = document.getElementById('divisionSelectorHint');
-
-      const zonePool = state.allFilters.zone
-        ? state.allRecords.filter(r => r.zone === state.allFilters.zone)
-        : state.allRecords;
-
-      hint.textContent = state.allFilters.zone
-        ? `Showing divisions in ${state.allFilters.zone} sorted by count`
-        : 'Showing all divisions sorted by count';
-
-      const divCounts = new Map();
-      zonePool.forEach(r => {
-        if (!r.div) return;
-        divCounts.set(r.div, (divCounts.get(r.div) || 0) + 1);
-      });
-
-      const sortedDivs = Array.from(divCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-
-      const tiles = [
-        { code: '', label: 'ALL', count: zonePool.length },
-        ...sortedDivs.map(([div, count]) => ({ code: div, label: div, count }))
-      ];
-
-      grid.innerHTML = tiles.map(t => {
-        const active = state.allFilters.div === t.code;
-        return `
-          <button type="button" data-div="${escapeHtml(t.code)}"
-            class="flex flex-col items-center justify-center p-3 rounded-xl border-2 transition cursor-pointer text-center ${
-              active
-                ? 'bg-brand-primary text-white border-brand-primary shadow-sm'
-                : 'bg-brand-bg text-slate-900 border-blue-200 hover:bg-brand-soft hover:border-blue-300'
-            }">
-            <span class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">${escapeHtml(t.label)}</span>
-            <span class="text-xs sm:text-sm font-bold mt-1 px-2 py-0.5 rounded-full ${
-              active ? 'bg-white/20 text-white' : 'bg-white text-brand-deep border border-blue-200'
-            }">${t.count}</span>
-          </button>
-        `;
-      }).join('');
-
-      grid.querySelectorAll('button[data-div]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const clicked = btn.getAttribute('data-div');
-          state.allFilters.div = (state.allFilters.div === clicked && clicked !== '') ? '' : clicked;
-          renderAllView();
-        });
-      });
-    }
-
-    function renderClassificationPills() {
-      const container = document.getElementById('classificationPills');
-      const pool = state.allRecords.filter(r => {
-        if (state.allFilters.zone && r.zone !== state.allFilters.zone) return false;
-        if (state.allFilters.div && r.div !== state.allFilters.div) return false;
-        return true;
-      });
-
-      const dataClasses = Array.from(new Set(pool.map(r => r.classification).filter(Boolean)));
-      const ordered = [
-        ...PREFERRED_CLASSIFICATIONS.filter(c => dataClasses.includes(c)),
-        ...dataClasses.filter(c => !PREFERRED_CLASSIFICATIONS.includes(c)).sort()
-      ];
-
-      const pills = [
-        { key: '', label: 'ALL', count: pool.length },
-        ...ordered.map(c => ({ key: c, label: c, count: pool.filter(r => r.classification === c).length }))
-      ];
-
-      container.innerHTML = pills.map(p => {
-        const active = state.allFilters.classification === p.key;
-        return `
-          <button type="button" data-cls="${escapeHtml(p.key)}"
-            class="px-3.5 py-2 rounded-full text-sm font-bold border transition cursor-pointer flex items-center gap-1.5 ${
-              active
-                ? 'bg-brand-primary text-white border-brand-primary shadow-xs'
-                : 'bg-brand-bg text-brand-deep border-blue-200 hover:bg-brand-soft'
-            }">
-            <span>${escapeHtml(p.label)}</span>
-            <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${
-              active ? 'bg-white text-brand-primary' : 'bg-white text-brand-deep border border-blue-200'
-            }">${p.count}</span>
-          </button>
-        `;
-      }).join('');
-
-      container.querySelectorAll('button[data-cls]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.allFilters.classification = btn.getAttribute('data-cls');
-          state.allFilters.mainHead = '';
-          renderAllView();
-        });
-      });
-    }
-
-    function renderMainHeadPills() {
-      const container = document.getElementById('mainHeadPills');
-      const pool = state.allRecords.filter(r => {
-        if (state.allFilters.zone && r.zone !== state.allFilters.zone) return false;
-        if (state.allFilters.div && r.div !== state.allFilters.div) return false;
-        if (state.allFilters.classification && r.classification !== state.allFilters.classification) return false;
-        return true;
-      });
-
-      const heads = Array.from(new Set(pool.map(r => r.mainHead).filter(Boolean))).sort();
-      const pills = [
-        { key: '', label: 'ALL', count: pool.length },
-        ...heads.map(h => ({ key: h, label: h, count: pool.filter(r => r.mainHead === h).length }))
-      ];
-
-      container.innerHTML = pills.map(p => {
-        const active = state.allFilters.mainHead === p.key;
-        return `
-          <button type="button" data-mh="${escapeHtml(p.key)}"
-            class="px-3.5 py-1.5 rounded-full text-sm font-bold border transition cursor-pointer flex items-center gap-1.5 ${
-              active
-                ? 'bg-brand-deep text-white border-brand-deep shadow-xs'
-                : 'bg-white text-slate-800 border-blue-200 hover:bg-brand-soft hover:text-brand-deep'
-            }">
-            <span>${escapeHtml(p.label)}</span>
-            <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${
-              active ? 'bg-white text-brand-deep' : 'bg-brand-bg text-brand-deep'
-            }">${p.count}</span>
-          </button>
-        `;
-      }).join('');
-
-      container.querySelectorAll('button[data-mh]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.allFilters.mainHead = btn.getAttribute('data-mh');
-          renderAllView();
-        });
-      });
-    }
-
-    function getFilteredAllRecords() {
-      const f = state.allFilters;
-      const filtered = state.allRecords.filter(r => {
-        if (f.zone && r.zone !== f.zone) return false;
-        if (f.div && r.div !== f.div) return false;
-        if (f.classification && r.classification !== f.classification) return false;
-        if (f.mainHead && r.mainHead !== f.mainHead) return false;
-        if (!matchesSearch(r, f.search)) return false;
-        return true;
-      });
-      return sortRecords(filtered, state.allSort);
-    }
-
-    function renderAllView() {
-      renderZoneTiles();
-      renderDivisionTiles();
-      renderClassificationPills();
-      renderMainHeadPills();
-      updateSortArrows('all', state.allSort);
-
-      const allFiltered = getFilteredAllRecords();
-      const visible = allFiltered.slice(0, state.allFilters.pageSize);
-      const tbody = document.getElementById('allTableBody');
-      const search = state.allFilters.search;
-
-      document.getElementById('allShowingInfo').textContent =
-        `Showing ${visible.length.toLocaleString('en-IN')} of ${allFiltered.length.toLocaleString('en-IN')} matching failures (Total Loaded: ${state.allRecords.length.toLocaleString('en-IN')})`;
-      document.getElementById('allSelectedBadge').textContent = `${state.allSelectedIds.size} Selected`;
-
-      if (visible.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="7" class="p-10 text-center text-slate-500 text-lg">
-              No failures match your current Zone, Division, Classification, Main Head, or Keyword filters.
-            </td>
-          </tr>`;
-        return;
-      }
-
-      tbody.innerHTML = visible.map(r => {
-        const checked = state.allSelectedIds.has(r.uid);
-        const durClass = r.duration >= 60 ? 'font-extrabold text-red-700' : 'font-semibold text-slate-800';
-        return `
-          <tr class="${checked ? 'row-selected' : ''}">
-            <td class="p-4 text-center align-top">
-              <input type="checkbox" class="big-check all-row-check" data-uid="${escapeHtml(r.uid)}" ${checked ? 'checked' : ''} />
-            </td>
-            <td class="p-4 align-top whitespace-nowrap">
-              <span class="geo-badge">${highlightText(r.zone, search)}</span>
-            </td>
-            <td class="p-4 align-top whitespace-nowrap">
-              <span class="geo-badge">${highlightText(r.div, search)}</span>
-              ${r.location ? `<div class="text-xs sm:text-sm text-slate-500 mt-1 whitespace-normal max-w-[190px]">${highlightText(r.location, search)}</div>` : ''}
-            </td>
-            <td class="p-4 align-top whitespace-nowrap text-slate-800 font-medium">
-              ${escapeHtml(r.startDateTime)}
-            </td>
-            <td class="p-4 align-top whitespace-nowrap ${durClass}">
-              ${r.duration} min
-            </td>
-            <td class="p-4 align-top leading-relaxed">
-              <div>${highlightText(r.remarks, search)}</div>
-              ${r.trainNo || r.asset ? `<div class="text-sm text-slate-600 mt-1.5">${[
-                r.trainNo ? `Train: <strong>${highlightText(r.trainNo, search)}</strong>` : '',
-                r.asset ? `Asset: <strong>${highlightText(r.asset, search)}</strong>` : ''
-              ].filter(Boolean).join(' &bull; ')}</div>` : ''}
-            </td>
-            <td class="p-4 align-top whitespace-nowrap">
-              <div class="flex flex-col gap-2">
-                <button type="button" class="btn-row-copy px-3.5 py-2 rounded-lg text-sm font-bold bg-brand-bg hover:bg-brand-soft text-brand-deep border border-blue-200 transition cursor-pointer" data-uid="${escapeHtml(r.uid)}">
-                  Copy WA
-                </button>
-                <button type="button" class="btn-row-wa px-3.5 py-2 rounded-lg text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer" data-uid="${escapeHtml(r.uid)}">
-                  WhatsApp
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      attachRowEvents(tbody, 'all');
-    }
-
-    function attachRowEvents(tbody, mode) {
-      const selectedSet = mode === 'key' ? state.keySelectedIds : state.allSelectedIds;
-      const badgeEl = document.getElementById(mode === 'key' ? 'keySelectedBadge' : 'allSelectedBadge');
-
-      tbody.querySelectorAll(`input.${mode}-row-check`).forEach(chk => {
-        chk.addEventListener('change', () => {
-          const uid = chk.getAttribute('data-uid');
-          if (chk.checked) {
-            selectedSet.add(uid);
-            chk.closest('tr').classList.add('row-selected');
-          } else {
-            selectedSet.delete(uid);
-            chk.closest('tr').classList.remove('row-selected');
-          }
-          badgeEl.textContent = `${selectedSet.size} Selected`;
-        });
-      });
-
-      tbody.querySelectorAll('.btn-row-copy').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rec = state.allRecords.find(r => r.uid === btn.getAttribute('data-uid'));
-          if (!rec) return;
-          copyToClipboard(formatWhatsAppList([rec]), 'Copied to clipboard!');
-        });
-      });
-
-      tbody.querySelectorAll('.btn-row-wa').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rec = state.allRecords.find(r => r.uid === btn.getAttribute('data-uid'));
-          if (!rec) return;
-          window.open(`https://wa.me/?text=${encodeURIComponent(formatWhatsAppList([rec]))}`, '_blank', 'noopener,noreferrer');
-        });
-      });
-    }
-
-    /* =========================================================================
-       EXACT WHATSAPP EXPORT TEMPLATE & EXCEL EXPORT
-    ========================================================================= */
-    function formatSingleWhatsAppRecord(r) {
-      return [
-        `🚨 ICMS Asset Failures Summary 🚨`,
-        ``,
-        `Zone: ${r.zone} | Classification: ${r.classification}`,
-        `Division: ${r.div} | Date: ${r.startDateTime}`,
-        `Remarks:`,
-        `${r.remarks}`
-      ].join('\n');
-    }
-
-    function formatWhatsAppList(records) {
-      return records.map(formatSingleWhatsAppRecord).join('\n\n--------------------\n\n');
-    }
-
-    function formatWhatsAppGrouped(records) {
-      const groups = new Map();
-      records.forEach(r => {
-        const key = `${r.zone}/${r.div}`;
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(r);
-      });
-
-      const sections = [];
-      Array.from(groups.keys()).sort().forEach(divKey => {
-        const list = groups.get(divKey);
-        const items = list.map(formatSingleWhatsAppRecord).join('\n\n--------------------\n\n');
-        sections.push(`📍 Division: ${divKey}\n\n${items}`);
-      });
-
-      return sections.join('\n\n====================\n\n');
-    }
-
-    function exportRecordsToExcel(records, filePrefix) {
-      if (!records.length) {
-        showToast('No records available to export.', true);
-        return;
-      }
-      const rows = records.map(r => ({
-        'Failure ID': r.failureId,
-        'Zone': r.zone,
-        'Division': r.div,
-        'Critical Category': r.isCritical ? r.category : '',
-        'Critical Reason': r.isCritical ? r.reasonTag : '',
-        'Classification': r.classification,
-        'Main Head': r.mainHead,
-        'Sub Head': r.subHead,
-        'Start Date Time': r.startDateTime,
-        'Duration (Min)': r.duration,
-        'Location / Section': r.location,
-        'Train No': r.trainNo,
-        'Asset': r.asset,
-        'Remarks': r.remarks,
-      }));
-
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Failures');
-      const safeDate = (state.reportDate || 'Report').replace(/[^0-9A-Za-z-]/g, '_');
-      XLSX.writeFile(wb, `${filePrefix}_${safeDate}.xlsx`);
-      showToast(`Exported ${records.length} failure(s) to Excel!`);
-    }
-
-    /* =========================================================================
-       TAB SWITCHING
-    ========================================================================= */
-    function switchTab(tab) {
-      state.activeTab = tab;
-      const btnKey = document.getElementById('tabBtnKey');
-      const btnAll = document.getElementById('tabBtnAll');
-      const panelKey = document.getElementById('panelKey');
-      const panelAll = document.getElementById('panelAll');
-
-      if (tab === 'key') {
-        btnKey.className = 'px-5 py-3.5 text-base sm:text-lg font-extrabold rounded-t-xl border-b-4 border-brand-primary text-brand-deep bg-brand-bg/60 transition cursor-pointer flex items-center gap-2.5';
-        btnAll.className = 'px-5 py-3.5 text-base sm:text-lg font-semibold rounded-t-xl border-b-4 border-transparent text-slate-600 hover:text-brand-deep hover:bg-brand-bg/40 transition cursor-pointer flex items-center gap-2.5';
-        panelKey.classList.remove('hidden');
-        panelAll.classList.add('hidden');
-      } else {
-        btnAll.className = 'px-5 py-3.5 text-base sm:text-lg font-extrabold rounded-t-xl border-b-4 border-brand-primary text-brand-deep bg-brand-bg/60 transition cursor-pointer flex items-center gap-2.5';
-        btnKey.className = 'px-5 py-3.5 text-base sm:text-lg font-semibold rounded-t-xl border-b-4 border-transparent text-slate-600 hover:text-brand-deep hover:bg-brand-bg/40 transition cursor-pointer flex items-center gap-2.5';
-        panelAll.classList.remove('hidden');
-        panelKey.classList.add('hidden');
-      }
-    }
-
-    /* =========================================================================
-       BUILT-IN 25-ROW REALISTIC ICMS_REPORT_363 SAMPLE DATASET
-    ========================================================================= */
-    function loadSampleData() {
-      const sampleRecords = [
-        // --- CRITICAL: COACH & WAGON (6) ---
-        { failureId: '36301', zone: 'SECR', div: 'NAG', classification: 'UNUSUAL', mainHead: 'INC', subHead: 'OTH-MISC', startDateTime: '2026-11-30 04:50', duration: 197, location: 'BTC KM 1045/10J', trainNo: 'NMG/FUT', asset: 'Loco 27903', remarks: 'NMG/FUT freight train derailed mid-section; two drivers and one assistant injured, ARME ordered.' },
-        { failureId: '36302', zone: 'SCR', div: 'SC', classification: 'MECHANICAL', mainHead: 'WAGON', subHead: 'HEG', startDateTime: '2026-11-30 07:45', duration: 293, location: 'KMT-PNDP', trainNo: 'KPCC Goods', asset: 'SEC/23045', remarks: 'Active fire in hot axle box of coal wagon SEC/23045; SSE measured 132.9 C and detached wagon.' },
-        { failureId: '36303', zone: 'WR', div: 'BCT', classification: 'MECHANICAL', mainHead: 'WAGON', subHead: 'C&W', startDateTime: '2026-11-30 11:30', duration: 115, location: 'DGI Yard', trainNo: 'CON/PCPK', asset: 'BLCML 622507', remarks: 'Rolling TXR caught 48 mm flat wheel and heavy metal deposit from brake binding on 2nd wagon from rear.' },
-        { failureId: '36304', zone: 'WR', div: 'ADI', classification: 'MECHANICAL', mainHead: 'WAGON', subHead: 'C&W', startDateTime: '2026-11-30 10:15', duration: 370, location: 'Mundra Port R&D', trainNo: 'CON/27052', asset: 'BLC/6225', remarks: 'Three snubber springs were found broken and EM pad burnt during GDR check; wagons detached.' },
-        { failureId: '36305', zone: 'ECR', div: 'SPJ', classification: 'MECHANICAL', mainHead: 'COACH', subHead: 'C&W', startDateTime: '2026-11-30 08:20', duration: 480, location: 'KPB Station', trainNo: 'NMG Rake', asset: '034181/SWR', remarks: 'Station master reported part touching platform; inspection revealed buffer entangled between 1st and 2nd coaches.' },
-        { failureId: '36306', zone: 'WR', div: 'RTM', classification: 'MECHANICAL', mainHead: 'WAGON', subHead: 'TUG', startDateTime: '2026-11-30 09:05', duration: 94, location: 'BOD-RTM KM 659/05', trainNo: 'TSWS Goods', asset: 'SER/220719', remarks: 'Freight train parted mid-section due to CBC uncoupling and broken knuckle pin between 4th and 5th wagons.' },
-
-        // --- CRITICAL: TRACK / ENGINEERING (5) ---
-        { failureId: '36307', zone: 'WCR', div: 'JBP', classification: 'ENGINEERING', mainHead: 'ENGG', subHead: 'WF', startDateTime: '2026-11-30 06:15', duration: 245, location: 'RTGN-SAO KM 1175/11', trainNo: 'Goods', asset: 'Bridge 42', remarks: 'Emergency 30 kmph caution order imposed due to crack in diagonal member of bridge girder.' },
-        { failureId: '36308', zone: 'NCR', div: 'PRYJ', classification: 'ENGINEERING', mainHead: 'ENGG', subHead: 'RF', startDateTime: '2026-11-30 05:40', duration: 163, location: 'DAR Yard KM 1359/23', trainNo: '12225', asset: 'UP Mainline', remarks: 'Keyman reported rail fracture on UP Mainline; Train 12225 stopped at home signal, 10 kmph SR imposed.' },
-        { failureId: '36309', zone: 'WR', div: 'BVC', classification: 'ENGINEERING', mainHead: 'ENGG', subHead: 'WF', startDateTime: '2026-11-30 07:10', duration: 410, location: 'SOA-DLJ KM 130/1', trainNo: '19218', asset: 'UP Line', remarks: 'Keyman spotted right-side Flash Butt weld crack; 20 kmph caution order imposed immediately.' },
-        { failureId: '36310', zone: 'SER', div: 'CKP', classification: 'ENGINEERING', mainHead: 'ENGG', subHead: 'IMR', startDateTime: '2026-11-30 08:05', duration: 320, location: 'CKP-RXL', trainNo: 'Goods', asset: 'DN Line', remarks: 'USFD testing detected IMR rail flaw on DN mainline requiring immediate 30 kmph speed restriction.' },
-        { failureId: '36311', zone: 'SR', div: 'MAS', classification: 'ENGINEERING', mainHead: 'ENGG', subHead: 'TRB', startDateTime: '2026-11-30 09:20', duration: 41, location: 'TRT Yard', trainNo: '16057', asset: 'Pt 103B', remarks: 'DN Home Signal S01 flew back to danger with Track 103T dropping due to 42nd sleeper insert short.' },
-
-        // --- CRITICAL: OHE & LOCOMOTIVE (4) ---
-        { failureId: '36312', zone: 'KR', div: 'KR', classification: 'ELECTRICAL', mainHead: 'OHE', subHead: 'OHE', startDateTime: '2026-11-30 13:20', duration: 35, location: 'AVRD-KDVI KM 158/52', trainNo: '16345', asset: 'WAP-7', remarks: 'OHE trip halted Train 16345 inside a tunnel causing passenger panic; passengers jumped out onto track.' },
-        { failureId: '36313', zone: 'WR', div: 'BCT', classification: 'ELECTRICAL', mainHead: 'OHE', subHead: 'OHE', startDateTime: '2026-11-30 08:30', duration: 121, location: 'Borivali PF-8', trainNo: 'BY90024', asset: 'EMU Rake', remarks: 'Thermal stress caused section insulator core insulator breakage and entangled with pantograph of EMU.' },
-        { failureId: '36314', zone: 'DFCR', div: 'EDFC', classification: 'ELECTRICAL', mainHead: 'ELEC_LOCO', subHead: 'ETFB', startDateTime: '2026-11-30 11:00', duration: 123, location: 'UNDN-BDNN', trainNo: 'DFC Goods', asset: 'Loco 27082', remarks: 'Locomotive failed mid-section due to heavy smoke from transformer; relief loco dispatched.' },
-        { failureId: '36315', zone: 'NWR', div: 'AII', classification: 'ELECTRICAL', mainHead: 'ELEC_LOCO', subHead: 'ELORWP', startDateTime: '2026-11-30 14:15', duration: 45, location: 'MJ Station', trainNo: '14322', asset: 'WAP-7 37156', remarks: 'Loco failed after arrival due to Bogie-01 horizontal damper bolt missing; loco detached.' },
-
-        // --- CRITICAL: SIGNALING & TELECOM (4) ---
-        { failureId: '36316', zone: 'NR', div: 'LKO', classification: 'SIGN AND TELE', mainHead: 'ST', subHead: 'PANF', startDateTime: '2026-11-30 10:40', duration: 84, location: 'LKO Yard', trainNo: '12230', asset: 'RRI Panel', remarks: 'All panel no light & route locked VDU no light across yard; UP and DN express trains detained.' },
-        { failureId: '36317', zone: 'SR', div: 'MAS', classification: 'SIGN AND TELE', mainHead: 'ST', subHead: 'PANF', startDateTime: '2026-11-30 06:50', duration: 269, location: 'KGZ Station', trainNo: 'Multiple', asset: 'EI System', remarks: 'Fire in relay room at KGZ caused complete EI VDU & panel blackout; trains run on paper authority.' },
-        { failureId: '36318', zone: 'ECOR', div: 'KUR', classification: 'SIGN AND TELE', mainHead: 'ST', subHead: 'STCC', startDateTime: '2026-11-30 12:45', duration: 165, location: 'NGMP-JEN', trainNo: 'Multiple', asset: '6-Quad Cable', remarks: 'Kavach trenching JCB severed 6-quad cable knocking out both DLBI and TLBI block instruments.' },
-        { failureId: '36319', zone: 'WR', div: 'BRC', classification: 'SIGN AND TELE', mainHead: 'ST', subHead: 'KAVACH', startDateTime: '2026-11-30 15:10', duration: 18, location: 'KSB-PAO', trainNo: '20921', asset: 'Loco 37019', remarks: 'Kavach applied Full Service Brake at 53 kmph due to Rear-End Collision SOS malfunction.' },
-
-        // --- CRITICAL: EXTERNAL SAFETY HAZARDS (2) ---
-        { failureId: '36320', zone: 'SECR', div: 'R', classification: 'UNUSUAL', mainHead: 'LC', subHead: 'BOOM', startDateTime: '2026-11-30 13:50', duration: 70, location: 'BYT-MRLB', trainNo: 'Goods', asset: 'LC Gate 412', remarks: 'LC gate lifting barrier entangled with OHE causing traction power tripping across section.' },
-        { failureId: '36321', zone: 'NWR', div: 'JU', classification: 'UNUSUAL', mainHead: 'RUNO', subHead: 'CRO', startDateTime: '2026-11-30 16:05', duration: 25, location: 'JU-MTD', trainNo: '22997', asset: 'WDP-4D', remarks: 'Cattle runover broke right-side fuel glow nozzle and BP/FP pipe on locomotive; fuel leak plugged.' },
-
-        // --- ROUTINE / NON-CRITICAL (4 — Shown in Tab 2 ONLY) ---
-        { failureId: '36322', zone: 'WR', div: 'ADI', classification: 'MECHANICAL', mainHead: 'WAGON', subHead: 'HABD', startDateTime: '2026-11-30 09:15', duration: 22, location: 'Chandisar', trainNo: 'CON/49435', asset: 'CNCR/64251', remarks: 'HABD alarm triggered on 18th wagon; TXR checked temperature within limit and found no symptoms of hot axle.' },
-        { failureId: '36323', zone: 'NR', div: 'DLI', classification: 'LAW AND ORDER', mainHead: 'ACP', subHead: 'ACP', startDateTime: '2026-11-30 11:45', duration: 7, location: 'GZB-DLI', trainNo: '12419', asset: 'Coach S-4', remarks: 'Routine Alarm Chain Pulling by passenger in Coach S-4; train restarted after resetting.' },
-        { failureId: '36324', zone: 'CR', div: 'BB', classification: 'OTHER', mainHead: 'OPTG', subHead: 'CREW', startDateTime: '2026-11-30 14:30', duration: 38, location: 'KYN Yard', trainNo: 'Goods', asset: 'Crew', remarks: 'Freight train detained in yard due to crew shortage / want of relief crew.' },
-        { failureId: '36325', zone: 'NER', div: 'IZN', classification: 'UNUSUAL', mainHead: 'LC', subHead: 'LCG', startDateTime: '2026-11-30 17:10', duration: 18, location: 'LC-44/C', trainNo: '55042', asset: 'LC Gate', remarks: 'Minor dent on LC gate tip by passing tempo; sliding gate operated normally.' },
-      ];
-
-      loadDatasetIntoWorkspace(sampleRecords, {
-        reportDate: '2026-11-30',
-        fileName: 'Sample_ICMS_REPORT_363_2026-11-30.xlsx',
-        activeDate: '',
-        sourceLabel: 'Built-in Sample (25 Rows)',
-      });
-      showToast(`Loaded 25 sample rows — ${state.criticalRecords.length} Tier-1 Critical failures.`);
     }
 
     /* =========================================================================
@@ -2409,13 +2092,30 @@
         if (e.dataTransfer.files && e.dataTransfer.files[0]) handleLocalFileUpload(e.dataTransfer.files[0]);
       });
 
-      // Sample Data
-      document.getElementById('btnLoadSampleTop').addEventListener('click', loadSampleData);
-      document.getElementById('btnLoadSampleHero').addEventListener('click', loadSampleData);
-
-      // Date Selector Bar
-      document.getElementById('publishedDateSelect').addEventListener('change', e => {
-        if (e.target.value) loadPublishedDate(e.target.value);
+      // Custom Calendar Picker
+      document.getElementById('btnCalendarTrigger').addEventListener('click', e => {
+        e.stopPropagation();
+        toggleCalendarPopover();
+      });
+      document.getElementById('btnCalPrevMonth').addEventListener('click', () => {
+        state.calViewMonth--;
+        if (state.calViewMonth < 0) { state.calViewMonth = 11; state.calViewYear--; }
+        renderCalendarPopover();
+      });
+      document.getElementById('btnCalNextMonth').addEventListener('click', () => {
+        state.calViewMonth++;
+        if (state.calViewMonth > 11) { state.calViewMonth = 0; state.calViewYear++; }
+        renderCalendarPopover();
+      });
+      document.getElementById('btnCalLatest').addEventListener('click', () => {
+        if (!state.publishedDates.length) return;
+        const latest = state.publishedDates[0].date;
+        closeCalendarPopover();
+        loadPublishedDate(latest);
+      });
+      document.addEventListener('click', e => {
+        const wrapper = document.getElementById('calendarPickerWrapper');
+        if (!wrapper.contains(e.target)) closeCalendarPopover();
       });
       document.getElementById('btnCopyDateLink').addEventListener('click', () => {
         if (!state.activeDate) return;
@@ -2423,23 +2123,24 @@
         copyToClipboard(shareUrl, 'Copied shareable date link!');
       });
 
-      // Admin Modal Controls
+      // Tabs
+      document.getElementById('tabBtnKey').addEventListener('click', () => switchTab('key'));
+      document.getElementById('tabBtnAll').addEventListener('click', () => switchTab('all'));
+
+      // Admin Modal
       document.getElementById('btnOpenAdmin').addEventListener('click', openAdminModal);
       document.getElementById('btnOpenAdminHero').addEventListener('click', openAdminModal);
       document.getElementById('btnCloseAdmin').addEventListener('click', closeAdminModal);
       document.getElementById('adminModal').addEventListener('click', e => {
         if (e.target.id === 'adminModal') closeAdminModal();
       });
-
       document.getElementById('btnToggleRepoSettings').addEventListener('click', () => {
         const body = document.getElementById('repoSettingsBody');
-        const arrow = document.getElementById('repoToggleArrow');
         const hidden = body.classList.toggle('hidden');
-        arrow.textContent = hidden ? 'Show ▼' : 'Hide ▲';
+        document.getElementById('repoToggleArrow').textContent = hidden ? 'Show ▼' : 'Hide ▲';
       });
       document.getElementById('btnSaveRepoSettings').addEventListener('click', saveGhSettings);
       document.getElementById('btnClearToken').addEventListener('click', clearGhToken);
-
       document.getElementById('adminFileInput').addEventListener('change', e => {
         handleAdminFileSelect(e.target.files[0]);
         e.target.value = '';
@@ -2454,7 +2155,6 @@
       adminDropZone.addEventListener('drop', e => {
         if (e.dataTransfer.files && e.dataTransfer.files[0]) handleAdminFileSelect(e.dataTransfer.files[0]);
       });
-
       document.getElementById('btnPublishPortal').addEventListener('click', publishToGitHubPortal);
       document.getElementById('btnCopyShareableLink').addEventListener('click', () => {
         const d = document.getElementById('adminDateInput').value.trim();
@@ -2464,26 +2164,27 @@
       });
       document.getElementById('btnRefreshPublishedDates').addEventListener('click', initZeroUploadViewer);
 
-      // Tabs
-      document.getElementById('tabBtnKey').addEventListener('click', () => switchTab('key'));
-      document.getElementById('tabBtnAll').addEventListener('click', () => switchTab('all'));
-
-      // Tab 1 Filters & Actions
+      // Tab 1 Filters & Bulk Actions
+      document.getElementById('keyZoneFilter').addEventListener('change', e => {
+        state.keyFilters.zone = e.target.value;
+        populateKeyZoneAndDivDropdowns();
+        renderKeyView();
+      });
+      document.getElementById('keyDivFilter').addEventListener('change', e => {
+        state.keyFilters.div = e.target.value;
+        renderKeyView();
+      });
       document.getElementById('keySearchInput').addEventListener('input', e => {
         state.keyFilters.search = e.target.value;
         renderKeyView();
       });
-      document.getElementById('keyZoneFilter').addEventListener('change', e => {
-        state.keyFilters.zone = e.target.value;
-        renderKeyView();
-      });
       document.getElementById('btnResetKeyFilters').addEventListener('click', () => {
-        state.keyFilters = { category: '', zone: '', search: '' };
-        document.getElementById('keyZoneFilter').value = '';
+        state.keyFilters = { category: '', zone: '', div: '', search: '' };
         document.getElementById('keySearchInput').value = '';
+        populateKeyZoneAndDivDropdowns();
         renderKeyView();
       });
-      document.getElementById('btnKeySelectAll').addEventListener('click', () => {
+      document.getElementById('btnKeySelectVisible').addEventListener('click', () => {
         getFilteredKeyRecords().forEach(r => state.keySelectedIds.add(r.uid));
         renderKeyView();
       });
@@ -2500,21 +2201,24 @@
       });
       document.getElementById('btnKeyCopyWA').addEventListener('click', () => {
         const selected = getFilteredKeyRecords().filter(r => state.keySelectedIds.has(r.uid));
-        if (!selected.length) return showToast('Please select at least one critical failure first.', true);
-        copyToClipboard(formatWhatsAppList(selected), `Copied ${selected.length} failure(s) to clipboard!`);
+        if (!selected.length) return showToast('Select at least one critical failure first.', true);
+        copyToClipboard(formatWhatsAppList(selected), `Copied ${selected.length} failure(s) for WhatsApp!`);
       });
       document.getElementById('btnKeyCopyGroupedWA').addEventListener('click', () => {
         const selected = getFilteredKeyRecords().filter(r => state.keySelectedIds.has(r.uid));
-        if (!selected.length) return showToast('Please select at least one critical failure first.', true);
+        if (!selected.length) return showToast('Select at least one critical failure first.', true);
         copyToClipboard(formatWhatsAppGrouped(selected), `Copied ${selected.length} failure(s) grouped by Division!`);
       });
-      document.getElementById('btnKeyExportXlsx').addEventListener('click', () => {
-        const sorted = getFilteredKeyRecords();
-        const selected = sorted.filter(r => state.keySelectedIds.has(r.uid));
-        exportRecordsToExcel(selected.length ? selected : sorted, 'IR_Critical_Failures');
+      document.getElementById('btnKeyExportSelected').addEventListener('click', () => {
+        const selected = getFilteredKeyRecords().filter(r => state.keySelectedIds.has(r.uid));
+        if (!selected.length) return showToast('Select at least one failure to export.', true);
+        exportRecordsToExcel(selected, 'IR_Critical_Selected');
+      });
+      document.getElementById('btnKeyExportVisible').addEventListener('click', () => {
+        exportRecordsToExcel(getFilteredKeyRecords(), 'IR_Critical_Visible');
       });
 
-      // Tab 2 Filters & Actions
+      // Tab 2 Filters & Bulk Actions
       document.getElementById('allSearchInput').addEventListener('input', e => {
         state.allFilters.search = e.target.value;
         renderAllView();
@@ -2525,7 +2229,7 @@
         renderAllView();
       });
       document.getElementById('btnResetAllFilters').addEventListener('click', () => {
-        state.allFilters = { zone: '', div: '', classification: '', mainHead: '', search: '', pageSize: state.allFilters.pageSize };
+        state.allFilters = { zone: '', classification: '', search: '', pageSize: state.allFilters.pageSize };
         document.getElementById('allSearchInput').value = '';
         renderAllView();
       });
@@ -2550,18 +2254,21 @@
       });
       document.getElementById('btnAllCopyWA').addEventListener('click', () => {
         const selected = getFilteredAllRecords().filter(r => state.allSelectedIds.has(r.uid));
-        if (!selected.length) return showToast('Please select at least one failure first.', true);
-        copyToClipboard(formatWhatsAppList(selected), `Copied ${selected.length} failure(s) to clipboard!`);
+        if (!selected.length) return showToast('Select at least one failure first.', true);
+        copyToClipboard(formatWhatsAppList(selected), `Copied ${selected.length} failure(s) for WhatsApp!`);
       });
       document.getElementById('btnAllCopyGroupedWA').addEventListener('click', () => {
         const selected = getFilteredAllRecords().filter(r => state.allSelectedIds.has(r.uid));
-        if (!selected.length) return showToast('Please select at least one failure first.', true);
+        if (!selected.length) return showToast('Select at least one failure first.', true);
         copyToClipboard(formatWhatsAppGrouped(selected), `Copied ${selected.length} failure(s) grouped by Division!`);
       });
-      document.getElementById('btnAllExportXlsx').addEventListener('click', () => {
-        const sorted = getFilteredAllRecords();
-        const selected = sorted.filter(r => state.allSelectedIds.has(r.uid));
-        exportRecordsToExcel(selected.length ? selected : sorted, 'IR_All_Filtered_Failures');
+      document.getElementById('btnAllExportSelected').addEventListener('click', () => {
+        const selected = getFilteredAllRecords().filter(r => state.allSelectedIds.has(r.uid));
+        if (!selected.length) return showToast('Select at least one failure to export.', true);
+        exportRecordsToExcel(selected, 'IR_All_Selected');
+      });
+      document.getElementById('btnAllExportVisible').addEventListener('click', () => {
+        exportRecordsToExcel(getFilteredAllRecords().slice(0, state.allFilters.pageSize), 'IR_All_Visible');
       });
 
       // Multi-column sorting
