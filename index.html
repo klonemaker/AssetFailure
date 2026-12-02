@@ -415,7 +415,7 @@
                     Division <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
                   <th class="p-3.5 sortable whitespace-nowrap" data-table="key" data-sort="category">
-                    Priority Category <span class="sort-arrow ml-1 text-xs">↕</span>
+                    Classification <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
                   <th class="p-3.5 sortable whitespace-nowrap" data-table="key" data-sort="startDateTime">
                     Start Time <span class="sort-arrow ml-1 text-xs">↕</span>
@@ -527,6 +527,9 @@
                   </th>
                   <th class="p-3.5 sortable whitespace-nowrap" data-table="all" data-sort="div">
                     Division <span class="sort-arrow ml-1 text-xs">↕</span>
+                  </th>
+                  <th class="p-3.5 sortable whitespace-nowrap" data-table="all" data-sort="classification">
+                    Classification <span class="sort-arrow ml-1 text-xs">↕</span>
                   </th>
                   <th class="p-3.5 sortable whitespace-nowrap" data-table="all" data-sort="startDateTime">
                     Start Time <span class="sort-arrow ml-1 text-xs">↕</span>
@@ -713,6 +716,15 @@
       'Track / Engineering': 'bg-amber-50 text-amber-900 border-amber-200',
       'OHE & Locomotive': 'bg-purple-50 text-purple-800 border-purple-200',
       'Signaling & Telecom': 'bg-sky-50 text-sky-900 border-sky-200',
+    };
+
+    const CLASSIFICATION_BADGE_STYLES = {
+      'MECHANICAL': 'bg-red-50 text-red-800 border-red-200',
+      'ENGINEERING': 'bg-amber-50 text-amber-900 border-amber-200',
+      'ELECTRICAL': 'bg-purple-50 text-purple-800 border-purple-200',
+      'SIGN AND TELE': 'bg-sky-50 text-sky-900 border-sky-200',
+      'UNUSUAL': 'bg-orange-50 text-orange-900 border-orange-200',
+      'LAW AND ORDER': 'bg-rose-50 text-rose-900 border-rose-200',
     };
 
     const LS_KEY_GH = 'ir_icms_gh_settings_v2';
@@ -1596,13 +1608,14 @@
       document.getElementById('allSelectedBadge').textContent = `${state.allSelectedIds.size} Selected`;
 
       if (!visible.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-slate-500 text-base">No failures match your current filters.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="p-10 text-center text-slate-500 text-base">No failures match your current filters.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = visible.map(r => {
         const checked = state.allSelectedIds.has(r.uid);
         const durClass = r.duration >= 60 ? 'font-extrabold text-red-700' : 'font-semibold text-slate-800';
+        const clsStyle = CLASSIFICATION_BADGE_STYLES[r.classification] || 'bg-brand-bg text-brand-deep border-blue-200';
         return `
           <tr class="${checked ? 'row-selected' : ''}">
             <td class="p-3.5 text-center align-top">
@@ -1613,6 +1626,11 @@
             </td>
             <td class="p-3.5 align-top whitespace-nowrap">
               <span class="geo-badge">${highlightText(r.div, search)}</span>
+            </td>
+            <td class="p-3.5 align-top whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-full text-xs font-extrabold border ${clsStyle}">
+                ${highlightText(r.classification, search)}
+              </span>
             </td>
             <td class="p-3.5 align-top whitespace-nowrap text-slate-800 font-medium">
               ${escapeHtml(r.startDateTime)}
@@ -1661,7 +1679,7 @@
         btn.addEventListener('click', () => {
           const rec = state.allRecords.find(r => r.uid === btn.getAttribute('data-uid'));
           if (!rec) return;
-          copyToClipboard(formatWhatsAppList([rec]), 'Copied for WhatsApp!');
+          copyToClipboard(formatWhatsAppList([rec]), 'Copied to clipboard!');
         });
       });
 
@@ -1672,6 +1690,41 @@
           window.open(`https://wa.me/?text=${encodeURIComponent(formatWhatsAppList([rec]))}`, '_blank', 'noopener,noreferrer');
         });
       });
+    }
+
+    /* =========================================================================
+       EXACT WHATSAPP EXPORT TEMPLATE & EXCEL EXPORT
+    ========================================================================= */
+    function formatWhatsAppBody(r) {
+      return [
+        `Zone: ${r.zone} | Classification: ${r.classification}`,
+        `Division: ${r.div} | Date: ${r.startDateTime}`,
+        `Remarks:`,
+        `${r.remarks}`
+      ].join('\n');
+    }
+
+    function formatWhatsAppList(records) {
+      const body = records.map(formatWhatsAppBody).join('\n\n────────────────────\n\n');
+      return `🚨 ICMS Asset Failures Summary 🚨\n\n${body}`;
+    }
+
+    function formatWhatsAppGrouped(records) {
+      const groups = new Map();
+      records.forEach(r => {
+        const key = `${r.div} (${r.zone})`;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(r);
+      });
+
+      const sections = [];
+      Array.from(groups.keys()).sort().forEach(divKey => {
+        const list = groups.get(divKey);
+        const items = list.map(formatWhatsAppBody).join('\n\n────────────────────\n\n');
+        sections.push(`📍 Division: ${divKey}\n\n${items}`);
+      });
+
+      return `🚨 ICMS Asset Failures Summary 🚨\n\n${sections.join('\n\n====================\n\n')}`;
     }
 
     /* =========================================================================
