@@ -24,7 +24,7 @@
             rail: {
               canvas: '#F8FAFC',
               ink: '#0F172A',
-              accent: '#1D4ED8',
+              accent: '#2563EB',
               soft: '#EFF6FF',
               border: '#E2E8F0',
             }
@@ -107,7 +107,7 @@
     input[type="checkbox"].row-chk {
       width: 16px;
       height: 16px;
-      accent-color: #1D4ED8;
+      accent-color: #2563EB;
       cursor: pointer;
     }
 
@@ -117,7 +117,7 @@
       user-select: none;
     }
     th.sortable:hover {
-      color: #1D4ED8;
+      color: #2563EB;
     }
 
     /* Table scroll container */
@@ -159,7 +159,7 @@
 
     /* Drag-over highlight */
     .drop-active {
-      border-color: #1D4ED8 !important;
+      border-color: #2563EB !important;
       background-color: #EFF6FF !important;
     }
   </style>
@@ -178,29 +178,29 @@
       <!-- 1. Brand Title (Left) -->
       <div class="flex items-center gap-2.5 shrink-0">
         <div class="w-8 h-8 rounded-lg bg-rail-accent text-white flex items-center justify-center shrink-0">
-          <svg class="w-4.5 h-4.5 w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
           </svg>
         </div>
-        <span class="text-base font-bold tracking-tight text-rail-ink">ICMS Asset Failures</span>
+        <span class="text-base font-bold tracking-tight text-rail-ink">ICMS Asset Failure Analyzer</span>
       </div>
 
-      <!-- 2. Primary Segmented Tabs (Center-Left, NO count numbers) -->
+      <!-- 2. Primary Segmented Tabs (All Failures FIRST & DEFAULT, NO count numbers) -->
       <nav class="inline-flex items-center bg-slate-100 p-1 rounded-lg" role="tablist">
-        <button id="tabBtnKey" type="button" role="tab" aria-selected="true"
+        <button id="tabBtnAll" type="button" role="tab" aria-selected="true"
           class="px-3.5 py-1.5 rounded-md text-sm font-semibold bg-white text-rail-accent shadow-xs transition cursor-pointer">
-          Key Serious Failures
-        </button>
-        <button id="tabBtnAll" type="button" role="tab" aria-selected="false"
-          class="px-3.5 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-rail-ink transition cursor-pointer">
           All Failures - Full Search
+        </button>
+        <button id="tabBtnKey" type="button" role="tab" aria-selected="false"
+          class="px-3.5 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-rail-ink transition cursor-pointer">
+          Key Serious Failures
         </button>
       </nav>
 
-      <!-- 3. Report Date Picker (Center-Right) & 4. Minimal Utilities (Right) -->
+      <!-- 3. Report Date Picker + Copy Link & 4. Minimal Utilities -->
       <div class="flex items-center gap-2">
         <!-- Custom Calendar Date Picker -->
-        <div class="relative" id="calendarWrapper">
+        <div class="relative flex items-center gap-1.5" id="calendarWrapper">
           <button id="btnCalendarTrigger" type="button" aria-haspopup="true" aria-expanded="false"
             class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-rail-border text-sm font-semibold text-rail-ink transition cursor-pointer inline-flex items-center gap-2">
             <svg class="w-4 h-4 text-rail-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -212,9 +212,17 @@
             </svg>
           </button>
 
+          <!-- Subtle Copy Shareable Date Link Button -->
+          <button id="btnCopyDateLink" type="button" title="Copy shareable link for this date"
+            class="p-2 rounded-lg bg-white hover:bg-slate-50 border border-rail-border text-slate-500 hover:text-rail-accent transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+            </svg>
+          </button>
+
           <!-- Month Calendar Popover -->
           <div id="calendarPopover"
-            class="hidden absolute right-0 top-full mt-2 w-[290px] bg-white border border-rail-border rounded-xl shadow-lg p-3.5 z-50">
+            class="hidden absolute right-0 top-full mt-2 w-[295px] bg-white border border-rail-border rounded-xl shadow-lg p-3.5 z-50">
             <div class="flex items-center justify-between mb-2.5">
               <button id="btnCalPrev" type="button" aria-label="Previous month"
                 class="w-7 h-7 rounded-md hover:bg-slate-100 text-slate-700 font-bold flex items-center justify-center cursor-pointer">&lsaquo;</button>
@@ -230,10 +238,16 @@
             <div id="calDaysGrid" class="grid grid-cols-7 gap-1 place-items-center"></div>
 
             <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span class="inline-flex items-center gap-1.5 text-slate-600 font-medium">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-                Data available
-              </span>
+              <div class="flex items-center gap-3 text-slate-600 font-medium">
+                <span class="inline-flex items-center gap-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                  Data
+                </span>
+                <span class="inline-flex items-center gap-1 text-slate-400">
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span>
+                  No Data
+                </span>
+              </div>
               <button id="btnCalLatest" type="button"
                 class="px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold cursor-pointer">
                 Latest
@@ -266,7 +280,7 @@
   <!-- ========================================================================= -->
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
 
-    <!-- Minimal Empty State -->
+    <!-- Minimal Empty State (NO Load Sample) -->
     <section id="emptyState" class="py-12">
       <div id="dropZoneLocal"
         class="max-w-lg mx-auto bg-white border border-dashed border-slate-300 hover:border-rail-accent rounded-2xl p-10 text-center transition cursor-pointer">
@@ -281,7 +295,7 @@
         </p>
         <div class="flex items-center justify-center gap-2.5">
           <label for="fileInputHero"
-            class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-rail-accent hover:bg-blue-800 transition cursor-pointer">
+            class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-rail-accent hover:bg-blue-700 transition cursor-pointer">
             Upload Excel
           </label>
           <input id="fileInputHero" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -304,9 +318,92 @@
     <section id="workspace" class="hidden space-y-4">
 
       <!-- =================================================================== -->
-      <!-- TAB 1: KEY SERIOUS FAILURES (4 INTERNAL ASSET CATEGORIES ONLY)      -->
+      <!-- TAB 1 (DEFAULT): ALL FAILURES - FULL SEARCH                         -->
       <!-- =================================================================== -->
-      <div id="panelKey" class="space-y-3.5">
+      <div id="panelAll" class="space-y-3.5">
+
+        <!-- Compact Filter Card (ONLY Zone, Classification, Keyword Search) -->
+        <div class="bg-white border border-rail-border rounded-xl p-3.5 space-y-3">
+          <!-- 1. Zone Tiles (No counts) -->
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Zone</div>
+            <div id="zoneTileGrid" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 2. Classification Pills (No counts) -->
+          <div class="pt-2.5 border-t border-slate-100">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Classification</div>
+            <div id="classificationPills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 3. Keyword Search -->
+          <div class="pt-2.5 border-t border-slate-100 flex items-center gap-2">
+            <input id="allSearchInput" type="text"
+              placeholder="Search remarks, classification, zone, division, train, loco, wagon (comma or space separated)..."
+              class="flex-1 px-3 py-1.5 rounded-lg bg-slate-50 border border-rail-border text-sm text-rail-ink placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rail-accent/20 focus:border-rail-accent" />
+            <button id="btnClearAllSearch" type="button"
+              class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-rail-ink bg-slate-100 hover:bg-slate-200 transition cursor-pointer shrink-0">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Clean Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+          <div class="flex items-center gap-2.5 text-sm text-slate-600">
+            <span id="allShowingText" class="font-medium">Showing 0 of 0 failures</span>
+            <span id="allSelectedText" class="hidden px-2 py-0.5 rounded-md bg-rail-soft text-rail-accent text-xs font-semibold">0 selected</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnClearAllFilters" type="button"
+              class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-rail-ink bg-white hover:bg-slate-50 border border-rail-border transition cursor-pointer">
+              Clear Filters
+            </button>
+            <button id="btnAllForwardWA" type="button" disabled
+              class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer inline-flex items-center gap-2">
+              <span id="btnAllForwardLabel">Forward to WhatsApp</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1 Table (NO Actions column, NO Main/Sub Head column) -->
+        <div class="bg-white border border-rail-border rounded-xl overflow-hidden">
+          <div class="table-wrap">
+            <table class="data-table text-left">
+              <thead>
+                <tr>
+                  <th class="p-3 w-10 text-center">
+                    <input id="allHeaderCheck" type="checkbox" class="row-chk" title="Select all visible" />
+                  </th>
+                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="zone">
+                    Zone <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
+                  </th>
+                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="div">
+                    Division <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
+                  </th>
+                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="classification">
+                    Classification <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
+                  </th>
+                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="startDateTime">
+                    Start Time <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
+                  </th>
+                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="duration">
+                    Duration <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
+                  </th>
+                  <th class="p-3 min-w-[360px]">Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="allTableBody" class="text-[14px] text-rail-ink"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: KEY SERIOUS FAILURES (TOP 20 CRITICAL ONLY)                  -->
+      <!-- =================================================================== -->
+      <div id="panelKey" class="hidden space-y-3.5">
 
         <!-- Compact Filter Strip -->
         <div class="bg-white border border-rail-border rounded-xl p-3.5 space-y-3">
@@ -337,17 +434,17 @@
         <!-- Clean Action Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
           <div class="flex items-center gap-2.5 text-sm text-slate-600">
-            <span id="keyShowingText" class="font-medium">Showing 0 critical failures</span>
+            <span id="keyShowingText" class="font-medium">Showing Top 20 critical failures</span>
             <span id="keySelectedText" class="hidden px-2 py-0.5 rounded-md bg-rail-soft text-rail-accent text-xs font-semibold">0 selected</span>
           </div>
 
           <button id="btnKeyForwardWA" type="button" disabled
             class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer inline-flex items-center gap-2">
-            <span>Forward to WhatsApp</span>
+            <span id="btnKeyForwardLabel">Forward to WhatsApp</span>
           </button>
         </div>
 
-        <!-- Tab 1 Table (NO Actions column, NO Main/Sub Head column) -->
+        <!-- Tab 2 Table (NO Actions column, NO Main/Sub Head column) -->
         <div class="bg-white border border-rail-border rounded-xl overflow-hidden">
           <div class="table-wrap">
             <table class="data-table text-left">
@@ -375,83 +472,6 @@
                 </tr>
               </thead>
               <tbody id="keyTableBody" class="text-[14px] text-rail-ink"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- =================================================================== -->
-      <!-- TAB 2: ALL FAILURES - FULL SEARCH (ZONE, CLASSIFICATION, SEARCH)    -->
-      <!-- =================================================================== -->
-      <div id="panelAll" class="hidden space-y-3.5">
-
-        <!-- Compact Filter Card -->
-        <div class="bg-white border border-rail-border rounded-xl p-3.5 space-y-3">
-          <!-- 1. Zone Tiles (No counts) -->
-          <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Zone</div>
-            <div id="zoneTileGrid" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <!-- 2. Classification Pills (No counts) -->
-          <div class="pt-2.5 border-t border-slate-100">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Classification</div>
-            <div id="classificationPills" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <!-- 3. Keyword Search -->
-          <div class="pt-2.5 border-t border-slate-100 flex items-center gap-2">
-            <input id="allSearchInput" type="text"
-              placeholder="Search remarks, zone, division, train, loco, wagon (comma or space separated)..."
-              class="flex-1 px-3 py-1.5 rounded-lg bg-slate-50 border border-rail-border text-sm text-rail-ink placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rail-accent/20 focus:border-rail-accent" />
-            <button id="btnClearAllFilters" type="button"
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-rail-accent bg-slate-100 hover:bg-rail-soft transition cursor-pointer shrink-0">
-              Clear Filters
-            </button>
-          </div>
-        </div>
-
-        <!-- Clean Action Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-          <div class="flex items-center gap-2.5 text-sm text-slate-600">
-            <span id="allShowingText" class="font-medium">Showing 0 of 0 failures</span>
-            <span id="allSelectedText" class="hidden px-2 py-0.5 rounded-md bg-rail-soft text-rail-accent text-xs font-semibold">0 selected</span>
-          </div>
-
-          <button id="btnAllForwardWA" type="button" disabled
-            class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer inline-flex items-center gap-2">
-            <span>Forward to WhatsApp</span>
-          </button>
-        </div>
-
-        <!-- Tab 2 Table (NO Actions column, NO Main/Sub Head column) -->
-        <div class="bg-white border border-rail-border rounded-xl overflow-hidden">
-          <div class="table-wrap">
-            <table class="data-table text-left">
-              <thead>
-                <tr>
-                  <th class="p-3 w-10 text-center">
-                    <input id="allHeaderCheck" type="checkbox" class="row-chk" title="Select all visible" />
-                  </th>
-                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="zone">
-                    Zone <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
-                  </th>
-                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="div">
-                    Division <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
-                  </th>
-                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="classification">
-                    Classification <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
-                  </th>
-                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="startDateTime">
-                    Start Time <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
-                  </th>
-                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="duration">
-                    Duration <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
-                  </th>
-                  <th class="p-3 min-w-[360px]">Remarks</th>
-                </tr>
-              </thead>
-              <tbody id="allTableBody" class="text-[14px] text-rail-ink"></tbody>
             </table>
           </div>
         </div>
@@ -536,14 +556,14 @@
           <div id="adminPreview" class="hidden bg-rail-soft/60 border border-blue-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span id="adminPrevFile" class="font-semibold text-rail-ink">—</span>
             <div class="flex items-center gap-3">
-              <span class="text-slate-600">Total: <strong id="adminPrevTotal" class="text-rail-ink">0</strong></span>
-              <span class="text-red-700">Critical: <strong id="adminPrevCritical">0</strong></span>
+              <span class="text-slate-600">Total Valid: <strong id="adminPrevTotal" class="text-rail-ink">0</strong></span>
+              <span class="text-red-700">Top Critical: <strong id="adminPrevCritical">0</strong></span>
             </div>
           </div>
 
           <div class="flex items-center gap-2.5">
             <button id="btnPublishGH" type="button" disabled
-              class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-rail-accent hover:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer">
+              class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-rail-accent hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer">
               Publish to GitHub
             </button>
             <span id="adminStatusMsg" class="text-xs font-medium text-slate-500"></span>
@@ -566,8 +586,10 @@
 
   <script>
     /* =========================================================================
-       CONSTANTS & STATE
+       1. CONSTANTS & APPLICATION STATE
     ========================================================================= */
+    const MAX_CRITICAL_LIMIT = 20;
+
     const CRITICAL_CATEGORIES = [
       'Coach & Wagon',
       'Track / Engineering',
@@ -592,7 +614,7 @@
       'OTHER': 'bg-slate-100 text-slate-700 border-slate-200',
     };
 
-    const LS_GH_KEY = 'ir_icms_gh_cfg_v3';
+    const LS_GH_KEY = 'ir_icms_gh_cfg_v4';
     const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const MONTH_MAP = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
@@ -607,24 +629,65 @@
 
       allRecords: [],
       criticalRecords: [],
-      activeTab: 'key',
-
-      keyFilters: { category: '', zone: '', div: '', search: '' },
-      keySort: { field: 'duration', dir: 'desc' },
-      keySelected: new Set(),
+      activeTab: 'all', // DEFAULT ACTIVE TAB: All Failures - Full Search
 
       allFilters: { zone: '', classification: '', search: '' },
       allSort: { field: 'duration', dir: 'desc' },
       allSelected: new Set(),
+
+      keyFilters: { category: '', zone: '', div: '', search: '' },
+      keySort: { field: 'severityScore', dir: 'desc' },
+      keySelected: new Set(),
 
       adminParsed: null,
       confirmDeleteDate: null,
     };
 
     /* =========================================================================
-       UTILITIES
+       2. CORE HELPER FUNCTIONS (DEFINED FIRST TO PREVENT ANY ReferenceError)
     ========================================================================= */
-    function pad2(n) { return n < 10 ? '0' + n : String(n); }
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function parseKeywords(query) {
+      return String(query || '')
+        .split(/[\s,]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function highlightText(text, searchStr) {
+      const safe = escapeHtml(text);
+      const kws = parseKeywords(searchStr);
+      if (!kws.length) return safe;
+      const escaped = kws
+        .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .sort((a, b) => b.length - a.length);
+      return safe.replace(new RegExp(`(${escaped.join('|')})`, 'gi'), '<mark class="kw-hl">$1</mark>');
+    }
+
+    function matchesSearch(rec, searchStr) {
+      const kws = parseKeywords(searchStr).map(k => k.toLowerCase());
+      if (!kws.length) return true;
+      return kws.every(k => rec.searchBlob.includes(k));
+    }
+
+    function hasAny(text, list) {
+      for (let i = 0; i < list.length; i++) {
+        if (text.includes(list[i])) return true;
+      }
+      return false;
+    }
 
     function formatDisplayDate(iso) {
       if (!iso) return 'Select Date';
@@ -664,7 +727,7 @@
         const num = parseFloat(str);
         if (num > 20000 && num < 90000) return formatExcelDateTime(num);
       }
-      let m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+      let m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
       if (m) return `${m[1]}-${pad2(parseInt(m[2], 10))}-${pad2(parseInt(m[3], 10))} ${m[4] ? pad2(parseInt(m[4], 10)) : '00'}:${m[5] || '00'}`;
       m = str.match(/^(\d{1,2})[-\/\s]([A-Za-z]{3,9})[-\/\s](\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/);
       if (m) {
@@ -676,47 +739,11 @@
       return str;
     }
 
-    function parseDuration(val) {
+    function parseIntSafe(val) {
       if (val === null || val === undefined || val === '') return 0;
-      if (typeof val === 'number') return Math.round(val);
+      if (typeof val === 'number') return Math.max(0, Math.round(val));
       const n = parseInt(String(val).replace(/[^\d-]/g, ''), 10);
-      return isNaN(n) ? 0 : n;
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function parseKeywords(str) {
-      return String(str || '').split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
-    }
-
-    function highlightText(text, searchStr) {
-      const safe = escapeHtml(text);
-      const kws = parseKeywords(searchStr);
-      if (!kws.length) return safe;
-      const escaped = kws.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((a, b) => b.length - a.length);
-      return safe.replace(new RegExp(`(${escaped.join('|')})`, 'gi'), '<mark class="kw-hl">$1</mark>');
-    }
-
-    function showToast(msg, isError = false) {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-lg shadow-md text-sm font-semibold transition-all duration-300 ${
-        isError ? 'bg-red-600 text-white' : 'bg-slate-900 text-white'
-      }`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(6px)';
-        setTimeout(() => el.remove(), 250);
-      }, 2800);
+      return isNaN(n) ? 0 : Math.max(0, n);
     }
 
     function copyText(text) {
@@ -748,17 +775,47 @@
       return btoa(bin);
     }
 
+    function showToast(msg, isError = false, waUrl = '') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-lg shadow-lg text-sm font-semibold flex items-center gap-3 transition-all duration-300 ${
+        isError ? 'bg-red-600 text-white' : 'bg-slate-900 text-white'
+      }`;
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = msg;
+      el.appendChild(textSpan);
+
+      if (waUrl) {
+        const link = document.createElement('a');
+        link.href = waUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'px-2.5 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold whitespace-nowrap transition';
+        link.textContent = 'Open WhatsApp Web';
+        el.appendChild(link);
+      }
+
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 250);
+      }, waUrl ? 5000 : 2800);
+    }
+
     /* =========================================================================
-       AUTOMATED CRITICAL FAILURE SCREENING (STRICTLY 4 INTERNAL CATEGORIES)
+       3. IMPROVED 5-TIER CRITICALITY SCORING & TOP 20 SCREENING
     ========================================================================= */
-    const FALSE_HABD = [
+    const FALSE_HABD_PHRASES = [
       'no hot axle', 'no symptoms of hot axle', 'no h/a', 'within limit',
       'found nothing', 'nothing found', 'no defect', 'temp normal', 'temperature normal'
     ];
 
     const EXCLUDED_SUBHEADS = new Set([
       'ACP', 'ECRW', 'DCRW', 'EGPSDEF', 'ELGPSOFF', 'EPLB',
-      'BOOM', 'VDASH', 'VDSBL', 'CRO', 'HRO', 'HRT', 'FOG', 'MED'
+      'BOOM', 'VDASH', 'VDSBL', 'CRO', 'HRO', 'HRT', 'FOG', 'MED',
+      'DLF', 'DATALOG'
     ]);
 
     const EXTERNAL_PHRASES = [
@@ -769,106 +826,124 @@
       'dashed with gate', 'truck hit', 'auto dashed', 'bike dashed', 'tractor'
     ];
 
-    function hasAny(text, list) {
-      for (let i = 0; i < list.length; i++) {
-        if (text.includes(list[i])) return true;
-      }
-      return false;
-    }
+    const DATA_LOGGER_PHRASES = [
+      'data logger', 'datalogger', 'icms data logger', 'rtu data logger'
+    ];
 
-    function classifyCritical(rec) {
+    const ROUTINE_BLOCK_PHONE_PHRASES = [
+      'ufsbi', 'efsbi', 'block instrument', 'dlbi', 'tlbi', 'bpac', 'ssdac', 'hsdac',
+      'magneto phone', 'gate phone', 'control phone', 'adm phone', 'cto phone', 'ec socket', 'section control'
+    ];
+
+    function evaluateCriticality(rec) {
       const rem = (rec.remarks || '').toLowerCase();
       const cls = (rec.classification || '').toUpperCase();
       const mh = (rec.mainHead || '').toUpperCase();
       const sh = (rec.subHead || '').toUpperCase();
 
-      // Strict Exclusions
+      // 1. Strict Exclusions
       if (EXCLUDED_SUBHEADS.has(sh) || mh === 'ACP' || mh === 'LC' || mh === 'RUNO') return null;
       if ((rem.includes('crew shortage') || rem.includes('want of crew')) && !hasAny(rem, ['fire', 'smoke', 'derail', 'parting'])) return null;
 
-      const isFalseHabd = hasAny(rem, FALSE_HABD);
+      // Exclude ALL Data Logger failures
+      if (hasAny(rem, DATA_LOGGER_PHRASES) || sh.includes('DLG')) return null;
+
+      // Exclude normal UFSBI / EFSBI / routine block instrument / phone failures
+      // (unless linked to a cable cut, fire/smoke, or signal fly-back/overshoot)
+      const hasSevereSigOverride = hasAny(rem, ['cable cut', 'jcb', 'fire', 'smoke', 'flew back', 'fly back', 'auto put back', 'auto put-back', 'overshoot', 'passed signal']);
+      if ((sh === 'BIF' || sh === 'UFSBI' || sh === 'EFSBI' || hasAny(rem, ROUTINE_BLOCK_PHONE_PHRASES)) && !hasSevereSigOverride) {
+        return null;
+      }
+
+      // Exclude false-alarm HABD checks
+      const isFalseHabd = hasAny(rem, FALSE_HABD_PHRASES);
       if (isFalseHabd && !['RF', 'WF', 'IMR', 'TUG', 'HNPG'].includes(sh)) return null;
 
+      // Exclude External Safety Hazards
       if ((cls === 'LAW AND ORDER' && !hasAny(rem, ['fire', 'smoke'])) ||
           (hasAny(rem, EXTERNAL_PHRASES) && !hasAny(rem, ['rail fracture', 'weld failure', 'derail', 'relay room']))) {
         return null;
       }
 
-      // 1. Track / Engineering
-      const isTrackFlyBack = hasAny(rem, ['flew back', 'fly back', 'auto put back']) &&
-        (hasAny(rem, ['insert', 'sleeper', 'track']) || cls === 'ENGINEERING');
-      if (
-        ['RF', 'WF', 'IMR', 'GJTF'].includes(sh) ||
-        isTrackFlyBack ||
-        hasAny(rem, [
-          'rail fracture', 'weld failure', 'weld crack', 'rail crack', 'flash butt', 'flash-butt',
-          'bridge girder', 'diagonal member', 'sej crack', 'crack in sej', 'tongue rail crack',
-          'visual crack', 'imr', 'dfwr', 'fishplate crack', 'fishplate hair crack', 'fish plate opened',
-          'stretcher bar', 'slide chair bolt', 'cms chipped', 'cms crossing', 'glued joint',
-          'track jerk', 'shorted sleeper', 'sleeper short'
-        ]) ||
-        (rem.includes('jcb') && rem.includes('cable'))
-      ) {
-        return 'Track / Engineering';
+      // Determine Category & 5-Tier Base Score
+      let category = null;
+      let baseScore = 0;
+
+      // --- TIER 5 (100 pts): Catastrophic Safety Risks ---
+      if (rem.includes('derail')) {
+        category = 'Coach & Wagon'; baseScore = 100;
+      } else if (hasAny(rem, ['relay room fire', 'relay room smoke'])) {
+        category = 'Signaling & Telecom'; baseScore = 100;
+      } else if (hasAny(rem, ['loco fire', 'transformer smoke', 'smoke from transformer', 'static inverter smoke'])) {
+        category = 'OHE & Locomotive'; baseScore = 100;
+      } else if (hasAny(rem, ['fire', 'smoke']) && !hasAny(rem, ['bush fire', 'trackside fire', 'dry grass'])) {
+        category = (cls === 'ELECTRICAL' || rem.includes('traction motor')) ? 'OHE & Locomotive' : 'Coach & Wagon';
+        baseScore = 100;
+      } else if (sh === 'RF' || hasAny(rem, ['rail fracture', 'bridge girder', 'diagonal member'])) {
+        category = 'Track / Engineering'; baseScore = 100;
+      } else if (sh === 'TUG' || hasAny(rem, ['parting', 'cbc uncoupl', 'uncoupl', 'decoupl'])) {
+        category = 'Coach & Wagon'; baseScore = 100;
+      } else if (hasAny(rem, ['flew back', 'fly back', 'auto put back', 'auto put-back', 'raised back automatically']) || rem.includes('overshoot')) {
+        category = (hasAny(rem, ['insert', 'sleeper', 'track']) || cls === 'ENGINEERING') ? 'Track / Engineering' : 'Signaling & Telecom';
+        baseScore = 100;
+      } else if (hasAny(rem, ['ohe breakdown', 'ohe snap', 'catenary snap', 'contact wire', 'entangled with pantograph', 'drop arm', 'core insulator', 'section insulator'])) {
+        category = 'OHE & Locomotive'; baseScore = 100;
       }
 
-      // 2. Coach & Wagon
-      const confirmedHotAxle = (sh === 'HEG' || rem.includes('hot axle') || (rem.includes('habd') && hasAny(rem, ['detach', 'temp']))) && !isFalseHabd;
-      const coachSmokeFire = hasAny(rem, ['fire', 'smoke', 'fsds', 'fiba']) &&
-        !hasAny(rem, ['relay room', 'transformer', 'static inverter', 'traction motor']);
-      if (
-        ['TUG', 'HNPG', 'EMDG', 'BBG', 'BBJG', 'BBJP'].includes(sh) ||
-        confirmedHotAxle ||
-        coachSmokeFire ||
-        hasAny(rem, [
-          'derail', 'parting', 'uncoupl', 'decoupl', 'knuckle pin', 'buffer entangled',
-          'spring broken', 'springs were found broken', 'primary spring', 'secondary spring',
-          'outer spring', 'inner spring', 'snubber spring', 'flat wheel', 'flat tyre', 'skidding',
-          'metal deposit', 'heavy metal', 'em pad', 'canted adaptor', 'adaptor canted',
-          'body bulge', 'hanging part', 'brake binding', 'load jam', 'air spring leak', 'oil leakage'
-        ])
-      ) {
-        if (rem.includes('helical spring') && (rem.includes('loco') || cls === 'ELECTRICAL')) {
-          return 'OHE & Locomotive';
-        }
-        return 'Coach & Wagon';
+      // --- TIER 4 (80 pts): Severe Structural / Bearing / Control Blackout ---
+      else if ((sh === 'HEG' || rem.includes('hot axle') || (rem.includes('habd') && hasAny(rem, ['detach', 'temp']))) && !isFalseHabd) {
+        category = 'Coach & Wagon'; baseScore = 80;
+      } else if (hasAny(rem, ['flat wheel', 'flat tyre', '48 mm', '48mm', 'buffer entangled', 'burnt em pad', 'em pad', 'oil leakage'])) {
+        category = 'Coach & Wagon'; baseScore = 80;
+      } else if (hasAny(rem, ['spring broken', 'springs were found broken', 'primary spring', 'secondary spring', 'outer spring', 'inner spring', 'snubber spring', 'helical spring', 'knuckle pin', 'damper bolt'])) {
+        category = (rem.includes('helical spring') || rem.includes('damper bolt') || cls === 'ELECTRICAL') ? 'OHE & Locomotive' : 'Coach & Wagon';
+        baseScore = 80;
+      } else if (sh === 'PANF' || hasAny(rem, ['vdu failed', 'vdu no light', 'both vdu', 'panel out of order', 'all panel no light', 'panel locked', 'all track circuits red', 'all tracks red', 'all signals no light'])) {
+        category = 'Signaling & Telecom'; baseScore = 80;
+      } else if (sh === 'STCC' || (rem.includes('jcb') && rem.includes('cable')) || hasAny(rem, ['cable cut', 'quad cable cut'])) {
+        category = rem.includes('jcb') ? 'Track / Engineering' : 'Signaling & Telecom'; baseScore = 80;
       }
 
-      // 3. OHE & Locomotive
-      if (
-        ['OHE', 'OHEOTH', 'GRID', 'REOHE', 'EPFMID', 'ELFG', 'DLFG', 'DMUF'].includes(sh) ||
-        ['OHE', 'REOHE'].includes(mh) ||
-        hasAny(rem, [
-          'ohe breakdown', 'ohe snap', 'ohe grid', 'ohe trip', 'low voltage', 'catenary snap', 'contact wire',
-          'core insulator', 'section insulator', 'bracket insulator', 'drop arm',
-          'panto broken', 'pantograph broken', 'panto horn', 'entangled with pantograph', 'panto flash', 'carbon strip',
-          'loco fire', 'transformer smoke', 'smoke from transformer', 'overheating', 'rc panel',
-          'static inverter', 'traction motor', 'damper bolt', 'helical spring', 'skid mark',
-          'traction fail', 'mid-section', 'loco power fail', 'brake electronics', 'bp pipe burst', 'vcd isolate'
-        ])
-      ) {
-        return 'OHE & Locomotive';
+      // --- TIER 3 (60 pts): High Metallurgy / Traction / Braking Defects ---
+      else if (['WF', 'IMR'].includes(sh) || hasAny(rem, ['weld failure', 'weld crack', 'rail crack', 'flash butt', 'flash-butt', 'sej crack', 'crack in sej', 'tongue rail crack', 'visual crack', 'imr', 'dfwr', 'stretcher bar', 'slide chair bolt', 'fishplate crack', 'fishplate hair crack', 'fish plate opened', 'cms chipped', 'cms crossing'])) {
+        category = 'Track / Engineering'; baseScore = 60;
+      } else if (hasAny(rem, ['metal deposit', 'heavy metal', 'skidding', 'air spring leak', 'fsds', 'fiba']) || (rem.includes('brake binding') && hasAny(rem, ['spark', 'smoke', 'jam', 'detach']))) {
+        category = 'Coach & Wagon'; baseScore = 60;
+      } else if (hasAny(rem, ['panto broken', 'pantograph broken', 'panto horn', 'panto flash', 'bracket insulator', 'carbon strip', 'ohe grid', 'low voltage'])) {
+        category = 'OHE & Locomotive'; baseScore = 60;
+      } else if (sh === 'KAVACH' || rem.includes('kavach')) {
+        category = 'Signaling & Telecom'; baseScore = 60;
       }
 
-      // 4. Signaling & Telecom
-      if (
-        ['PANF', 'KAVACH', 'AXCF', 'BIF', 'STCC'].includes(sh) ||
-        hasAny(rem, [
-          'relay room fire', 'relay room smoke', 'vdu failed', 'vdu no light', 'both vdu', 'panel out of order',
-          'all panel no light', 'no light', 'panel locked', 'all track circuits red', 'all tracks red',
-          'auto put back', 'auto put-back', 'flew back', 'raised back automatically', 'all signals flashing',
-          'kavach', 'axle counter', 'bpac', 'ufsbi', 'hsdac', 'block instrument',
-          'relay defective', 'relay fault', 'cable cut', 'quad cable', 'data logger', 'tms fail'
-        ])
-      ) {
-        return 'Signaling & Telecom';
+      // --- TIER 2 (40 pts): Verified Component / Interlocking / Loco Faults ---
+      else if (sh === 'GJTF' || hasAny(rem, ['glued joint', 'track jerk', 'shorted sleeper', 'sleeper short'])) {
+        category = 'Track / Engineering'; baseScore = 40;
+      } else if (['HNPG', 'EMDG', 'BBG', 'BBJG', 'BBJP'].includes(sh) || hasAny(rem, ['hanging part', 'body bulge', 'canted adaptor', 'adaptor canted', 'coupler height', 'brake binding'])) {
+        category = 'Coach & Wagon'; baseScore = 40;
+      } else if (['OHE', 'OHEOTH', 'GRID', 'REOHE', 'EPFMID', 'ELFG', 'DLFG', 'DMUF'].includes(sh) || hasAny(rem, ['brake electronics', 'traction bogie', 'bp pipe', 'overheating', 'rc panel', 'traction motor', 'static inverter', 'loco power fail', 'mid-section', 'vcd isolate'])) {
+        category = 'OHE & Locomotive'; baseScore = 40;
+      } else if (hasAny(rem, ['relay defective', 'relay fault', 'all signals flashing', 'clamping', 'emergency cancellation'])) {
+        category = 'Signaling & Telecom'; baseScore = 40;
       }
 
-      return null;
+      // --- TIER 1 (20 pts): Other Verified Internal Equipment Failures ---
+      else if (['OHE', 'REOHE'].includes(mh)) {
+        category = 'OHE & Locomotive'; baseScore = 20;
+      }
+
+      if (!category) return null;
+
+      // Tie-breaker: small weight for Duration and (Affected Train-P + Affected Train-G)
+      const affectedTrains = (rec.affectedTrainP || 0) + (rec.affectedTrainG || 0);
+      const durationWeight = Math.min(rec.duration || 0, 1440) / 100; // up to +14.4
+      const trainWeight = Math.min(affectedTrains, 100) * 0.15;     // up to +15.0
+      const severityScore = baseScore + durationWeight + trainWeight;
+
+      return { category, severityScore };
     }
 
     function hydrateRecords(rawList) {
-      return rawList.map((item, idx) => {
+      const hydrated = rawList.map((item, idx) => {
         const rec = {
           uid: item.uid || `${item.failureId || 'R'}_${idx}`,
           failureId: String(item.failureId || ''),
@@ -878,19 +953,37 @@
           mainHead: String(item.mainHead || '').trim().toUpperCase(),
           subHead: String(item.subHead || '').trim().toUpperCase(),
           startDateTime: String(item.startDateTime || '—'),
-          duration: parseDuration(item.duration),
+          duration: parseIntSafe(item.duration),
+          affectedTrainP: parseIntSafe(item.affectedTrainP),
+          affectedTrainG: parseIntSafe(item.affectedTrainG),
           remarks: String(item.remarks || '').trim(),
+          isCritical: false,
+          category: '',
+          severityScore: 0,
         };
         rec.searchBlob = `${rec.zone} ${rec.div} ${rec.classification} ${rec.remarks}`.toLowerCase();
-        const cat = classifyCritical(rec);
-        rec.isCritical = cat !== null;
-        rec.category = cat || '';
+
+        const evalRes = evaluateCriticality(rec);
+        if (evalRes) {
+          rec.isCritical = true;
+          rec.category = evalRes.category;
+          rec.severityScore = evalRes.severityScore;
+        }
         return rec;
       });
+
+      return hydrated;
+    }
+
+    function getTop20Critical(hydrated) {
+      return hydrated
+        .filter(r => r.isCritical)
+        .sort((a, b) => (b.severityScore - a.severityScore) || (b.duration - a.duration))
+        .slice(0, MAX_CRITICAL_LIMIT);
     }
 
     /* =========================================================================
-       STRICT EXCEL PARSER (ICMS_REPORT_363)
+       4. STRICT EXCEL PARSER (ICMS_REPORT_363)
     ========================================================================= */
     function parseSheetRows(rows) {
       let detectedRawDate = '';
@@ -899,10 +992,11 @@
         if (m && m[1]) { detectedRawDate = m[1].trim(); break; }
       }
 
+      // Auto-detect header row containing "Main Head"
       let headerIdx = -1;
       for (let r = 0; r < Math.min(rows.length, 60); r++) {
         const norm = rows[r].map(c => String(c || '').trim().toLowerCase());
-        if (norm.includes('failure id') && norm.includes('main head')) {
+        if (norm.includes('main head') && norm.includes('failure id')) {
           headerIdx = r;
           break;
         }
@@ -910,13 +1004,13 @@
       if (headerIdx === -1) {
         for (let r = 0; r < Math.min(rows.length, 60); r++) {
           const norm = rows[r].map(c => String(c || '').trim().toLowerCase());
-          if (norm.includes('failure id') || norm.includes('main head')) {
+          if (norm.includes('main head') || norm.includes('failure id')) {
             headerIdx = r;
             break;
           }
         }
       }
-      if (headerIdx === -1) throw new Error('Header row ("Failure ID" / "Main Head") not found.');
+      if (headerIdx === -1) throw new Error('Header row ("Main Head" / "Failure ID") not found.');
 
       const headers = rows[headerIdx].map(h => String(h || '').trim());
       const colIdx = {};
@@ -926,7 +1020,10 @@
       let divIdx = 6;
       for (let i = 0; i < headers.length; i++) {
         const h = headers[i].toLowerCase().replace(/\./g, '').trim();
-        if (h === 'div' || h === 'division') { divIdx = i; break; }
+        if (h === 'div' || h === 'division') {
+          divIdx = i;
+          break;
+        }
       }
 
       const getVal = (row, ...names) => {
@@ -952,7 +1049,9 @@
           mainHead: String(getVal(row, 'Main Head')).trim().toUpperCase(),
           subHead: String(getVal(row, 'Sub Head')).trim().toUpperCase(),
           startDateTime: formatExcelDateTime(getVal(row, 'Start Date Time', 'Start Date', 'Start Time')),
-          duration: parseDuration(getVal(row, 'Duration', 'Duration(Min)', 'Duration (Mins)')),
+          duration: parseIntSafe(getVal(row, 'Duration', 'Duration(Min)', 'Duration (Mins)')),
+          affectedTrainP: parseIntSafe(getVal(row, 'Affected Train-P', 'Affected Train P', 'Train-P')),
+          affectedTrainG: parseIntSafe(getVal(row, 'Affected Train-G', 'Affected Train G', 'Train-G')),
           remarks: String(getVal(row, 'Remarks', 'Remark', 'Description')).trim(),
         });
       }
@@ -970,7 +1069,9 @@
             const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false });
             const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
             resolve(parseSheetRows(rows));
-          } catch (err) { reject(err); }
+          } catch (err) {
+            reject(err);
+          }
         };
         reader.onerror = () => reject(new Error('Unable to read file.'));
         reader.readAsArrayBuffer(file);
@@ -978,7 +1079,7 @@
     }
 
     /* =========================================================================
-       CUSTOM CALENDAR DATE PICKER
+       5. CUSTOM CALENDAR DATE PICKER
     ========================================================================= */
     function syncCalToISO(iso) {
       const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -1043,19 +1144,20 @@
     }
 
     /* =========================================================================
-       DATA LOADING & ZERO-UPLOAD VIEWER
+       6. DATA LOADING & ZERO-UPLOAD VIEWER
     ========================================================================= */
     function loadDataset(rawList, { reportDate, activeDate = '' }) {
       const hydrated = hydrateRecords(rawList);
       state.reportDate = reportDate || '';
       state.activeDate = activeDate;
       state.allRecords = hydrated;
-      state.criticalRecords = hydrated.filter(r => r.isCritical);
+      state.criticalRecords = getTop20Critical(hydrated);
 
-      state.keySelected.clear();
       state.allSelected.clear();
-      state.keyFilters = { category: '', zone: '', div: '', search: '' };
+      state.keySelected.clear();
       state.allFilters = { zone: '', classification: '', search: '' };
+      state.keyFilters = { category: '', zone: '', div: '', search: '' };
+      state.keySort = { field: 'severityScore', dir: 'desc' };
 
       document.getElementById('emptyState').classList.add('hidden');
       document.getElementById('loadingState').classList.add('hidden');
@@ -1063,15 +1165,16 @@
 
       document.getElementById('calendarTriggerLabel').textContent = state.activeDate
         ? formatDisplayDate(state.activeDate)
-        : (state.reportDate ? `${formatDisplayDate(state.reportDate)}` : 'Select Date');
+        : (state.reportDate ? formatDisplayDate(state.reportDate) : 'Select Date');
 
-      document.getElementById('keySearchInput').value = '';
       document.getElementById('allSearchInput').value = '';
+      document.getElementById('keySearchInput').value = '';
       populateKeyDropdowns();
 
-      switchTab('key');
-      renderKeyView();
+      // Default to Tab 1: All Failures - Full Search
+      switchTab('all');
       renderAllView();
+      renderKeyView();
       renderCalendar();
     }
 
@@ -1082,7 +1185,7 @@
       try {
         const parsed = await readWorkbook(file);
         loadDataset(parsed.compactRecords, { reportDate: parsed.detectedDate, activeDate: '' });
-        showToast(`Loaded ${parsed.compactRecords.length} failures (${state.criticalRecords.length} critical)`);
+        showToast(`Loaded ${parsed.compactRecords.length} failures (Top ${state.criticalRecords.length} critical)`);
       } catch (err) {
         errEl.textContent = err.message || 'Invalid Excel file.';
         errEl.classList.remove('hidden');
@@ -1142,13 +1245,13 @@
     }
 
     /* =========================================================================
-       SORTING & FILTERING HELPERS
+       7. SORTING HELPERS
     ========================================================================= */
     function sortList(list, cfg) {
       const dir = cfg.dir === 'asc' ? 1 : -1;
       const f = cfg.field;
       return [...list].sort((a, b) => {
-        if (f === 'duration') return (a.duration - b.duration) * dir;
+        if (f === 'duration' || f === 'severityScore') return ((a[f] || 0) - (b[f] || 0)) * dir;
         return String(a[f] || '').localeCompare(String(b[f] || '')) * dir;
       });
     }
@@ -1167,145 +1270,8 @@
       });
     }
 
-    function matchesSearch(rec, searchStr) {
-      const kws = parseKeywords(searchStr).map(k => k.toLowerCase());
-      if (!kws.length) return true;
-      return kws.every(k => rec.searchBlob.includes(k));
-    }
-
     /* =========================================================================
-       TAB 1: KEY SERIOUS FAILURES
-    ========================================================================= */
-    function populateKeyDropdowns() {
-      const zSel = document.getElementById('keyZoneFilter');
-      const dSel = document.getElementById('keyDivFilter');
-
-      const zones = Array.from(new Set(state.criticalRecords.map(r => r.zone).filter(Boolean))).sort();
-      zSel.innerHTML = '<option value="">All Zones</option>' + zones.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
-      zSel.value = state.keyFilters.zone;
-
-      const divPool = state.keyFilters.zone
-        ? state.criticalRecords.filter(r => r.zone === state.keyFilters.zone)
-        : state.criticalRecords;
-      const divs = Array.from(new Set(divPool.map(r => r.div).filter(Boolean))).sort();
-      dSel.innerHTML = '<option value="">All Divisions</option>' + divs.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-      if (!divs.includes(state.keyFilters.div)) state.keyFilters.div = '';
-      dSel.value = state.keyFilters.div;
-    }
-
-    function getFilteredKey() {
-      const f = state.keyFilters;
-      const res = state.criticalRecords.filter(r => {
-        if (f.category && r.category !== f.category) return false;
-        if (f.zone && r.zone !== f.zone) return false;
-        if (f.div && r.div !== f.div) return false;
-        if (!matchesSearch(r, f.search)) return false;
-        return true;
-      });
-      return sortList(res, state.keySort);
-    }
-
-    function updateKeySelectionUI(visibleRows) {
-      const count = state.keySelected.size;
-      const selEl = document.getElementById('keySelectedText');
-      const btn = document.getElementById('btnKeyForwardWA');
-      selEl.textContent = `${count} selected`;
-      selEl.classList.toggle('hidden', count === 0);
-      btn.disabled = count === 0;
-
-      const headerChk = document.getElementById('keyHeaderCheck');
-      if (visibleRows && visibleRows.length > 0) {
-        headerChk.checked = visibleRows.every(r => state.keySelected.has(r.uid));
-      } else {
-        headerChk.checked = false;
-      }
-    }
-
-    function renderKeyView() {
-      const f = state.keyFilters;
-      const hasFilter = Boolean(f.category || f.zone || f.div || f.search.trim());
-      document.getElementById('btnResetKey').classList.toggle('hidden', !hasFilter);
-
-      // Category pills (NO counts)
-      const pillBox = document.getElementById('keyCategoryPills');
-      const items = [{ k: '', label: 'All Critical' }, ...CRITICAL_CATEGORIES.map(c => ({ k: c, label: c }))];
-      pillBox.innerHTML = items.map(p => {
-        const active = f.category === p.k;
-        return `<button type="button" data-cat="${escapeHtml(p.k)}"
-          class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
-            active
-              ? 'bg-rail-accent text-white border-rail-accent'
-              : 'bg-white text-slate-600 border-rail-border hover:border-rail-accent hover:text-rail-accent'
-          }">${escapeHtml(p.label)}</button>`;
-      }).join('');
-      pillBox.querySelectorAll('button[data-cat]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.keyFilters.category = btn.getAttribute('data-cat');
-          renderKeyView();
-        });
-      });
-
-      updateSortIcons('key', state.keySort);
-      const rows = getFilteredKey();
-      const tbody = document.getElementById('keyTableBody');
-
-      document.getElementById('keyShowingText').textContent = `Showing ${rows.length} critical failure${rows.length === 1 ? '' : 's'}`;
-      updateKeySelectionUI(rows);
-
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-slate-400 text-sm">No critical failures match the current filters.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map(r => {
-        const checked = state.keySelected.has(r.uid);
-        const durCls = r.duration >= 60 ? 'font-bold text-red-600' : 'font-medium text-slate-700';
-        const catCls = CATEGORY_STYLES[r.category] || 'bg-slate-100 text-slate-700 border-slate-200';
-        return `
-          <tr class="${checked ? 'row-selected' : ''}">
-            <td class="p-3 text-center">
-              <input type="checkbox" class="row-chk key-chk" data-uid="${escapeHtml(r.uid)}" ${checked ? 'checked' : ''} />
-            </td>
-            <td class="p-3 whitespace-nowrap">
-              <span class="geo-pill">${highlightText(r.zone, f.search)}</span>
-            </td>
-            <td class="p-3 whitespace-nowrap">
-              <span class="geo-pill">${highlightText(r.div, f.search)}</span>
-            </td>
-            <td class="p-3 whitespace-nowrap">
-              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${catCls}">
-                ${escapeHtml(r.category)}
-              </span>
-            </td>
-            <td class="p-3 whitespace-nowrap font-mono text-[13px] text-slate-600">
-              ${escapeHtml(r.startDateTime)}
-            </td>
-            <td class="p-3 whitespace-nowrap ${durCls}">
-              ${r.duration} m
-            </td>
-            <td class="p-3 leading-relaxed text-slate-800">
-              ${highlightText(r.remarks, f.search)}
-            </td>
-          </tr>`;
-      }).join('');
-
-      tbody.querySelectorAll('input.key-chk').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const uid = chk.getAttribute('data-uid');
-          if (chk.checked) {
-            state.keySelected.add(uid);
-            chk.closest('tr').classList.add('row-selected');
-          } else {
-            state.keySelected.delete(uid);
-            chk.closest('tr').classList.remove('row-selected');
-          }
-          updateKeySelectionUI(rows);
-        });
-      });
-    }
-
-    /* =========================================================================
-       TAB 2: ALL FAILURES - FULL SEARCH
+       8. TAB 1: ALL FAILURES - FULL SEARCH (DEFAULT ACTIVE)
     ========================================================================= */
     function getFilteredAll() {
       const f = state.allFilters;
@@ -1322,9 +1288,12 @@
       const count = state.allSelected.size;
       const selEl = document.getElementById('allSelectedText');
       const btn = document.getElementById('btnAllForwardWA');
+      const lbl = document.getElementById('btnAllForwardLabel');
+
       selEl.textContent = `${count} selected`;
       selEl.classList.toggle('hidden', count === 0);
       btn.disabled = count === 0;
+      lbl.textContent = count > 0 ? `Forward to WhatsApp (${count})` : 'Forward to WhatsApp';
 
       const headerChk = document.getElementById('allHeaderCheck');
       if (visibleRows && visibleRows.length > 0) {
@@ -1336,6 +1305,7 @@
 
     function renderAllView() {
       const f = state.allFilters;
+      document.getElementById('btnClearAllSearch').classList.toggle('hidden', !f.search.trim());
 
       // 1. Zone tiles (NO counts)
       const zGrid = document.getElementById('zoneTileGrid');
@@ -1439,7 +1409,141 @@
     }
 
     /* =========================================================================
-       WHATSAPP FORWARDING (EXACT TEMPLATE + AUTO-CLEAR SELECTION)
+       9. TAB 2: KEY SERIOUS FAILURES (TOP 20 CRITICAL ONLY)
+    ========================================================================= */
+    function populateKeyDropdowns() {
+      const zSel = document.getElementById('keyZoneFilter');
+      const dSel = document.getElementById('keyDivFilter');
+
+      const zones = Array.from(new Set(state.criticalRecords.map(r => r.zone).filter(Boolean))).sort();
+      zSel.innerHTML = '<option value="">All Zones</option>' + zones.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
+      zSel.value = state.keyFilters.zone;
+
+      const divPool = state.keyFilters.zone
+        ? state.criticalRecords.filter(r => r.zone === state.keyFilters.zone)
+        : state.criticalRecords;
+      const divs = Array.from(new Set(divPool.map(r => r.div).filter(Boolean))).sort();
+      dSel.innerHTML = '<option value="">All Divisions</option>' + divs.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      if (!divs.includes(state.keyFilters.div)) state.keyFilters.div = '';
+      dSel.value = state.keyFilters.div;
+    }
+
+    function getFilteredKey() {
+      const f = state.keyFilters;
+      const res = state.criticalRecords.filter(r => {
+        if (f.category && r.category !== f.category) return false;
+        if (f.zone && r.zone !== f.zone) return false;
+        if (f.div && r.div !== f.div) return false;
+        if (!matchesSearch(r, f.search)) return false;
+        return true;
+      });
+      return sortList(res, state.keySort);
+    }
+
+    function updateKeySelectionUI(visibleRows) {
+      const count = state.keySelected.size;
+      const selEl = document.getElementById('keySelectedText');
+      const btn = document.getElementById('btnKeyForwardWA');
+      const lbl = document.getElementById('btnKeyForwardLabel');
+
+      selEl.textContent = `${count} selected`;
+      selEl.classList.toggle('hidden', count === 0);
+      btn.disabled = count === 0;
+      lbl.textContent = count > 0 ? `Forward to WhatsApp (${count})` : 'Forward to WhatsApp';
+
+      const headerChk = document.getElementById('keyHeaderCheck');
+      if (visibleRows && visibleRows.length > 0) {
+        headerChk.checked = visibleRows.every(r => state.keySelected.has(r.uid));
+      } else {
+        headerChk.checked = false;
+      }
+    }
+
+    function renderKeyView() {
+      const f = state.keyFilters;
+      const hasFilter = Boolean(f.category || f.zone || f.div || f.search.trim());
+      document.getElementById('btnResetKey').classList.toggle('hidden', !hasFilter);
+
+      // Category pills (NO counts)
+      const pillBox = document.getElementById('keyCategoryPills');
+      const items = [{ k: '', label: 'All Critical' }, ...CRITICAL_CATEGORIES.map(c => ({ k: c, label: c }))];
+      pillBox.innerHTML = items.map(p => {
+        const active = f.category === p.k;
+        return `<button type="button" data-cat="${escapeHtml(p.k)}"
+          class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
+            active
+              ? 'bg-rail-accent text-white border-rail-accent'
+              : 'bg-white text-slate-600 border-rail-border hover:border-rail-accent hover:text-rail-accent'
+          }">${escapeHtml(p.label)}</button>`;
+      }).join('');
+      pillBox.querySelectorAll('button[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.keyFilters.category = btn.getAttribute('data-cat');
+          renderKeyView();
+        });
+      });
+
+      updateSortIcons('key', state.keySort);
+      const rows = getFilteredKey();
+      const tbody = document.getElementById('keyTableBody');
+
+      document.getElementById('keyShowingText').textContent = `Showing ${rows.length} of Top ${state.criticalRecords.length} critical failures`;
+      updateKeySelectionUI(rows);
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-slate-400 text-sm">No critical failures match the current filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const checked = state.keySelected.has(r.uid);
+        const durCls = r.duration >= 60 ? 'font-bold text-red-600' : 'font-medium text-slate-700';
+        const catCls = CATEGORY_STYLES[r.category] || 'bg-slate-100 text-slate-700 border-slate-200';
+        return `
+          <tr class="${checked ? 'row-selected' : ''}">
+            <td class="p-3 text-center">
+              <input type="checkbox" class="row-chk key-chk" data-uid="${escapeHtml(r.uid)}" ${checked ? 'checked' : ''} />
+            </td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="geo-pill">${highlightText(r.zone, f.search)}</span>
+            </td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="geo-pill">${highlightText(r.div, f.search)}</span>
+            </td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${catCls}">
+                ${escapeHtml(r.category)}
+              </span>
+            </td>
+            <td class="p-3 whitespace-nowrap font-mono text-[13px] text-slate-600">
+              ${escapeHtml(r.startDateTime)}
+            </td>
+            <td class="p-3 whitespace-nowrap ${durCls}">
+              ${r.duration} m
+            </td>
+            <td class="p-3 leading-relaxed text-slate-800">
+              ${highlightText(r.remarks, f.search)}
+            </td>
+          </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('input.key-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const uid = chk.getAttribute('data-uid');
+          if (chk.checked) {
+            state.keySelected.add(uid);
+            chk.closest('tr').classList.add('row-selected');
+          } else {
+            state.keySelected.delete(uid);
+            chk.closest('tr').classList.remove('row-selected');
+          }
+          updateKeySelectionUI(rows);
+        });
+      });
+    }
+
+    /* =========================================================================
+       10. WHATSAPP FORWARDING (EXACT TEMPLATE + AUTO-CLEAR + OPTIONAL WA LINK)
     ========================================================================= */
     function formatWhatsApp(records) {
       const body = records.map(r => [
@@ -1469,41 +1573,42 @@
       if (isKey) renderKeyView();
       else renderAllView();
 
-      showToast(`Copied ${selected.length} failure${selected.length === 1 ? '' : 's'} for WhatsApp & cleared selection`);
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      showToast(`Copied ${selected.length} failure${selected.length === 1 ? '' : 's'} for WhatsApp`, false, waUrl);
     }
 
     /* =========================================================================
-       TAB SWITCHING
+       11. TAB SWITCHING
     ========================================================================= */
     function switchTab(tab) {
       state.activeTab = tab;
-      const btnKey = document.getElementById('tabBtnKey');
       const btnAll = document.getElementById('tabBtnAll');
-      const pKey = document.getElementById('panelKey');
+      const btnKey = document.getElementById('tabBtnKey');
       const pAll = document.getElementById('panelAll');
+      const pKey = document.getElementById('panelKey');
 
       const activeCls = 'px-3.5 py-1.5 rounded-md text-sm font-semibold bg-white text-rail-accent shadow-xs transition cursor-pointer';
       const idleCls = 'px-3.5 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-rail-ink transition cursor-pointer';
 
-      if (tab === 'key') {
-        btnKey.className = activeCls;
-        btnAll.className = idleCls;
-        btnKey.setAttribute('aria-selected', 'true');
-        btnAll.setAttribute('aria-selected', 'false');
-        pKey.classList.remove('hidden');
-        pAll.classList.add('hidden');
-      } else {
+      if (tab === 'all') {
         btnAll.className = activeCls;
         btnKey.className = idleCls;
         btnAll.setAttribute('aria-selected', 'true');
         btnKey.setAttribute('aria-selected', 'false');
         pAll.classList.remove('hidden');
         pKey.classList.add('hidden');
+      } else {
+        btnKey.className = activeCls;
+        btnAll.className = idleCls;
+        btnKey.setAttribute('aria-selected', 'true');
+        btnAll.setAttribute('aria-selected', 'false');
+        pKey.classList.remove('hidden');
+        pAll.classList.add('hidden');
       }
     }
 
     /* =========================================================================
-       ADMIN DAILY PUBLISHER (GITHUB CONTENTS API)
+       12. ADMIN DAILY PUBLISHER (GITHUB CONTENTS API)
     ========================================================================= */
     function loadGhCfg() {
       try {
@@ -1542,17 +1647,17 @@
       if (!file) return;
       try {
         const parsed = await readWorkbook(file);
-        const criticalCount = hydrateRecords(parsed.compactRecords).filter(r => r.isCritical).length;
+        const topCriticalCount = getTop20Critical(hydrateRecords(parsed.compactRecords)).length;
         state.adminParsed = {
           date: parsed.detectedDate,
           records: parsed.compactRecords,
-          criticalCount,
+          criticalCount: topCriticalCount,
           jsonStr: JSON.stringify(parsed.compactRecords),
         };
         document.getElementById('adminDateInput').value = parsed.detectedDate;
         document.getElementById('adminPrevFile').textContent = file.name;
         document.getElementById('adminPrevTotal').textContent = parsed.compactRecords.length;
-        document.getElementById('adminPrevCritical').textContent = criticalCount;
+        document.getElementById('adminPrevCritical').textContent = topCriticalCount;
         document.getElementById('adminPreview').classList.remove('hidden');
         document.getElementById('btnPublishGH').disabled = false;
         document.getElementById('adminStatusMsg').textContent = '';
@@ -1714,7 +1819,7 @@
     }
 
     /* =========================================================================
-       EVENT WIRING
+       13. EVENT WIRING
     ========================================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       // Local Excel uploads
@@ -1731,8 +1836,16 @@
       dz.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handleLocalFile(e.dataTransfer.files[0]); });
 
       // Tabs
-      document.getElementById('tabBtnKey').addEventListener('click', () => switchTab('key'));
       document.getElementById('tabBtnAll').addEventListener('click', () => switchTab('all'));
+      document.getElementById('tabBtnKey').addEventListener('click', () => switchTab('key'));
+
+      // Copy shareable date link
+      document.getElementById('btnCopyDateLink').addEventListener('click', () => {
+        const url = new URL(window.location.href);
+        if (state.activeDate) url.searchParams.set('date', state.activeDate);
+        copyText(url.toString());
+        showToast(state.activeDate ? `Copied link for ${formatDisplayDate(state.activeDate)}` : 'Copied page link');
+      });
 
       // Calendar
       document.getElementById('btnCalendarTrigger').addEventListener('click', e => { e.stopPropagation(); toggleCalendar(); });
@@ -1751,7 +1864,30 @@
         if (!document.getElementById('calendarWrapper').contains(e.target)) closeCalendar();
       });
 
-      // Tab 1 controls
+      // Tab 1 (All Failures) controls
+      document.getElementById('allSearchInput').addEventListener('input', e => {
+        state.allFilters.search = e.target.value;
+        renderAllView();
+      });
+      document.getElementById('btnClearAllSearch').addEventListener('click', () => {
+        state.allFilters.search = '';
+        document.getElementById('allSearchInput').value = '';
+        renderAllView();
+      });
+      document.getElementById('btnClearAllFilters').addEventListener('click', () => {
+        state.allFilters = { zone: '', classification: '', search: '' };
+        document.getElementById('allSearchInput').value = '';
+        renderAllView();
+      });
+      document.getElementById('allHeaderCheck').addEventListener('change', e => {
+        const rows = getFilteredAll();
+        if (e.target.checked) rows.forEach(r => state.allSelected.add(r.uid));
+        else rows.forEach(r => state.allSelected.delete(r.uid));
+        renderAllView();
+      });
+      document.getElementById('btnAllForwardWA').addEventListener('click', () => forwardSelectedToWhatsApp('all'));
+
+      // Tab 2 (Key Serious Failures) controls
       document.getElementById('keyZoneFilter').addEventListener('change', e => {
         state.keyFilters.zone = e.target.value;
         populateKeyDropdowns();
@@ -1778,24 +1914,6 @@
         renderKeyView();
       });
       document.getElementById('btnKeyForwardWA').addEventListener('click', () => forwardSelectedToWhatsApp('key'));
-
-      // Tab 2 controls
-      document.getElementById('allSearchInput').addEventListener('input', e => {
-        state.allFilters.search = e.target.value;
-        renderAllView();
-      });
-      document.getElementById('btnClearAllFilters').addEventListener('click', () => {
-        state.allFilters = { zone: '', classification: '', search: '' };
-        document.getElementById('allSearchInput').value = '';
-        renderAllView();
-      });
-      document.getElementById('allHeaderCheck').addEventListener('change', e => {
-        const rows = getFilteredAll();
-        if (e.target.checked) rows.forEach(r => state.allSelected.add(r.uid));
-        else rows.forEach(r => state.allSelected.delete(r.uid));
-        renderAllView();
-      });
-      document.getElementById('btnAllForwardWA').addEventListener('click', () => forwardSelectedToWhatsApp('all'));
 
       // Sorting
       document.querySelectorAll('th.sortable').forEach(th => {
