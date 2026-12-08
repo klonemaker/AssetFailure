@@ -6,8 +6,8 @@
   <title>Indian Railways — ICMS Asset Failure Analyzer</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS for Excel / CSV Parsing -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- SheetJS for Excel / CSV Parsing & Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,8 +22,9 @@
           },
           colors: {
             rail: {
-              canvas: '#F8FAFC',
+              canvas: '#F4F7FB',
               ink: '#0F172A',
+              navy: '#1E3A8A',
               accent: '#2563EB',
               soft: '#EFF6FF',
               border: '#E2E8F0',
@@ -36,15 +37,15 @@
 
   <style>
     html, body {
-      background-color: #F8FAFC;
+      background-color: #F4F7FB;
       color: #0F172A;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 14.5px;
+      font-size: 15px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Multi-keyword yellow highlight */
+    /* Multi-keyword / exact-phrase yellow highlight */
     mark.kw-hl {
       background-color: #FEF08A;
       color: #0F172A;
@@ -53,7 +54,7 @@
       border-radius: 3px;
     }
 
-    /* Clean minimalist table */
+    /* Executive minimalist table */
     .data-table {
       border-collapse: separate;
       border-spacing: 0;
@@ -66,8 +67,8 @@
       background-color: #F8FAFC;
       border-bottom: 1px solid #E2E8F0;
       color: #475569;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -91,14 +92,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 54px;
-      padding: 3px 9px;
+      min-width: 56px;
+      padding: 4px 10px;
       border-radius: 6px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.02em;
       background-color: #EFF6FF;
-      color: #1E40AF;
+      color: #1E3A8A;
       border: 1px solid #DBEAFE;
       line-height: 1.3;
     }
@@ -122,7 +123,7 @@
 
     /* Table scroll container */
     .table-wrap {
-      max-height: 70vh;
+      max-height: 68vh;
       overflow: auto;
     }
 
@@ -140,14 +141,15 @@
     }
     .cal-day-available {
       background-color: #DCFCE7;
-      color: #15803D;
+      color: #166534;
+      font-weight: 700;
       cursor: pointer;
     }
     .cal-day-available:hover {
       background-color: #BBF7D0;
     }
     .cal-day-selected {
-      background-color: #16A34A !important;
+      background-color: #166534 !important;
       color: #FFFFFF !important;
       cursor: pointer;
     }
@@ -170,39 +172,39 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ========================================================================= -->
-  <!-- SINGLE CLEAN STICKY TOP NAVIGATION BAR                                    -->
+  <!-- TOP HEADER BAR (STICKY, SINGLE COMPACT ROW)                               -->
   <!-- ========================================================================= -->
-  <header class="bg-white border-b border-rail-border sticky top-0 z-30">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-auto py-2.5 flex flex-wrap items-center justify-between gap-3">
+  <header class="bg-white border-b border-rail-border sticky top-0 z-30 shadow-xs">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
 
-      <!-- 1. Brand Title (Left) -->
+      <!-- Left: App Title + Shield/Train SVG -->
       <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-8 h-8 rounded-lg bg-rail-accent text-white flex items-center justify-center shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-rail-navy text-white flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
           </svg>
         </div>
-        <span class="text-base font-bold tracking-tight text-rail-ink">ICMS Asset Failure Analyzer</span>
+        <span class="text-[15px] font-bold tracking-tight text-rail-navy">Indian Railways — ICMS Asset Failure Analyzer</span>
       </div>
 
-      <!-- 2. Primary Segmented Tabs (All Failures FIRST & DEFAULT, NO count numbers) -->
-      <nav class="inline-flex items-center bg-slate-100 p-1 rounded-lg" role="tablist">
+      <!-- Center: Two Navigation Tabs (NO count numbers, All Failures active by default) -->
+      <nav class="inline-flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200/70" role="tablist">
         <button id="tabBtnAll" type="button" role="tab" aria-selected="true"
-          class="px-3.5 py-1.5 rounded-md text-sm font-semibold bg-white text-rail-accent shadow-xs transition cursor-pointer">
+          class="px-4 py-2 rounded-md text-[15px] font-semibold bg-white text-rail-accent shadow-xs transition cursor-pointer">
           All Failures - Full Search
         </button>
         <button id="tabBtnKey" type="button" role="tab" aria-selected="false"
-          class="px-3.5 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-rail-ink transition cursor-pointer">
+          class="px-4 py-2 rounded-md text-[15px] font-medium text-slate-600 hover:text-rail-ink transition cursor-pointer">
           Key Serious Failures
         </button>
       </nav>
 
-      <!-- 3. Report Date Picker + Copy Link & 4. Minimal Utilities -->
+      <!-- Right: Calendar Date Picker, Copy Date Link, Upload Excel, Admin Upload -->
       <div class="flex items-center gap-2">
         <!-- Custom Calendar Date Picker -->
         <div class="relative flex items-center gap-1.5" id="calendarWrapper">
           <button id="btnCalendarTrigger" type="button" aria-haspopup="true" aria-expanded="false"
-            class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-rail-border text-sm font-semibold text-rail-ink transition cursor-pointer inline-flex items-center gap-2">
+            class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-rail-border text-[15px] font-semibold text-rail-ink transition cursor-pointer inline-flex items-center gap-2">
             <svg class="w-4 h-4 text-rail-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
             </svg>
@@ -212,17 +214,17 @@
             </svg>
           </button>
 
-          <!-- Subtle Copy Shareable Date Link Button -->
-          <button id="btnCopyDateLink" type="button" title="Copy shareable link for this date"
-            class="p-2 rounded-lg bg-white hover:bg-slate-50 border border-rail-border text-slate-500 hover:text-rail-accent transition cursor-pointer">
+          <!-- Copy Date Link -->
+          <button id="btnCopyDateLink" type="button" title="Copy Date Link (?date=YYYY-MM-DD)"
+            class="p-2.5 rounded-lg bg-white hover:bg-slate-50 border border-rail-border text-slate-500 hover:text-rail-accent transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
             </svg>
           </button>
 
-          <!-- Month Calendar Popover -->
+          <!-- Monthly Calendar Popover -->
           <div id="calendarPopover"
-            class="hidden absolute right-0 top-full mt-2 w-[295px] bg-white border border-rail-border rounded-xl shadow-lg p-3.5 z-50">
+            class="hidden absolute right-0 top-full mt-2 w-[298px] bg-white border border-rail-border rounded-xl shadow-lg p-3.5 z-50">
             <div class="flex items-center justify-between mb-2.5">
               <button id="btnCalPrev" type="button" aria-label="Previous month"
                 class="w-7 h-7 rounded-md hover:bg-slate-100 text-slate-700 font-bold flex items-center justify-center cursor-pointer">&lsaquo;</button>
@@ -240,7 +242,7 @@
             <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
               <div class="flex items-center gap-3 text-slate-600 font-medium">
                 <span class="inline-flex items-center gap-1">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
                   Data
                 </span>
                 <span class="inline-flex items-center gap-1 text-slate-400">
@@ -249,27 +251,27 @@
                 </span>
               </div>
               <button id="btnCalLatest" type="button"
-                class="px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold cursor-pointer">
+                class="px-2.5 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold cursor-pointer">
                 Latest
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Subtle Upload Excel -->
+        <!-- Upload Excel -->
         <label for="fileInputTop"
-          class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-rail-border transition cursor-pointer inline-flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          class="px-3.5 py-2 rounded-lg text-[15px] font-semibold text-rail-navy bg-rail-soft hover:bg-blue-100 border border-blue-200 transition cursor-pointer inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-rail-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
           </svg>
           <span class="hidden sm:inline">Upload Excel</span>
         </label>
         <input id="fileInputTop" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
 
-        <!-- Subtle Admin -->
+        <!-- Admin Upload -->
         <button id="btnOpenAdmin" type="button"
-          class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-rail-border transition cursor-pointer">
-          Admin
+          class="px-3.5 py-2 rounded-lg text-[15px] font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-rail-border transition cursor-pointer">
+          Admin Upload
         </button>
       </div>
     </div>
@@ -278,20 +280,20 @@
   <!-- ========================================================================= -->
   <!-- MAIN CONTENT                                                              -->
   <!-- ========================================================================= -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-5">
 
-    <!-- Minimal Empty State (NO Load Sample) -->
+    <!-- Clean Empty State (NO Load Sample) -->
     <section id="emptyState" class="py-12">
       <div id="dropZoneLocal"
-        class="max-w-lg mx-auto bg-white border border-dashed border-slate-300 hover:border-rail-accent rounded-2xl p-10 text-center transition cursor-pointer">
+        class="max-w-lg mx-auto bg-white border border-dashed border-slate-300 hover:border-rail-accent rounded-2xl p-10 text-center transition cursor-pointer shadow-xs">
         <div class="w-12 h-12 rounded-xl bg-rail-soft text-rail-accent flex items-center justify-center mx-auto mb-4">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
           </svg>
         </div>
-        <h2 class="text-lg font-bold text-rail-ink mb-1.5">No Report Loaded</h2>
+        <h2 class="text-lg font-bold text-rail-navy mb-1.5">No ICMS Report Loaded</h2>
         <p class="text-sm text-slate-500 mb-6">
-          Drop an <span class="font-medium text-slate-700">ICMS_REPORT_363</span> Excel file here to analyze locally, or publish daily reports via Admin.
+          Select a published date from the calendar above or upload a daily <span class="font-semibold text-slate-700">ICMS_REPORT_363</span> Excel file to run the root-cause &amp; systemic failure analysis.
         </p>
         <div class="flex items-center justify-center gap-2.5">
           <label for="fileInputHero"
@@ -318,134 +320,110 @@
     <section id="workspace" class="hidden space-y-4">
 
       <!-- =================================================================== -->
-      <!-- TAB 1 (DEFAULT): ALL FAILURES - FULL SEARCH                         -->
-      <!-- =================================================================== -->
-      <div id="panelAll" class="space-y-3.5">
-
-        <!-- Compact Filter Card (ONLY Zone, Classification, Keyword Search) -->
-        <div class="bg-white border border-rail-border rounded-xl p-3.5 space-y-3">
-          <!-- 1. Zone Tiles (No counts) -->
-          <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Zone</div>
-            <div id="zoneTileGrid" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <!-- 2. Classification Pills (No counts) -->
-          <div class="pt-2.5 border-t border-slate-100">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Classification</div>
-            <div id="classificationPills" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <!-- 3. Keyword Search -->
-          <div class="pt-2.5 border-t border-slate-100 flex items-center gap-2">
-            <input id="allSearchInput" type="text"
-              placeholder="Search remarks, classification, zone, division, train, loco, wagon (comma or space separated)..."
-              class="flex-1 px-3 py-1.5 rounded-lg bg-slate-50 border border-rail-border text-sm text-rail-ink placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rail-accent/20 focus:border-rail-accent" />
-            <button id="btnClearAllSearch" type="button"
-              class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-rail-ink bg-slate-100 hover:bg-slate-200 transition cursor-pointer shrink-0">
-              Clear
-            </button>
-          </div>
-        </div>
-
-        <!-- Clean Action Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-          <div class="flex items-center gap-2.5 text-sm text-slate-600">
-            <span id="allShowingText" class="font-medium">Showing 0 of 0 failures</span>
-            <span id="allSelectedText" class="hidden px-2 py-0.5 rounded-md bg-rail-soft text-rail-accent text-xs font-semibold">0 selected</span>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <button id="btnClearAllFilters" type="button"
-              class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-rail-ink bg-white hover:bg-slate-50 border border-rail-border transition cursor-pointer">
-              Clear Filters
-            </button>
-            <button id="btnAllForwardWA" type="button" disabled
-              class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer inline-flex items-center gap-2">
-              <span id="btnAllForwardLabel">Forward to WhatsApp</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Tab 1 Table (NO Actions column, NO Main/Sub Head column) -->
-        <div class="bg-white border border-rail-border rounded-xl overflow-hidden">
-          <div class="table-wrap">
-            <table class="data-table text-left">
-              <thead>
-                <tr>
-                  <th class="p-3 w-10 text-center">
-                    <input id="allHeaderCheck" type="checkbox" class="row-chk" title="Select all visible" />
-                  </th>
-                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="zone">
-                    Zone <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
-                  </th>
-                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="div">
-                    Division <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
-                  </th>
-                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="classification">
-                    Classification <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
-                  </th>
-                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="startDateTime">
-                    Start Time <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
-                  </th>
-                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="duration">
-                    Duration <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
-                  </th>
-                  <th class="p-3 min-w-[360px]">Remarks</th>
-                </tr>
-              </thead>
-              <tbody id="allTableBody" class="text-[14px] text-rail-ink"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- =================================================================== -->
-      <!-- TAB 2: KEY SERIOUS FAILURES (TOP 20 CRITICAL ONLY)                  -->
+      <!-- TAB 2: KEY SERIOUS FAILURES (TOP 15 PER CATEGORY ENGINE)            -->
       <!-- =================================================================== -->
       <div id="panelKey" class="hidden space-y-3.5">
 
-        <!-- Compact Filter Strip -->
-        <div class="bg-white border border-rail-border rounded-xl p-3.5 space-y-3">
-          <div id="keyCategoryPills" class="flex flex-wrap items-center gap-1.5"></div>
+        <!-- Systemic Insights Strip (Auto-detected cross-row patterns) -->
+        <div id="systemicStrip" class="hidden bg-white border border-rail-border rounded-xl px-4 py-3 shadow-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[13px] font-bold uppercase tracking-wider text-rail-navy mr-1 inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+              Systemic Alerts:
+            </span>
+            <div id="systemicAlertsList" class="flex flex-wrap items-center gap-2"></div>
+          </div>
+        </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-100">
-            <select id="keyZoneFilter"
-              class="px-3 py-1.5 rounded-lg bg-white border border-rail-border text-sm font-medium text-rail-ink focus:outline-none focus:ring-2 focus:ring-rail-accent/20 focus:border-rail-accent">
-              <option value="">All Zones</option>
-            </select>
+        <!-- Filter Card -->
+        <div class="bg-white border border-rail-border rounded-xl p-4 space-y-3.5 shadow-xs">
+          <!-- Row 1: Category Pills (NO numbers) & Analysis Lens Pills -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2" id="keyCategoryPills"></div>
+            <div class="flex flex-wrap items-center gap-2" id="keyLensPills"></div>
+          </div>
 
-            <select id="keyDivFilter"
-              class="px-3 py-1.5 rounded-lg bg-white border border-rail-border text-sm font-medium text-rail-ink focus:outline-none focus:ring-2 focus:ring-rail-accent/20 focus:border-rail-accent">
-              <option value="">All Divisions</option>
-            </select>
+          <!-- Row 2: Search Label + All Words / Exact Phrase on Left, Zone/Div & Search Input -->
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <label for="keySearchInput" class="text-[13px] font-bold uppercase tracking-wider text-slate-600">Search</label>
+                <div class="inline-flex items-center bg-slate-200/75 p-0.5 rounded-lg shrink-0" role="group" aria-label="Search mode">
+                  <button id="keyModeWords" type="button"
+                    class="px-3 py-1 rounded-md text-[13px] font-semibold bg-white text-rail-accent shadow-xs transition cursor-pointer">
+                    All Words
+                  </button>
+                  <button id="keyModeExact" type="button"
+                    class="px-3 py-1 rounded-md text-[13px] font-medium text-slate-600 hover:text-rail-ink transition cursor-pointer">
+                    Exact Phrase
+                  </button>
+                </div>
+              </div>
 
-            <input id="keySearchInput" type="text"
-              placeholder="Search remarks, train, loco, wagon..."
-              class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-slate-50 border border-rail-border text-sm text-rail-ink placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rail-accent/20 focus:border-rail-accent" />
+              <button id="btnResetKey" type="button"
+                class="hidden px-3 py-1.5 rounded-lg text-sm font-semibold text-rail-accent hover:bg-rail-soft transition cursor-pointer">
+                Reset Filters
+              </button>
+            </div>
 
-            <button id="btnResetKey" type="button"
-              class="hidden text-xs font-semibold text-rail-accent hover:underline px-2 py-1 cursor-pointer">
-              Reset
+            <div class="flex flex-wrap items-start gap-2.5">
+              <select id="keyZoneFilter"
+                class="px-3.5 py-2 rounded-lg bg-white border border-rail-border text-[15px] font-medium text-rail-ink focus:outline-none focus:ring-2 focus:ring-rail-accent/20 focus:border-rail-accent">
+                <option value="">All Zones</option>
+              </select>
+
+              <select id="keyDivFilter"
+                class="px-3.5 py-2 rounded-lg bg-white border border-rail-border text-[15px] font-medium text-rail-ink focus:outline-none focus:ring-2 focus:ring-rail-accent/20 focus:border-rail-accent">
+                <option value="">All Divisions</option>
+              </select>
+
+              <!-- Search Input -->
+              <div class="flex-1 min-w-[280px]">
+                <div class="flex items-center bg-slate-50 focus-within:bg-white border border-rail-border focus-within:border-rail-accent focus-within:ring-2 focus-within:ring-rail-accent/20 rounded-lg px-3 py-1 transition">
+                  <svg class="w-4 h-4 text-slate-400 shrink-0 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"></path>
+                  </svg>
+                  <input id="keySearchInput" type="text"
+                    placeholder='Search remarks, tags, zone, division... (supports "quoted phrase")'
+                    class="flex-1 min-w-0 bg-transparent text-[15px] text-rail-ink placeholder-slate-400 focus:outline-none py-1" />
+                  <button id="btnClearKeySearch" type="button" title="Clear search"
+                    class="hidden w-6 h-6 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center text-base font-bold cursor-pointer shrink-0">
+                    &times;
+                  </button>
+                </div>
+                <div id="keySearchHint" class="text-[12.5px] text-slate-500 mt-1 pl-1">
+                  All Words mode: matches all words (use <code class="text-slate-700">"quoted phrase"</code> for exact phrases).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Bar (Copy to Whatsapp on Left) -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 px-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnKeyCopyWA" type="button" disabled
+              class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer">
+              Copy to Whatsapp
+            </button>
+            <button id="btnKeyClearSel" type="button"
+              class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 bg-white hover:bg-slate-50 border border-rail-border transition cursor-pointer">
+              Clear
+            </button>
+            <span id="keySelectedText" class="hidden px-2.5 py-1 rounded-md bg-rail-soft text-rail-accent text-[13px] font-bold">0 selected</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="keyShowingText" class="text-[15px] font-semibold text-rail-navy">Showing 0 critical failures</span>
+            <button id="btnKeyExportExcel" type="button"
+              class="px-3.5 py-2 rounded-lg text-sm font-semibold text-rail-navy bg-white hover:bg-slate-50 border border-rail-border transition cursor-pointer">
+              Export Excel
             </button>
           </div>
         </div>
 
-        <!-- Clean Action Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-          <div class="flex items-center gap-2.5 text-sm text-slate-600">
-            <span id="keyShowingText" class="font-medium">Showing Top 20 critical failures</span>
-            <span id="keySelectedText" class="hidden px-2 py-0.5 rounded-md bg-rail-soft text-rail-accent text-xs font-semibold">0 selected</span>
-          </div>
-
-          <button id="btnKeyForwardWA" type="button" disabled
-            class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer inline-flex items-center gap-2">
-            <span id="btnKeyForwardLabel">Forward to WhatsApp</span>
-          </button>
-        </div>
-
-        <!-- Tab 2 Table (NO Actions column, NO Main/Sub Head column) -->
-        <div class="bg-white border border-rail-border rounded-xl overflow-hidden">
+        <!-- Tab 1 Table (7 exact columns) -->
+        <div class="bg-white border border-rail-border rounded-xl overflow-hidden shadow-xs">
           <div class="table-wrap">
             <table class="data-table text-left">
               <thead>
@@ -454,24 +432,142 @@
                     <input id="keyHeaderCheck" type="checkbox" class="row-chk" title="Select all visible" />
                   </th>
                   <th class="p-3 sortable whitespace-nowrap" data-table="key" data-sort="zone">
-                    Zone <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
+                    Zone <span class="sort-arrow ml-0.5 text-[11px]">↕</span>
                   </th>
                   <th class="p-3 sortable whitespace-nowrap" data-table="key" data-sort="div">
-                    Division <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
+                    Division <span class="sort-arrow ml-0.5 text-[11px]">↕</span>
                   </th>
                   <th class="p-3 sortable whitespace-nowrap" data-table="key" data-sort="category">
-                    Classification <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
+                    Classification <span class="sort-arrow ml-0.5 text-[11px]">↕</span>
                   </th>
                   <th class="p-3 sortable whitespace-nowrap" data-table="key" data-sort="startDateTime">
-                    Start Time <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
+                    Start Time <span class="sort-arrow ml-0.5 text-[11px]">↕</span>
                   </th>
                   <th class="p-3 sortable whitespace-nowrap" data-table="key" data-sort="duration">
-                    Duration <span class="sort-arrow ml-0.5 text-[10px]">↕</span>
+                    Duration <span class="sort-arrow ml-0.5 text-[11px]">↕</span>
+                  </th>
+                  <th class="p-3 min-w-[380px]">Remarks &amp; Root-Cause Signals</th>
+                </tr>
+              </thead>
+              <tbody id="keyTableBody" class="text-[14.5px] text-rail-ink"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- TAB 1 (DEFAULT): ALL FAILURES - FULL SEARCH                         -->
+      <!-- =================================================================== -->
+      <div id="panelAll" class="space-y-3.5">
+
+        <!-- Streamlined Filter Card (ONLY Zone, Classification, Keyword Search — NO counts) -->
+        <div class="bg-white border border-rail-border rounded-xl p-4 space-y-3.5 shadow-xs">
+          <!-- 1. Zone -->
+          <div>
+            <div class="text-[13px] font-bold uppercase tracking-wider text-slate-600 mb-2">1. Zone</div>
+            <div id="zoneTileGrid" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- 2. Classification -->
+          <div class="pt-3 border-t border-slate-100">
+            <div class="text-[13px] font-bold uppercase tracking-wider text-slate-600 mb-2">2. Classification</div>
+            <div id="classificationPills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- 3. Keyword Search (Search Label + All Words / Exact Phrase on Left) -->
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <label for="allSearchInput" class="text-[13px] font-bold uppercase tracking-wider text-slate-600">3. Keyword Search</label>
+                <div class="inline-flex items-center bg-slate-200/75 p-0.5 rounded-lg shrink-0" role="group" aria-label="Search mode">
+                  <button id="allModeWords" type="button"
+                    class="px-3 py-1 rounded-md text-[13px] font-semibold bg-white text-rail-accent shadow-xs transition cursor-pointer">
+                    All Words
+                  </button>
+                  <button id="allModeExact" type="button"
+                    class="px-3 py-1 rounded-md text-[13px] font-medium text-slate-600 hover:text-rail-ink transition cursor-pointer">
+                    Exact Phrase
+                  </button>
+                </div>
+              </div>
+
+              <button id="btnClearAllFilters" type="button"
+                class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-rail-ink bg-white hover:bg-slate-50 border border-rail-border transition cursor-pointer shrink-0">
+                Reset All
+              </button>
+            </div>
+
+            <div class="flex-1 min-w-[280px]">
+              <div class="flex items-center bg-slate-50 focus-within:bg-white border border-rail-border focus-within:border-rail-accent focus-within:ring-2 focus-within:ring-rail-accent/20 rounded-lg px-3 py-1 transition">
+                <svg class="w-4 h-4 text-slate-400 shrink-0 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"></path>
+                </svg>
+                <input id="allSearchInput" type="text"
+                  placeholder='Search remarks, classification, zone, division, train, loco... (supports "quoted phrase")'
+                  class="flex-1 min-w-0 bg-transparent text-[15px] text-rail-ink placeholder-slate-400 focus:outline-none py-1" />
+                <button id="btnClearAllSearch" type="button" title="Clear search"
+                  class="hidden w-6 h-6 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center text-base font-bold cursor-pointer shrink-0">
+                  &times;
+                </button>
+              </div>
+              <div id="allSearchHint" class="text-[12.5px] text-slate-500 mt-1 pl-1">
+                All Words mode: matches all words (use <code class="text-slate-700">"quoted phrase"</code> for exact phrases).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Bar (Copy to Whatsapp on Left) -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 px-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnAllCopyWA" type="button" disabled
+              class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer">
+              Copy to Whatsapp
+            </button>
+            <button id="btnAllClearSel" type="button"
+              class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 bg-white hover:bg-slate-50 border border-rail-border transition cursor-pointer">
+              Clear
+            </button>
+            <span id="allSelectedText" class="hidden px-2.5 py-1 rounded-md bg-rail-soft text-rail-accent text-[13px] font-bold">0 selected</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="allShowingText" class="text-[15px] font-semibold text-rail-navy">Showing 0 of 0 failures</span>
+            <button id="btnAllExportExcel" type="button"
+              class="px-3.5 py-2 rounded-lg text-sm font-semibold text-rail-navy bg-white hover:bg-slate-50 border border-rail-border transition cursor-pointer">
+              Export Excel
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 2 Table (7 exact columns) -->
+        <div class="bg-white border border-rail-border rounded-xl overflow-hidden shadow-xs">
+          <div class="table-wrap">
+            <table class="data-table text-left">
+              <thead>
+                <tr>
+                  <th class="p-3 w-10 text-center">
+                    <input id="allHeaderCheck" type="checkbox" class="row-chk" title="Select all visible" />
+                  </th>
+                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="zone">
+                    Zone <span class="sort-arrow ml-0.5 text-[11px]">↕</span>
+                  </th>
+                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="div">
+                    Division <span class="sort-arrow ml-0.5 text-[11px]">↕</span>
+                  </th>
+                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="classification">
+                    Classification <span class="sort-arrow ml-0.5 text-[11px]">↕</span>
+                  </th>
+                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="startDateTime">
+                    Start Time <span class="sort-arrow ml-0.5 text-[11px]">↕</span>
+                  </th>
+                  <th class="p-3 sortable whitespace-nowrap" data-table="all" data-sort="duration">
+                    Duration <span class="sort-arrow ml-0.5 text-[11px]">↕</span>
                   </th>
                   <th class="p-3 min-w-[360px]">Remarks</th>
                 </tr>
               </thead>
-              <tbody id="keyTableBody" class="text-[14px] text-rail-ink"></tbody>
+              <tbody id="allTableBody" class="text-[14.5px] text-rail-ink"></tbody>
             </table>
           </div>
         </div>
@@ -481,14 +577,14 @@
   </main>
 
   <!-- ========================================================================= -->
-  <!-- ADMIN DAILY PUBLISHER MODAL (?admin=1 or "Admin" button)                  -->
+  <!-- ADMIN DAILY PUBLISHER MODAL (?admin=1 or "Admin Upload" button)           -->
   <!-- ========================================================================= -->
   <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white border border-rail-border rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="sticky top-0 bg-white border-b border-rail-border px-5 py-3.5 flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-rail-ink">Admin Daily Publisher</h2>
-          <p class="text-xs text-slate-500">Publish daily ICMS Excel reports to GitHub Pages.</p>
+          <h2 class="text-base font-bold text-rail-navy">Admin Daily Publisher</h2>
+          <p class="text-xs text-slate-500">Publish daily ICMS Excel reports directly to GitHub Pages (<code class="text-[11px]">data/dates.json</code>).</p>
         </div>
         <button id="btnCloseAdmin" type="button"
           class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-lg flex items-center justify-center cursor-pointer">
@@ -500,7 +596,7 @@
         <!-- 1. GitHub Settings -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">1. GitHub Repository</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1. GitHub Repository</span>
             <button id="btnClearToken" type="button" class="text-xs font-medium text-red-600 hover:underline cursor-pointer">
               Clear Saved Token
             </button>
@@ -532,7 +628,7 @@
 
         <!-- 2. Date & File -->
         <div class="pt-4 border-t border-slate-100 space-y-3">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">2. Report Date &amp; Excel File</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Report Date &amp; Excel File</span>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div>
               <label for="adminDateInput" class="block text-xs font-medium text-slate-600 mb-1">Report Date</label>
@@ -557,7 +653,7 @@
             <span id="adminPrevFile" class="font-semibold text-rail-ink">—</span>
             <div class="flex items-center gap-3">
               <span class="text-slate-600">Total Valid: <strong id="adminPrevTotal" class="text-rail-ink">0</strong></span>
-              <span class="text-red-700">Top Critical: <strong id="adminPrevCritical">0</strong></span>
+              <span class="text-red-700">Critical Flagged: <strong id="adminPrevCritical">0</strong></span>
             </div>
           </div>
 
@@ -573,7 +669,7 @@
         <!-- 3. Published Dates -->
         <div class="pt-4 border-t border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">3. Published Dates</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">3. Published Dates</span>
             <button id="btnRefreshDates" type="button" class="text-xs font-semibold text-rail-accent hover:underline cursor-pointer">
               Refresh
             </button>
@@ -588,8 +684,6 @@
     /* =========================================================================
        1. CONSTANTS & APPLICATION STATE
     ========================================================================= */
-    const MAX_CRITICAL_LIMIT = 20;
-
     const CRITICAL_CATEGORIES = [
       'Coach & Wagon',
       'Track / Engineering',
@@ -597,54 +691,73 @@
       'Signaling & Telecom',
     ];
 
+    const ANALYSIS_LENSES = [
+      'Safety Critical',
+      'Material / Metallurgy',
+      'Procedural / Systemic',
+      'Needs Detailed Analysis',
+      'Repeat / Cluster',
+    ];
+
     const CATEGORY_STYLES = {
       'Coach & Wagon': 'bg-red-50 text-red-700 border-red-200',
       'Track / Engineering': 'bg-amber-50 text-amber-800 border-amber-200',
       'OHE & Locomotive': 'bg-purple-50 text-purple-700 border-purple-200',
-      'Signaling & Telecom': 'bg-sky-50 text-sky-800 border-sky-200',
+      'Signaling & Telecom': 'bg-sky-50 text-sky-700 border-sky-200',
+    };
+
+    const LENS_TAG_STYLES = {
+      'Safety Critical': 'bg-red-50 text-red-700 border-red-200',
+      'Material / Metallurgy': 'bg-amber-50 text-amber-800 border-amber-200',
+      'Procedural / Systemic': 'bg-purple-50 text-purple-700 border-purple-200',
+      'Needs Detailed Analysis': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      'Repeat / Cluster': 'bg-blue-50 text-blue-700 border-blue-200',
     };
 
     const CLASSIFICATION_STYLES = {
       'MECHANICAL': 'bg-red-50 text-red-700 border-red-200',
       'ENGINEERING': 'bg-amber-50 text-amber-800 border-amber-200',
       'ELECTRICAL': 'bg-purple-50 text-purple-700 border-purple-200',
-      'SIGN AND TELE': 'bg-sky-50 text-sky-800 border-sky-200',
-      'UNUSUAL': 'bg-orange-50 text-orange-800 border-orange-200',
-      'LAW AND ORDER': 'bg-rose-50 text-rose-700 border-rose-200',
-      'OTHER': 'bg-slate-100 text-slate-700 border-slate-200',
+      'SIGN AND TELE': 'bg-sky-50 text-sky-700 border-sky-200',
+      'UNUSUAL': 'bg-orange-50 text-orange-700 border-orange-200',
+      'LAW AND ORDER': 'bg-slate-100 text-slate-700 border-slate-200',
+      'OTHER': 'bg-slate-100 text-slate-600 border-slate-200',
     };
 
-    const LS_GH_KEY = 'ir_icms_gh_cfg_v4';
-    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const TOP_N_PER_CATEGORY = 15;
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
     const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const MONTH_MAP = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 
     const state = {
-      publishedDates: [],
-      publishedDateSet: new Set(),
-      activeDate: '',
-      reportDate: '',
+      availableDates: [],
+      availableDateSet: new Set(),
+      currentDate: '',
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth(),
 
       allRecords: [],
       criticalRecords: [],
+      systemicAlerts: [],
+      activeAlertId: '',
       activeTab: 'all', // DEFAULT ACTIVE TAB: All Failures - Full Search
 
-      allFilters: { zone: '', classification: '', search: '' },
+      keyFilters: { category: '', lens: '', zone: '', div: '', search: '', searchMode: 'words' },
+      keySort: { field: 'riskScore', dir: 'desc' },
+      keySelected: new Set(),
+
+      allFilters: { zone: '', classification: '', search: '', searchMode: 'words' },
       allSort: { field: 'duration', dir: 'desc' },
       allSelected: new Set(),
-
-      keyFilters: { category: '', zone: '', div: '', search: '' },
-      keySort: { field: 'severityScore', dir: 'desc' },
-      keySelected: new Set(),
 
       adminParsed: null,
       confirmDeleteDate: null,
     };
 
     /* =========================================================================
-       2. CORE HELPER FUNCTIONS (DEFINED FIRST TO PREVENT ANY ReferenceError)
+       2. CORE HELPER FUNCTIONS (WITH COMPLETE-PHRASE & QUOTED-PHRASE SEARCH)
     ========================================================================= */
     function pad2(n) {
       return n < 10 ? '0' + n : String(n);
@@ -659,1238 +772,1369 @@
         .replace(/'/g, '&#039;');
     }
 
-    function parseKeywords(query) {
-      return String(query || '')
-        .split(/[\s,]+/)
-        .map(s => s.trim())
-        .filter(Boolean);
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colorCls = type === 'success'
+        ? 'bg-emerald-700 text-white'
+        : type === 'error'
+          ? 'bg-red-700 text-white'
+          : 'bg-rail-navy text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold ${colorCls} transition-opacity duration-200`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
     }
 
-    function highlightText(text, searchStr) {
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function parseSearchTerms(query, mode = 'words') {
+      const raw = String(query || '').trim();
+      if (!raw) return [];
+      if (mode === 'exact') {
+        return [raw];
+      }
+      // All Words mode: extract "quoted phrases" intact + individual words
+      const tokens = [];
+      const re = /"([^"]+)"|([^\s,]+)/g;
+      let m;
+      while ((m = re.exec(raw)) !== null) {
+        const val = (m[1] !== undefined ? m[1] : m[2]).trim();
+        if (val) tokens.push(val);
+      }
+      return tokens;
+    }
+
+    function highlightText(text, searchStr, mode = 'words') {
       const safe = escapeHtml(text);
-      const kws = parseKeywords(searchStr);
-      if (!kws.length) return safe;
-      const escaped = kws
-        .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      const terms = parseSearchTerms(searchStr, mode);
+      if (!terms.length) return safe;
+      const escaped = terms
+        .map(k => escapeHtml(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
         .sort((a, b) => b.length - a.length);
       return safe.replace(new RegExp(`(${escaped.join('|')})`, 'gi'), '<mark class="kw-hl">$1</mark>');
     }
 
-    function matchesSearch(rec, searchStr) {
-      const kws = parseKeywords(searchStr).map(k => k.toLowerCase());
-      if (!kws.length) return true;
-      return kws.every(k => rec.searchBlob.includes(k));
-    }
-
-    function hasAny(text, list) {
-      for (let i = 0; i < list.length; i++) {
-        if (text.includes(list[i])) return true;
+    function matchesSearch(rec, searchStr, mode = 'words') {
+      const terms = parseSearchTerms(searchStr, mode).map(t => t.toLowerCase());
+      if (!terms.length) return true;
+      if (mode === 'exact') {
+        return rec.searchBlob.includes(terms[0]);
       }
-      return false;
+      return terms.every(t => rec.searchBlob.includes(t));
     }
 
-    function formatDisplayDate(iso) {
-      if (!iso) return 'Select Date';
-      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!m) return iso;
-      return `${m[3]} ${MONTH_SHORT[parseInt(m[2], 10) - 1] || m[2]} ${m[1]}`;
-    }
+    function updateSearchModeUI(prefix, mode, query) {
+      const btnWords = document.getElementById(`${prefix}ModeWords`);
+      const btnExact = document.getElementById(`${prefix}ModeExact`);
+      const hint = document.getElementById(`${prefix}SearchHint`);
+      const clearBtn = document.getElementById(prefix === 'key' ? 'btnClearKeySearch' : 'btnClearAllSearch');
 
-    function normalizeToISO(str) {
-      if (!str) return '';
-      const s = String(str).trim();
-      let m = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
-      if (m) return `${m[1]}-${pad2(parseInt(m[2], 10))}-${pad2(parseInt(m[3], 10))}`;
-      m = s.match(/(\d{1,2})[-\/\s]([A-Za-z]{3,9})[-\/\s](\d{2,4})/);
-      if (m) {
-        const mon = MONTH_MAP[m[2].slice(0, 3).toLowerCase()];
-        if (mon) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad2(mon)}-${pad2(parseInt(m[1], 10))}`;
+      const activeCls = 'px-3 py-1 rounded-md text-[13px] font-semibold bg-white text-rail-accent shadow-xs transition cursor-pointer';
+      const idleCls = 'px-3 py-1 rounded-md text-[13px] font-medium text-slate-600 hover:text-rail-ink transition cursor-pointer';
+
+      btnWords.className = mode === 'words' ? activeCls : idleCls;
+      btnExact.className = mode === 'exact' ? activeCls : idleCls;
+      clearBtn.classList.toggle('hidden', !String(query || '').length);
+
+      const trimmed = String(query || '').trim();
+      if (mode === 'exact') {
+        hint.innerHTML = trimmed
+          ? `Exact Phrase mode: matching contiguous phrase <strong class="text-rail-navy">"${escapeHtml(trimmed)}"</strong>.`
+          : 'Exact Phrase mode: matches the entire query as one exact consecutive phrase.';
+      } else {
+        const terms = parseSearchTerms(trimmed, 'words');
+        hint.innerHTML = terms.length
+          ? `All Words mode: matching ${terms.length} term${terms.length > 1 ? 's' : ''} (${terms.map(t => `<code class="text-slate-700">${escapeHtml(t)}</code>`).join(' + ')}).`
+          : 'All Words mode: matches all words (use <code class="text-slate-700">"quoted phrase"</code> for exact phrases).';
       }
-      m = s.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})/);
-      if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad2(parseInt(m[2], 10))}-${pad2(parseInt(m[1], 10))}`;
-      return '';
     }
 
-    function formatExcelDateTime(val) {
-      if (val === null || val === undefined || val === '') return '—';
+    function formatDisplayDate(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || 'Select Date';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      return `${pad2(d)}-${MONTH_SHORT[m - 1]}-${y}`;
+    }
+
+    function normalizeDateTime(val) {
+      if (val === null || val === undefined || val === '') return '';
       if (val instanceof Date && !isNaN(val.getTime())) {
         return `${val.getFullYear()}-${pad2(val.getMonth() + 1)}-${pad2(val.getDate())} ${pad2(val.getHours())}:${pad2(val.getMinutes())}`;
       }
-      if (typeof val === 'number' && val > 20000 && val < 90000) {
-        const dt = new Date(Math.round((val - 25569) * 86400) * 1000);
-        if (!isNaN(dt.getTime())) {
-          return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())} ${pad2(dt.getUTCHours())}:${pad2(dt.getUTCMinutes())}`;
+      if (typeof val === 'number' && val > 20000 && val < 80000) {
+        // Excel serial date
+        const epoch = new Date(Math.round((val - 25569) * 86400 * 1000));
+        return `${epoch.getUTCFullYear()}-${pad2(epoch.getUTCMonth() + 1)}-${pad2(epoch.getUTCDate())} ${pad2(epoch.getUTCHours())}:${pad2(epoch.getUTCMinutes())}`;
+      }
+      const s = String(val).trim();
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]} ${isoMatch[4]}:${isoMatch[5]}`;
+      }
+      const dmyMatch = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})\s+(\d{1,2}):(\d{2})/);
+      if (dmyMatch) {
+        return `${dmyMatch[3]}-${pad2(Number(dmyMatch[2]))}-${pad2(Number(dmyMatch[1]))} ${pad2(Number(dmyMatch[4]))}:${dmyMatch[5]}`;
+      }
+      const dMonY = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3})[-\s](\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+      if (dMonY) {
+        const mIdx = MONTH_SHORT.findIndex(x => x.toLowerCase() === dMonY[2].toLowerCase());
+        if (mIdx >= 0) {
+          const hh = dMonY[4] ? pad2(Number(dMonY[4])) : '00';
+          const mm = dMonY[5] ? dMonY[5] : '00';
+          return `${dMonY[3]}-${pad2(mIdx + 1)}-${pad2(Number(dMonY[1]))} ${hh}:${mm}`;
         }
       }
-      const str = String(val).trim();
-      if (/^\d{5}(\.\d+)?$/.test(str)) {
-        const num = parseFloat(str);
-        if (num > 20000 && num < 90000) return formatExcelDateTime(num);
-      }
-      let m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
-      if (m) return `${m[1]}-${pad2(parseInt(m[2], 10))}-${pad2(parseInt(m[3], 10))} ${m[4] ? pad2(parseInt(m[4], 10)) : '00'}:${m[5] || '00'}`;
-      m = str.match(/^(\d{1,2})[-\/\s]([A-Za-z]{3,9})[-\/\s](\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/);
-      if (m) {
-        const mon = MONTH_MAP[m[2].slice(0, 3).toLowerCase()];
-        if (mon) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad2(mon)}-${pad2(parseInt(m[1], 10))} ${m[4] ? pad2(parseInt(m[4], 10)) : '00'}:${m[5] || '00'}`;
-      }
-      m = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/);
-      if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad2(parseInt(m[2], 10))}-${pad2(parseInt(m[1], 10))} ${m[4] ? pad2(parseInt(m[4], 10)) : '00'}:${m[5] || '00'}`;
-      return str;
+      return s.slice(0, 16);
     }
 
-    function parseIntSafe(val) {
-      if (val === null || val === undefined || val === '') return 0;
-      if (typeof val === 'number') return Math.max(0, Math.round(val));
-      const n = parseInt(String(val).replace(/[^\d-]/g, ''), 10);
-      return isNaN(n) ? 0 : Math.max(0, n);
+    function detectDateFromWorkbook(rows, filename) {
+      // Check first 5 rows for "[Date: 28-Nov-2026]" or similar
+      for (let i = 0; i < Math.min(5, rows.length); i++) {
+        const line = (rows[i] || []).map(c => String(c ?? '')).join(' ');
+        const m1 = line.match(/(\d{1,2})[-\s]([A-Za-z]{3})[-\s](\d{4})/);
+        if (m1) {
+          const mIdx = MONTH_SHORT.findIndex(x => x.toLowerCase() === m1[2].toLowerCase());
+          if (mIdx >= 0) return `${m1[3]}-${pad2(mIdx + 1)}-${pad2(Number(m1[1]))}`;
+        }
+        const m2 = line.match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (m2) return `${m2[1]}-${m2[2]}-${m2[3]}`;
+      }
+      // Check filename e.g. 30-11-26 or 2026-11-30
+      if (filename) {
+        const fnIso = filename.match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (fnIso) return `${fnIso[1]}-${fnIso[2]}-${fnIso[3]}`;
+        const fnDmy = filename.match(/(\d{2})-(\d{2})-(\d{2,4})/);
+        if (fnDmy) {
+          const yr = fnDmy[3].length === 2 ? `20${fnDmy[3]}` : fnDmy[3];
+          return `${yr}-${fnDmy[2]}-${fnDmy[1]}`;
+        }
+      }
+      const now = new Date();
+      return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
     }
 
-    function copyText(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) return true;
-      } catch (e) {}
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
+    /* =========================================================================
+       3. MULTI-DIMENSIONAL DIAGNOSTIC & SEVERITY SCORING ENGINE
+    ========================================================================= */
+    const DIAGNOSTIC_RULES = [
+      // LENS 1: SAFETY CRITICAL
+      {
+        lens: 'Safety Critical',
+        tag: 'Derailment / Off-Track',
+        pts: 62,
+        catHint: 'Coach & Wagon',
+        test: (r, rem, sh) => sh === 'DERL' || /\bderail(ed|ment)?\b|\boff[\s-]?track\b/i.test(rem)
+      },
+      {
+        lens: 'Safety Critical',
+        tag: 'Signal Fly-Back / SPAD Risk',
+        pts: 56,
+        catHint: 'Signaling & Telecom',
+        test: (r, rem) => /(flew back|auto put back|raised back automatically|raised itself|spad|pass(?:ed)? the signal|overshoot|not obey|not obye|all signal flashing|all track circuit.*red|all up\/dn tracks failed)/i.test(rem)
+      },
+      {
+        lens: 'Safety Critical',
+        tag: 'Active Fire / Smoke / Burn',
+        pts: 54,
+        catHint: null,
+        test: (r, rem) => /(fire.*axle|axle.*fire|smoke.*transformer|transformer.*smoke|heavy smok|smoke.*coach|coach.*smoke|fire alarm|relay room.*fire|short circuit|mcb.*burnt|em pad.*burnt|resistance.*heat|burnt in pannel|rat.*pannel|smoke from ac)/i.test(rem)
+      },
+      {
+        lens: 'Safety Critical',
+        tag: 'Confirmed Hot Axle',
+        pts: 52,
+        catHint: 'Coach & Wagon',
+        test: (r, rem, sh) => sh === 'HEG' || (/\bhot axle\b/i.test(rem) && !/no hot axle|no symptoms of hot axle|no h\/a|within.*limit|found normal/i.test(rem))
+      },
+      {
+        lens: 'Safety Critical',
+        tag: 'Train Parting / Uncoupling',
+        pts: 50,
+        catHint: 'Coach & Wagon',
+        test: (r, rem, sh) => sh === 'TUG' || sh === 'CPDG' || sh === 'CPDP' || /(train parting|parting in|cbc uncoupled|load uncoupled|load decouple|train uncouple|uncoupled.*wagon|buffer entangled|knuckle pin broken|coupler height)/i.test(rem)
+      },
+      {
+        lens: 'Safety Critical',
+        tag: 'OHE / Pantograph Breakdown',
+        pts: 46,
+        catHint: 'OHE & Locomotive',
+        test: (r, rem, sh) => sh === 'ETFB' || /(panto.*broken|broken.*panto|both panto|entangled with pantograph|core insulator.*break|bracket insulator.*broken|drop arm|ohe breakdown|ohe wire ranging|snapping|panto horn broken)/i.test(rem)
+      },
+      {
+        lens: 'Safety Critical',
+        tag: 'Hazmat / Oil / Fuel Leakage',
+        pts: 45,
+        catHint: 'Coach & Wagon',
+        test: (r, rem) => /(oil leakage|fuel leakage|heavy leakage.*btpn|btpn.*leakage)/i.test(rem)
+      },
+      {
+        lens: 'Safety Critical',
+        tag: 'Kavach Operational Intervention',
+        pts: 42,
+        catHint: 'Signaling & Telecom',
+        test: (r, rem, sh) => (sh === 'KAVACH' || /\bkavach\b|\bkawach\b/i.test(rem)) && !/trial/i.test(rem)
+      },
+
+      // LENS 2: MATERIAL / METALLURGY
+      {
+        lens: 'Material / Metallurgy',
+        tag: 'Rail / Weld / Girder Fracture',
+        pts: 54,
+        catHint: 'Track / Engineering',
+        test: (r, rem, sh) => sh === 'RF' || sh === 'WF' || sh === 'TRB' || /(rail fracture|weld failure|weld crack|bridge girder|diagonal member|visual crack|tongue rail crack|crack in sej|fishplate.*crack|cms chipped|stretcher bar broken|slide chair bolt)/i.test(rem)
+      },
+      {
+        lens: 'Material / Metallurgy',
+        tag: 'USFD Metallurgy Flaw',
+        pts: 44,
+        catHint: 'Track / Engineering',
+        test: (r, rem, sh) => sh === 'IMR' || /\bimr\b|\bdfwr\b|\busfd\b/i.test(rem)
+      },
+      {
+        lens: 'Material / Metallurgy',
+        tag: 'Suspension / Wheel / Bearing Defect',
+        pts: 46,
+        catHint: 'Coach & Wagon',
+        test: (r, rem, sh) => sh === 'EMDG' || /(spring broken|springs.*broken|helical spring|snubber spring|primary.*spring|flat wheel|flat tyre|defective wheel|metal deposit|em pad|empad|damper bolt missing|adaptor canted|adopter canted|bss hanger|body bulge|bottom hole|brake shoe missing)/i.test(rem)
+      },
+      {
+        lens: 'Material / Metallurgy',
+        tag: 'Glued Joint / Track Circuit Insul.',
+        pts: 36,
+        catHint: 'Track / Engineering',
+        test: (r, rem, sh) => sh === 'GJTF' || /(glued joint.*defective|glued joint.*short|g\/joint defective|g\/j faulty|sleeper.*not fit for track circuit|insert short)/i.test(rem)
+      },
+
+      // LENS 3: PROCEDURAL / SYSTEMIC
+      {
+        lens: 'Procedural / Systemic',
+        tag: 'Procedural: Uncoordinated Work',
+        pts: 42,
+        catHint: null,
+        test: (r, rem, sh) => sh === 'STCC' || /(cable cut|cabble cut|cable were cut|without.*permission|without.*prior information|trenching work|fish plate.*opened|machine tamping)/i.test(rem)
+      },
+      {
+        lens: 'Procedural / Systemic',
+        tag: 'Interlocking / Power Defect',
+        pts: 42,
+        catHint: 'Signaling & Telecom',
+        test: (r, rem, sh) => sh === 'PANF' || /(vdu.*no light|panel.*no light|both vdu|panel.*out of order|panel locked|route not cancelled|battery system fail|ips not work|relay defective|relay fault|emergency signal cancellation button broken|button stuck)/i.test(rem)
+      },
+      {
+        lens: 'Procedural / Systemic',
+        tag: 'Systemic: Loco Traction / Overdue',
+        pts: 38,
+        catHint: 'OHE & Locomotive',
+        test: (r, rem, sh) => sh === 'EPFMID' || sh === 'ELORWP' || /(badly overdue|both cab horn|vcd isolate|rf communication fail|traction bogie|3tm loco|brake electronics fail|rear loco traction failed|stalled.*excess load|all load jaam|whole train jaam|full train jam)/i.test(rem)
+      },
+      {
+        lens: 'Procedural / Systemic',
+        tag: 'Operational: Block / Comm Blackout',
+        pts: 32,
+        catHint: 'Signaling & Telecom',
+        test: (r, rem) => /(all communication failed|cto phone.*out|control phone.*out|both.*bpac failed|both.*hsdac|both dlbi.*tlbi|block burst|data logger)/i.test(rem)
+      },
+
+      // LENS 4: NEEDS DETAILED ANALYSIS
+      {
+        lens: 'Needs Detailed Analysis',
+        tag: 'Detailed Analysis: Point / Relay / Pressure',
+        pts: 28,
+        catHint: null,
+        test: (r, rem) => /(point.*flash|flashing|pressure drop|bp.*drop|fp.*drop|brake binding|hanging part|air spring|signal.*blank|track.*drop|track circuit fail|axle counter fail|tripping|low voltage|ohe trip|grid fail)/i.test(rem)
+      },
+    ];
+
+    function isExcludedFromCritical(rec) {
+      const cls = rec.classification;
+      const mh = rec.mainHead;
+      const sh = rec.subHead;
+      const rem = rec.remarks.toLowerCase();
+
+      // Always allow true catastrophic internal events even if misfiled under UNUSUAL
+      const isCatastrophicInternal =
+        /\bderail(ed|ment)?\b/.test(rem) ||
+        (/\bhot axle\b/.test(rem) && !/no hot axle|no symptoms of hot axle|no h\/a|within.*limit|found normal/.test(rem)) ||
+        /(rail fracture|weld failure|bridge girder|knuckle pin broken|load uncoupled|cbc uncoupled|buffer entangled|glued joint became defective|oil leakage.*btpn|btpn.*oil leakage|pu pad gap|adaptor canted|adopter canted)/.test(rem) ||
+        (rem.includes('relay room') && rem.includes('fire'));
+
+      if (isCatastrophicInternal) return false;
+
+      // Exclude external hazards, ACP, runovers, weather, crew shortages, LC gate road collisions, miscreants
+      if (cls === 'LAW AND ORDER' || cls === 'OTHER') return true;
+      if (['ACP', 'RUNO', 'LC', 'WEA', 'LO', 'MA', 'ELEC_CREW', 'DSL_CREW', 'COM', 'ORL'].includes(mh)) return true;
+      if (['ACP', 'CRO', 'HRO', 'HRT', 'MED', 'FOG', 'BOOM', 'VDASH', 'VDSBL', 'ECRW', 'DCRW', 'EGPSDEF', 'ELGPSOFF', 'SPELT', 'LOP', 'MAOTH', 'PLDG', 'PATH', 'PFTR'].includes(sh)) return true;
+
+      if (/(boom broken|boom bent|boom damaged|boom bend|height guage|hight gauge|cattle run|human run|trespass|stone pelt|alarm chain|unknown vehicle|road vehicle|e-rikshaw|e rikshaw|autorichshaw|pickup van|tractor|truck.*axle|bushes|fire.*bushes|monkey dash|kite entangled|bike dashed)/.test(rem)) {
         return true;
       }
+
+      // Exclude false-alarm HABD checks where temperature tested normal
+      if (/(no hot axle|no symptoms of hot axle|no h\/a|no defect found|within permissible limit|within limit|found nothing|nothing found)/.test(rem) &&
+          !/(brake binding|metal deposit|detach|spring broken|flat wheel|flat tyre|uncoupl)/.test(rem)) {
+        return true;
+      }
+
+      // Exclude routine UNUSUAL / INCOTH / MISC unless explicitly internal asset defect
+      if (cls === 'UNUSUAL') {
+        if (/(brake binding|abnormal shaking|fsds operated|fds operated|load jam|fire alarm)/.test(rem)) {
+          return false;
+        }
+        return true;
+      }
+
       return false;
     }
 
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i += 0x8000) {
-        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    function inferAssetCategory(rec, matchedHints) {
+      if (matchedHints.length > 0) return matchedHints[0];
+      const cls = rec.classification;
+      const mh = rec.mainHead;
+      const rem = rec.remarks.toLowerCase();
+
+      if (cls === 'ENGINEERING' || mh === 'ENGG') return 'Track / Engineering';
+      if (cls === 'SIGN AND TELE' || mh === 'ST') return 'Signaling & Telecom';
+      if (cls === 'ELECTRICAL' || ['OHE', 'ELEC_LOCO', 'ELEC_DEF', 'RE'].includes(mh)) return 'OHE & Locomotive';
+      if (cls === 'MECHANICAL' || ['WAGON', 'COACH', 'DSL_LOCO'].includes(mh)) {
+        if (mh === 'DSL_LOCO') return 'OHE & Locomotive';
+        return 'Coach & Wagon';
       }
-      return btoa(bin);
+      if (/rail|weld|track|glued joint|girder|point|sleeper/.test(rem)) return 'Track / Engineering';
+      if (/ohe|panto|loco|transformer|traction/.test(rem)) return 'OHE & Locomotive';
+      if (/signal|vdu|panel|relay|bpac|axle counter|kavach|block instrument/.test(rem)) return 'Signaling & Telecom';
+      return 'Coach & Wagon';
     }
 
-    function showToast(msg, isError = false, waUrl = '') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-lg shadow-lg text-sm font-semibold flex items-center gap-3 transition-all duration-300 ${
-        isError ? 'bg-red-600 text-white' : 'bg-slate-900 text-white'
-      }`;
+    function runDiagnosticEngine(rawRecords) {
+      const records = rawRecords.map((r, idx) => ({
+        uid: r.uid || `row_${idx}_${r.failureId || idx}`,
+        failureId: r.failureId || '',
+        zone: String(r.zone || '').trim().toUpperCase(),
+        div: String(r.div || '').trim().toUpperCase(),
+        classification: String(r.classification || 'OTHER').trim().toUpperCase(),
+        mainHead: String(r.mainHead || '').trim().toUpperCase(),
+        subHead: String(r.subHead || '').trim().toUpperCase(),
+        startDateTime: normalizeDateTime(r.startDateTime),
+        duration: Math.max(0, Math.round(Number(r.duration) || 0)),
+        affectedTrainP: Number(r.affectedTrainP) || 0,
+        affectedTrainG: Number(r.affectedTrainG) || 0,
+        loco: String(r.loco || '').trim(),
+        trainNo: String(r.trainNo || '').trim(),
+        coachNo: String(r.coachNo || '').trim(),
+        wagonNo: String(r.wagonNo || '').trim(),
+        remarks: String(r.remarks || '').trim(),
+        eligible: false,
+        isCritical: false,
+        category: '',
+        riskScore: 0,
+        tags: [],
+        lenses: new Set(),
+        alertIds: new Set(),
+        searchBlob: '',
+      }));
 
-      const textSpan = document.createElement('span');
-      textSpan.textContent = msg;
-      el.appendChild(textSpan);
-
-      if (waUrl) {
-        const link = document.createElement('a');
-        link.href = waUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.className = 'px-2.5 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold whitespace-nowrap transition';
-        link.textContent = 'Open WhatsApp Web';
-        el.appendChild(link);
+      // 1. Mark eligibility (internal asset failures only)
+      for (const rec of records) {
+        rec.eligible = !isExcludedFromCritical(rec);
       }
 
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(6px)';
-        setTimeout(() => el.remove(), 250);
-      }, waUrl ? 5000 : 2800);
-    }
+      // 2. Evaluate Lenses 1, 2, 3 & Detailed-Analysis Signals per eligible record
+      for (const rec of records) {
+        if (!rec.eligible) continue;
+        const rem = rec.remarks;
+        const sh = rec.subHead;
+        let maxRulePts = 0;
+        let secondaryBonus = 0;
+        const matchedHints = [];
 
-    /* =========================================================================
-       3. IMPROVED 5-TIER CRITICALITY SCORING & TOP 20 SCREENING
-    ========================================================================= */
-    const FALSE_HABD_PHRASES = [
-      'no hot axle', 'no symptoms of hot axle', 'no h/a', 'within limit',
-      'found nothing', 'nothing found', 'no defect', 'temp normal', 'temperature normal'
-    ];
-
-    const EXCLUDED_SUBHEADS = new Set([
-      'ACP', 'ECRW', 'DCRW', 'EGPSDEF', 'ELGPSOFF', 'EPLB',
-      'BOOM', 'VDASH', 'VDSBL', 'CRO', 'HRO', 'HRT', 'FOG', 'MED',
-      'DLF', 'DATALOG'
-    ]);
-
-    const EXTERNAL_PHRASES = [
-      'cattle run', 'cattle hit', 'human run', 'run over', 'runover',
-      'stone pelt', 'miscreant', 'outsider', 'unauthorized',
-      'trackside fire', 'fire near track', 'bush fire', 'dry grass', 'fire broke out near',
-      'lc gate', 'level crossing', 'boom broken', 'boom broke', 'height gauge',
-      'dashed with gate', 'truck hit', 'auto dashed', 'bike dashed', 'tractor'
-    ];
-
-    const DATA_LOGGER_PHRASES = [
-      'data logger', 'datalogger', 'icms data logger', 'rtu data logger'
-    ];
-
-    const ROUTINE_BLOCK_PHONE_PHRASES = [
-      'ufsbi', 'efsbi', 'block instrument', 'dlbi', 'tlbi', 'bpac', 'ssdac', 'hsdac',
-      'magneto phone', 'gate phone', 'control phone', 'adm phone', 'cto phone', 'ec socket', 'section control'
-    ];
-
-    function evaluateCriticality(rec) {
-      const rem = (rec.remarks || '').toLowerCase();
-      const cls = (rec.classification || '').toUpperCase();
-      const mh = (rec.mainHead || '').toUpperCase();
-      const sh = (rec.subHead || '').toUpperCase();
-
-      // 1. Strict Exclusions
-      if (EXCLUDED_SUBHEADS.has(sh) || mh === 'ACP' || mh === 'LC' || mh === 'RUNO') return null;
-      if ((rem.includes('crew shortage') || rem.includes('want of crew')) && !hasAny(rem, ['fire', 'smoke', 'derail', 'parting'])) return null;
-
-      // Exclude ALL Data Logger failures
-      if (hasAny(rem, DATA_LOGGER_PHRASES) || sh.includes('DLG')) return null;
-
-      // Exclude normal UFSBI / EFSBI / routine block instrument / phone failures
-      // (unless linked to a cable cut, fire/smoke, or signal fly-back/overshoot)
-      const hasSevereSigOverride = hasAny(rem, ['cable cut', 'jcb', 'fire', 'smoke', 'flew back', 'fly back', 'auto put back', 'auto put-back', 'overshoot', 'passed signal']);
-      if ((sh === 'BIF' || sh === 'UFSBI' || sh === 'EFSBI' || hasAny(rem, ROUTINE_BLOCK_PHONE_PHRASES)) && !hasSevereSigOverride) {
-        return null;
-      }
-
-      // Exclude false-alarm HABD checks
-      const isFalseHabd = hasAny(rem, FALSE_HABD_PHRASES);
-      if (isFalseHabd && !['RF', 'WF', 'IMR', 'TUG', 'HNPG'].includes(sh)) return null;
-
-      // Exclude External Safety Hazards
-      if ((cls === 'LAW AND ORDER' && !hasAny(rem, ['fire', 'smoke'])) ||
-          (hasAny(rem, EXTERNAL_PHRASES) && !hasAny(rem, ['rail fracture', 'weld failure', 'derail', 'relay room']))) {
-        return null;
-      }
-
-      // Determine Category & 5-Tier Base Score
-      let category = null;
-      let baseScore = 0;
-
-      // --- TIER 5 (100 pts): Catastrophic Safety Risks ---
-      if (rem.includes('derail')) {
-        category = 'Coach & Wagon'; baseScore = 100;
-      } else if (hasAny(rem, ['relay room fire', 'relay room smoke'])) {
-        category = 'Signaling & Telecom'; baseScore = 100;
-      } else if (hasAny(rem, ['loco fire', 'transformer smoke', 'smoke from transformer', 'static inverter smoke'])) {
-        category = 'OHE & Locomotive'; baseScore = 100;
-      } else if (hasAny(rem, ['fire', 'smoke']) && !hasAny(rem, ['bush fire', 'trackside fire', 'dry grass'])) {
-        category = (cls === 'ELECTRICAL' || rem.includes('traction motor')) ? 'OHE & Locomotive' : 'Coach & Wagon';
-        baseScore = 100;
-      } else if (sh === 'RF' || hasAny(rem, ['rail fracture', 'bridge girder', 'diagonal member'])) {
-        category = 'Track / Engineering'; baseScore = 100;
-      } else if (sh === 'TUG' || hasAny(rem, ['parting', 'cbc uncoupl', 'uncoupl', 'decoupl'])) {
-        category = 'Coach & Wagon'; baseScore = 100;
-      } else if (hasAny(rem, ['flew back', 'fly back', 'auto put back', 'auto put-back', 'raised back automatically']) || rem.includes('overshoot')) {
-        category = (hasAny(rem, ['insert', 'sleeper', 'track']) || cls === 'ENGINEERING') ? 'Track / Engineering' : 'Signaling & Telecom';
-        baseScore = 100;
-      } else if (hasAny(rem, ['ohe breakdown', 'ohe snap', 'catenary snap', 'contact wire', 'entangled with pantograph', 'drop arm', 'core insulator', 'section insulator'])) {
-        category = 'OHE & Locomotive'; baseScore = 100;
-      }
-
-      // --- TIER 4 (80 pts): Severe Structural / Bearing / Control Blackout ---
-      else if ((sh === 'HEG' || rem.includes('hot axle') || (rem.includes('habd') && hasAny(rem, ['detach', 'temp']))) && !isFalseHabd) {
-        category = 'Coach & Wagon'; baseScore = 80;
-      } else if (hasAny(rem, ['flat wheel', 'flat tyre', '48 mm', '48mm', 'buffer entangled', 'burnt em pad', 'em pad', 'oil leakage'])) {
-        category = 'Coach & Wagon'; baseScore = 80;
-      } else if (hasAny(rem, ['spring broken', 'springs were found broken', 'primary spring', 'secondary spring', 'outer spring', 'inner spring', 'snubber spring', 'helical spring', 'knuckle pin', 'damper bolt'])) {
-        category = (rem.includes('helical spring') || rem.includes('damper bolt') || cls === 'ELECTRICAL') ? 'OHE & Locomotive' : 'Coach & Wagon';
-        baseScore = 80;
-      } else if (sh === 'PANF' || hasAny(rem, ['vdu failed', 'vdu no light', 'both vdu', 'panel out of order', 'all panel no light', 'panel locked', 'all track circuits red', 'all tracks red', 'all signals no light'])) {
-        category = 'Signaling & Telecom'; baseScore = 80;
-      } else if (sh === 'STCC' || (rem.includes('jcb') && rem.includes('cable')) || hasAny(rem, ['cable cut', 'quad cable cut'])) {
-        category = rem.includes('jcb') ? 'Track / Engineering' : 'Signaling & Telecom'; baseScore = 80;
-      }
-
-      // --- TIER 3 (60 pts): High Metallurgy / Traction / Braking Defects ---
-      else if (['WF', 'IMR'].includes(sh) || hasAny(rem, ['weld failure', 'weld crack', 'rail crack', 'flash butt', 'flash-butt', 'sej crack', 'crack in sej', 'tongue rail crack', 'visual crack', 'imr', 'dfwr', 'stretcher bar', 'slide chair bolt', 'fishplate crack', 'fishplate hair crack', 'fish plate opened', 'cms chipped', 'cms crossing'])) {
-        category = 'Track / Engineering'; baseScore = 60;
-      } else if (hasAny(rem, ['metal deposit', 'heavy metal', 'skidding', 'air spring leak', 'fsds', 'fiba']) || (rem.includes('brake binding') && hasAny(rem, ['spark', 'smoke', 'jam', 'detach']))) {
-        category = 'Coach & Wagon'; baseScore = 60;
-      } else if (hasAny(rem, ['panto broken', 'pantograph broken', 'panto horn', 'panto flash', 'bracket insulator', 'carbon strip', 'ohe grid', 'low voltage'])) {
-        category = 'OHE & Locomotive'; baseScore = 60;
-      } else if (sh === 'KAVACH' || rem.includes('kavach')) {
-        category = 'Signaling & Telecom'; baseScore = 60;
-      }
-
-      // --- TIER 2 (40 pts): Verified Component / Interlocking / Loco Faults ---
-      else if (sh === 'GJTF' || hasAny(rem, ['glued joint', 'track jerk', 'shorted sleeper', 'sleeper short'])) {
-        category = 'Track / Engineering'; baseScore = 40;
-      } else if (['HNPG', 'EMDG', 'BBG', 'BBJG', 'BBJP'].includes(sh) || hasAny(rem, ['hanging part', 'body bulge', 'canted adaptor', 'adaptor canted', 'coupler height', 'brake binding'])) {
-        category = 'Coach & Wagon'; baseScore = 40;
-      } else if (['OHE', 'OHEOTH', 'GRID', 'REOHE', 'EPFMID', 'ELFG', 'DLFG', 'DMUF'].includes(sh) || hasAny(rem, ['brake electronics', 'traction bogie', 'bp pipe', 'overheating', 'rc panel', 'traction motor', 'static inverter', 'loco power fail', 'mid-section', 'vcd isolate'])) {
-        category = 'OHE & Locomotive'; baseScore = 40;
-      } else if (hasAny(rem, ['relay defective', 'relay fault', 'all signals flashing', 'clamping', 'emergency cancellation'])) {
-        category = 'Signaling & Telecom'; baseScore = 40;
-      }
-
-      // --- TIER 1 (20 pts): Other Verified Internal Equipment Failures ---
-      else if (['OHE', 'REOHE'].includes(mh)) {
-        category = 'OHE & Locomotive'; baseScore = 20;
-      }
-
-      if (!category) return null;
-
-      // Tie-breaker: small weight for Duration and (Affected Train-P + Affected Train-G)
-      const affectedTrains = (rec.affectedTrainP || 0) + (rec.affectedTrainG || 0);
-      const durationWeight = Math.min(rec.duration || 0, 1440) / 100; // up to +14.4
-      const trainWeight = Math.min(affectedTrains, 100) * 0.15;     // up to +15.0
-      const severityScore = baseScore + durationWeight + trainWeight;
-
-      return { category, severityScore };
-    }
-
-    function hydrateRecords(rawList) {
-      const hydrated = rawList.map((item, idx) => {
-        const rec = {
-          uid: item.uid || `${item.failureId || 'R'}_${idx}`,
-          failureId: String(item.failureId || ''),
-          zone: String(item.zone || '').trim().toUpperCase(),
-          div: String(item.div || '').trim().toUpperCase(),
-          classification: String(item.classification || 'OTHER').trim().toUpperCase(),
-          mainHead: String(item.mainHead || '').trim().toUpperCase(),
-          subHead: String(item.subHead || '').trim().toUpperCase(),
-          startDateTime: String(item.startDateTime || '—'),
-          duration: parseIntSafe(item.duration),
-          affectedTrainP: parseIntSafe(item.affectedTrainP),
-          affectedTrainG: parseIntSafe(item.affectedTrainG),
-          remarks: String(item.remarks || '').trim(),
-          isCritical: false,
-          category: '',
-          severityScore: 0,
-        };
-        rec.searchBlob = `${rec.zone} ${rec.div} ${rec.classification} ${rec.remarks}`.toLowerCase();
-
-        const evalRes = evaluateCriticality(rec);
-        if (evalRes) {
-          rec.isCritical = true;
-          rec.category = evalRes.category;
-          rec.severityScore = evalRes.severityScore;
+        for (const rule of DIAGNOSTIC_RULES) {
+          if (rule.test(rec, rem, sh)) {
+            rec.tags.push({ lens: rule.lens, tag: rule.tag });
+            rec.lenses.add(rule.lens);
+            if (rule.catHint) matchedHints.push(rule.catHint);
+            if (rule.pts > maxRulePts) {
+              if (maxRulePts > 0) secondaryBonus += 8;
+              maxRulePts = rule.pts;
+            } else {
+              secondaryBonus += 8;
+            }
+          }
         }
-        return rec;
-      });
 
-      return hydrated;
-    }
+        // Assign internal asset category for EVERY eligible record so Top 15 per category can rank all eligible cases
+        rec.category = inferAssetCategory(rec, matchedHints);
 
-    function getTop20Critical(hydrated) {
-      return hydrated
-        .filter(r => r.isCritical)
-        .sort((a, b) => (b.severityScore - a.severityScore) || (b.duration - a.duration))
-        .slice(0, MAX_CRITICAL_LIMIT);
+        let score = maxRulePts + Math.min(secondaryBonus, 20);
+
+        // Operational / Detailed-Analysis Impact Scoring
+        const affected = rec.affectedTrainP + rec.affectedTrainG;
+        if (rec.duration >= 240) {
+          score += 26;
+          rec.tags.push({ lens: 'Needs Detailed Analysis', tag: 'High Impact (>=4h)' });
+          rec.lenses.add('Needs Detailed Analysis');
+        } else if (rec.duration >= 120) {
+          score += 20;
+          rec.tags.push({ lens: 'Needs Detailed Analysis', tag: 'High Impact (>=2h)' });
+          rec.lenses.add('Needs Detailed Analysis');
+        } else if (rec.duration >= 60) {
+          score += 14;
+          rec.tags.push({ lens: 'Needs Detailed Analysis', tag: 'High Detention (>=60m)' });
+          rec.lenses.add('Needs Detailed Analysis');
+        } else if (rec.duration >= 30) {
+          score += 6;
+        }
+
+        if (affected >= 5 || /(cancellations|badly bunching|all up\/dn movement held up|held up|detained)/i.test(rem)) {
+          score += 14;
+          if (!rec.tags.some(t => t.tag === 'Multi-Train Impact')) {
+            rec.tags.push({ lens: 'Needs Detailed Analysis', tag: 'Multi-Train Impact' });
+            rec.lenses.add('Needs Detailed Analysis');
+          }
+        } else if (affected >= 2) {
+          score += 8;
+        }
+
+        // Baseline tag for eligible failures selected into Top 15 purely on operational/detention merit
+        if (rec.tags.length === 0) {
+          rec.tags.push({ lens: 'Needs Detailed Analysis', tag: 'Needs Detailed Analysis' });
+          rec.lenses.add('Needs Detailed Analysis');
+          score = Math.max(score, Math.min(25, Math.round(rec.duration / 3)));
+        }
+
+        rec.riskScore = Math.min(100, score);
+      }
+
+      // 3. Lens 4: Automated Cross-Row Systemic Pattern Detection (+15 pts)
+      const eligibleRecs = records.filter(r => r.eligible);
+      const alerts = [];
+
+      // 3a. Repeat Asset (Same Loco, Wagon, Coach, or Train in >= 2 internal failures)
+      const assetMap = new Map();
+      const addAssetKey = (type, val, rec) => {
+        if (!val || val === '-' || val === 'NA' || val === '0' || val.length < 3) return;
+        const key = `${type}:${val}`;
+        if (!assetMap.has(key)) assetMap.set(key, []);
+        assetMap.get(key).push(rec);
+      };
+      for (const r of eligibleRecs) {
+        addAssetKey('Loco', r.loco, r);
+        addAssetKey('Wagon', r.wagonNo, r);
+        addAssetKey('Coach', r.coachNo, r);
+        addAssetKey('Train', r.trainNo, r);
+      }
+
+      for (const [key, list] of assetMap.entries()) {
+        if (list.length >= 2) {
+          const [type, val] = key.split(':');
+          const alertId = `repeat_${type}_${val}`;
+          for (const r of list) {
+            if (!r.tags.some(t => t.tag === 'Repeat Asset')) {
+              r.tags.push({ lens: 'Repeat / Cluster', tag: 'Repeat Asset' });
+              r.lenses.add('Repeat / Cluster');
+              r.riskScore = Math.min(100, r.riskScore + 15);
+            }
+            r.alertIds.add(alertId);
+          }
+          alerts.push({ id: alertId, label: `${list.length}x Repeat ${type} ${val}`, count: list.length, priority: 2 });
+        }
+      }
+
+      // 3b. Division + Asset Defect Type Clusters
+      const clusterDefs = [
+        { key: 'usfd', label: 'USFD/IMR', min: 3, match: r => r.tags.some(t => t.tag === 'USFD Metallurgy Flaw') },
+        { key: 'spring', label: 'Broken Springs', min: 2, match: r => /spring broken|springs.*broken|helical spring|snubber spring|primary.*spring/i.test(r.remarks) },
+        { key: 'hotaxle', label: 'Hot Axles', min: 2, match: r => r.tags.some(t => t.tag === 'Confirmed Hot Axle') },
+        { key: 'glued', label: 'Glued Joint Defects', min: 2, match: r => /glued joint/i.test(r.remarks) },
+        { key: 'vdu', label: 'VDU/Panel/DL Blackouts', min: 2, match: r => r.tags.some(t => t.tag === 'Interlocking / Power Defect') },
+        { key: 'jcb', label: 'JCB/Work Cable Cuts', min: 2, match: r => r.tags.some(t => t.tag === 'Procedural: Uncoordinated Work') },
+      ];
+
+      for (const def of clusterDefs) {
+        const byDiv = new Map();
+        for (const r of eligibleRecs) {
+          if (!def.match(r)) continue;
+          const dKey = r.div || r.zone || 'IR';
+          if (!byDiv.has(dKey)) byDiv.set(dKey, []);
+          byDiv.get(dKey).push(r);
+        }
+        for (const [divName, list] of byDiv.entries()) {
+          if (list.length >= def.min) {
+            const alertId = `cluster_${def.key}_${divName}`;
+            for (const r of list) {
+              if (!r.tags.some(t => t.tag === 'Division Cluster')) {
+                r.tags.push({ lens: 'Repeat / Cluster', tag: 'Division Cluster' });
+                r.lenses.add('Repeat / Cluster');
+                r.riskScore = Math.min(100, r.riskScore + 15);
+              }
+              r.alertIds.add(alertId);
+            }
+            alerts.push({ id: alertId, label: `${list.length}x ${def.label} in ${divName}`, count: list.length, priority: 1 });
+          }
+        }
+      }
+
+      // Surface top catastrophic single-event alerts (Derailment, Signal Fly-Back)
+      const derailRecs = eligibleRecs.filter(r => r.tags.some(t => t.tag === 'Derailment / Off-Track'));
+      if (derailRecs.length > 0) {
+        const aid = 'cat_derailment';
+        derailRecs.forEach(r => r.alertIds.add(aid));
+        alerts.push({ id: aid, label: `${derailRecs.length}x Derailment`, count: derailRecs.length, priority: 0 });
+      }
+      const spadRecs = eligibleRecs.filter(r => r.tags.some(t => t.tag === 'Signal Fly-Back / SPAD Risk'));
+      if (spadRecs.length > 0) {
+        const aid = 'cat_spad';
+        spadRecs.forEach(r => r.alertIds.add(aid));
+        alerts.push({ id: aid, label: `${spadRecs.length}x Signal Fly-Back / SPAD Risk`, count: spadRecs.length, priority: 0 });
+      }
+
+      // 4. Select TOP 15 highest-priority failures per internal asset category (up to 60 total)
+      const critical = [];
+      for (const cat of CRITICAL_CATEGORIES) {
+        const catPool = eligibleRecs
+          .filter(r => r.category === cat)
+          .sort((a, b) => (b.riskScore - a.riskScore) || (b.duration - a.duration));
+        const top15 = catPool.slice(0, TOP_N_PER_CATEGORY);
+        for (const r of top15) {
+          r.isCritical = true;
+          critical.push(r);
+        }
+      }
+
+      // Keep only alerts that have at least one member in the Top 15 selection
+      const criticalUidSet = new Set(critical.map(r => r.uid));
+      const activeAlerts = alerts.filter(a => critical.some(r => r.alertIds.has(a.id) && criticalUidSet.has(r.uid)));
+
+      // Build unified searchBlob for all records
+      for (const r of records) {
+        const tagText = r.tags.map(t => t.tag).join(' ');
+        r.searchBlob = `${r.zone} ${r.div} ${r.classification} ${r.category} ${r.loco} ${r.trainNo} ${r.coachNo} ${r.wagonNo} ${tagText} ${r.remarks}`.toLowerCase();
+      }
+
+      critical.sort((a, b) => (b.riskScore - a.riskScore) || (b.duration - a.duration));
+      activeAlerts.sort((a, b) => (a.priority - b.priority) || (b.count - a.count));
+
+      return { records, critical, alerts: activeAlerts.slice(0, 8) };
     }
 
     /* =========================================================================
-       4. STRICT EXCEL PARSER (ICMS_REPORT_363)
+       4. EXCEL PARSER (STRICT COLUMN G / Div. & NUMERIC Failure ID)
     ========================================================================= */
-    function parseSheetRows(rows) {
-      let detectedRawDate = '';
-      for (let r = 0; r < Math.min(rows.length, 35); r++) {
-        const m = rows[r].join(' ').match(/Date:\s*([0-9A-Za-z-\/]+)/i);
-        if (m && m[1]) { detectedRawDate = m[1].trim(); break; }
-      }
+    function parseExcelArrayBuffer(arrayBuffer, filename) {
+      const wb = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
+      const sheetName = wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
 
-      // Auto-detect header row containing "Main Head"
+      // Find header row containing "Main Head" or "Failure ID"
       let headerIdx = -1;
-      for (let r = 0; r < Math.min(rows.length, 60); r++) {
-        const norm = rows[r].map(c => String(c || '').trim().toLowerCase());
-        if (norm.includes('main head') && norm.includes('failure id')) {
-          headerIdx = r;
+      for (let i = 0; i < Math.min(80, rows.length); i++) {
+        const vals = (rows[i] || []).map(v => String(v ?? '').trim().toLowerCase());
+        if (vals.includes('main head') || vals.includes('failure id')) {
+          headerIdx = i;
           break;
         }
       }
       if (headerIdx === -1) {
-        for (let r = 0; r < Math.min(rows.length, 60); r++) {
-          const norm = rows[r].map(c => String(c || '').trim().toLowerCase());
-          if (norm.includes('main head') || norm.includes('failure id')) {
-            headerIdx = r;
-            break;
-          }
-        }
-      }
-      if (headerIdx === -1) throw new Error('Header row ("Main Head" / "Failure ID") not found.');
-
-      const headers = rows[headerIdx].map(h => String(h || '').trim());
-      const colIdx = {};
-      headers.forEach((h, i) => { colIdx[h.toLowerCase()] = i; });
-
-      // Strictly resolve Div. / div header, falling back strictly to Column G (index 6)
-      let divIdx = 6;
-      for (let i = 0; i < headers.length; i++) {
-        const h = headers[i].toLowerCase().replace(/\./g, '').trim();
-        if (h === 'div' || h === 'division') {
-          divIdx = i;
-          break;
-        }
+        throw new Error('Could not find ICMS header row ("Failure ID" / "Main Head") in this file.');
       }
 
-      const getVal = (row, ...names) => {
+      const headers = (rows[headerIdx] || []).map(h => String(h ?? '').trim().toLowerCase());
+      const findCol = (names, fallbackIdx = -1) => {
         for (const n of names) {
-          const idx = colIdx[n.toLowerCase()];
-          if (idx !== undefined && row[idx] !== undefined && row[idx] !== null) return row[idx];
+          const idx = headers.indexOf(n);
+          if (idx !== -1) return idx;
         }
-        return '';
+        return fallbackIdx;
       };
 
-      const compact = [];
-      for (let r = headerIdx + 1; r < rows.length; r++) {
-        const row = rows[r];
-        const fid = String(getVal(row, 'Failure ID')).trim();
-        if (!/^\d+$/.test(fid)) continue;
+      const colFailureId = findCol(['failure id'], 1);
+      const colZone = findCol(['zone'], 2);
+      const colClass = findCol(['classification'], 3);
+      const colMain = findCol(['main head'], 4);
+      const colSub = findCol(['sub head'], 5);
+      // Strictly read Division from Column G (index 6) or header "div." / "div"
+      const colDiv = findCol(['div.', 'div', 'division'], 6);
+      const colRemarks = findCol(['remarks'], 11);
+      const colStart = findCol(['start date time', 'start datetime'], 12);
+      const colDuration = findCol(['duration'], 14);
+      const colAffP = findCol(['affected train-p'], 15);
+      const colAffG = findCol(['affected train-g'], 16);
+      const colLoco = findCol(['loco'], 17);
+      const colTrain = findCol(['train no.', 'train no'], 21);
+      const colCoach = findCol(['coach no.', 'coach no'], 24);
+      const colWagon = findCol(['wagon no.', 'wagon no'], 27);
 
-        const rawDiv = row[divIdx] !== undefined && row[divIdx] !== null ? String(row[divIdx]).trim() : '';
-        compact.push({
-          failureId: fid,
-          zone: String(getVal(row, 'Zone', 'Rly')).trim().toUpperCase(),
-          div: rawDiv.toUpperCase(),
-          classification: String(getVal(row, 'Classification', 'Class')).trim().toUpperCase() || 'OTHER',
-          mainHead: String(getVal(row, 'Main Head')).trim().toUpperCase(),
-          subHead: String(getVal(row, 'Sub Head')).trim().toUpperCase(),
-          startDateTime: formatExcelDateTime(getVal(row, 'Start Date Time', 'Start Date', 'Start Time')),
-          duration: parseIntSafe(getVal(row, 'Duration', 'Duration(Min)', 'Duration (Mins)')),
-          affectedTrainP: parseIntSafe(getVal(row, 'Affected Train-P', 'Affected Train P', 'Train-P')),
-          affectedTrainG: parseIntSafe(getVal(row, 'Affected Train-G', 'Affected Train G', 'Train-G')),
-          remarks: String(getVal(row, 'Remarks', 'Remark', 'Description')).trim(),
+      const rawRecords = [];
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || !row.length) continue;
+        const fidRaw = String(row[colFailureId] ?? '').trim();
+        // Skip summary or section divider rows where Failure ID is empty or non-numeric
+        if (!fidRaw || !/^\d+(\.\d+)?$/.test(fidRaw)) continue;
+
+        rawRecords.push({
+          uid: `f_${fidRaw}_${i}`,
+          failureId: fidRaw,
+          zone: row[colZone] ?? '',
+          div: row[colDiv] ?? '',
+          classification: row[colClass] ?? '',
+          mainHead: row[colMain] ?? '',
+          subHead: row[colSub] ?? '',
+          remarks: row[colRemarks] ?? '',
+          startDateTime: normalizeDateTime(row[colStart]),
+          duration: Number(row[colDuration]) || 0,
+          affectedTrainP: Number(row[colAffP]) || 0,
+          affectedTrainG: Number(row[colAffG]) || 0,
+          loco: row[colLoco] ?? '',
+          trainNo: row[colTrain] ?? '',
+          coachNo: row[colCoach] ?? '',
+          wagonNo: row[colWagon] ?? '',
         });
       }
 
-      if (!compact.length) throw new Error('No valid failure rows with numeric Failure ID found.');
-      const isoDate = normalizeToISO(detectedRawDate) || normalizeToISO(compact[0].startDateTime) || new Date().toISOString().slice(0, 10);
-      return { detectedDate: isoDate, compactRecords: compact };
-    }
+      if (!rawRecords.length) {
+        throw new Error('No valid failure records with numeric Failure ID found.');
+      }
 
-    function readWorkbook(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          try {
-            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false });
-            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-            resolve(parseSheetRows(rows));
-          } catch (err) {
-            reject(err);
-          }
-        };
-        reader.onerror = () => reject(new Error('Unable to read file.'));
-        reader.readAsArrayBuffer(file);
-      });
+      const detectedDate = detectDateFromWorkbook(rows, filename);
+      return { rawRecords, detectedDate };
     }
 
     /* =========================================================================
-       5. CUSTOM CALENDAR DATE PICKER
+       5. WHATSAPP & EXCEL EXPORT
     ========================================================================= */
-    function syncCalToISO(iso) {
-      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (m) {
-        state.calYear = parseInt(m[1], 10);
-        state.calMonth = parseInt(m[2], 10) - 1;
-      }
+    function formatSingleRecordWA(r) {
+      return [
+        `Zone: ${r.zone || '-'} | Classification: ${r.classification || '-'}`,
+        `Division: ${r.div || '-'} | Date: ${r.startDateTime || '-'}`,
+        `Remarks:`,
+        `${r.remarks || '-'}`
+      ].join('\n');
     }
 
-    function renderCalendar() {
-      const label = document.getElementById('calMonthLabel');
-      const grid = document.getElementById('calDaysGrid');
-      label.textContent = `${MONTH_NAMES[state.calMonth]} ${state.calYear}`;
+    function buildWhatsAppMessage(records, groupedByDivision = false) {
+      if (!records.length) return '';
+      const header = '🚨 ICMS Asset Failures Summary 🚨';
 
-      const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
-      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      if (records.length === 1 && !groupedByDivision) {
+        return `${header}\n\n${formatSingleRecordWA(records[0])}`;
+      }
 
-      let html = '';
-      for (let i = 0; i < firstDay; i++) html += '<div></div>';
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const iso = `${state.calYear}-${pad2(state.calMonth + 1)}-${pad2(d)}`;
-        const hasData = state.publishedDateSet.has(iso);
-        const isSel = state.activeDate === iso;
-        if (hasData) {
-          html += `<button type="button" data-cal="${iso}" class="cal-day ${isSel ? 'cal-day-selected' : 'cal-day-available'}">${d}</button>`;
-        } else {
-          html += `<button type="button" disabled class="cal-day cal-day-disabled">${d}</button>`;
+      if (groupedByDivision) {
+        const groups = new Map();
+        for (const r of records) {
+          const key = `${r.div || 'UNKNOWN'} (${r.zone || '-'})`;
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(r);
         }
+        const sections = [];
+        for (const [divLabel, list] of groups.entries()) {
+          const items = list.map(formatSingleRecordWA).join('\n────────────────────\n');
+          sections.push(`📍 Division: ${divLabel}\n\n${items}`);
+        }
+        return `${header}\n\n${sections.join('\n\n════════════════════\n\n')}`;
       }
-      grid.innerHTML = html;
 
-      grid.querySelectorAll('button[data-cal]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          closeCalendar();
-          loadPublishedDate(btn.getAttribute('data-cal'));
-        });
-      });
-
-      const latestBtn = document.getElementById('btnCalLatest');
-      latestBtn.disabled = state.publishedDates.length === 0;
-      latestBtn.classList.toggle('opacity-40', state.publishedDates.length === 0);
+      const body = records.map(formatSingleRecordWA).join('\n────────────────────\n');
+      return `${header}\n\n${body}`;
     }
 
-    function toggleCalendar() {
-      const pop = document.getElementById('calendarPopover');
-      const open = pop.classList.contains('hidden');
-      if (open) {
-        if (state.activeDate) syncCalToISO(state.activeDate);
-        else if (state.publishedDates.length) syncCalToISO(state.publishedDates[0].date);
-        renderCalendar();
-        pop.classList.remove('hidden');
-        document.getElementById('btnCalendarTrigger').setAttribute('aria-expanded', 'true');
-      } else {
-        closeCalendar();
-      }
+    function openWhatsAppUrl(text) {
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-    function closeCalendar() {
-      document.getElementById('calendarPopover').classList.add('hidden');
-      document.getElementById('btnCalendarTrigger').setAttribute('aria-expanded', 'false');
+    function exportRecordsToExcel(records, sheetTitle, filename) {
+      if (!records.length) {
+        showToast('No records to export.', 'error');
+        return;
+      }
+      const exportRows = records.map(r => ({
+        'Failure ID': r.failureId,
+        'Zone': r.zone,
+        'Division': r.div,
+        'Classification': r.isCritical && sheetTitle === 'KeySerious' ? r.category : r.classification,
+        'Start Time': r.startDateTime,
+        'Duration (min)': r.duration,
+        'Root-Cause Signals': r.tags.map(t => t.tag).join('; '),
+        'Remarks': r.remarks,
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, sheetTitle);
+      XLSX.writeFile(wb, filename);
+      showToast(`Exported ${records.length} rows to Excel.`, 'success');
     }
 
     /* =========================================================================
-       6. DATA LOADING & ZERO-UPLOAD VIEWER
+       6. DATA LOADING & WORKSPACE INITIALIZATION
     ========================================================================= */
-    function loadDataset(rawList, { reportDate, activeDate = '' }) {
-      const hydrated = hydrateRecords(rawList);
-      state.reportDate = reportDate || '';
-      state.activeDate = activeDate;
-      state.allRecords = hydrated;
-      state.criticalRecords = getTop20Critical(hydrated);
+    function loadDataset(rawRecords, dateLabel) {
+      const { records, critical, alerts } = runDiagnosticEngine(rawRecords);
+      state.allRecords = records;
+      state.criticalRecords = critical;
+      state.systemicAlerts = alerts;
+      state.activeAlertId = '';
+      state.currentDate = dateLabel || state.currentDate;
 
-      state.allSelected.clear();
       state.keySelected.clear();
-      state.allFilters = { zone: '', classification: '', search: '' };
-      state.keyFilters = { category: '', zone: '', div: '', search: '' };
-      state.keySort = { field: 'severityScore', dir: 'desc' };
+      state.allSelected.clear();
+      state.keyFilters = { category: '', lens: '', zone: '', div: '', search: '', searchMode: 'words' };
+      state.allFilters = { zone: '', classification: '', search: '', searchMode: 'words' };
+      state.keySort = { field: 'riskScore', dir: 'desc' };
+      state.allSort = { field: 'duration', dir: 'desc' };
 
+      document.getElementById('keySearchInput').value = '';
+      document.getElementById('allSearchInput').value = '';
       document.getElementById('emptyState').classList.add('hidden');
       document.getElementById('loadingState').classList.add('hidden');
       document.getElementById('workspace').classList.remove('hidden');
 
-      document.getElementById('calendarTriggerLabel').textContent = state.activeDate
-        ? formatDisplayDate(state.activeDate)
-        : (state.reportDate ? formatDisplayDate(state.reportDate) : 'Select Date');
+      if (state.currentDate) {
+        document.getElementById('calendarTriggerLabel').textContent = formatDisplayDate(state.currentDate);
+      }
 
-      document.getElementById('allSearchInput').value = '';
-      document.getElementById('keySearchInput').value = '';
       populateKeyDropdowns();
-
-      // Default to Tab 1: All Failures - Full Search
-      switchTab('all');
-      renderAllView();
       renderKeyView();
+      renderAllView();
       renderCalendar();
     }
 
-    async function handleLocalFile(file) {
-      const errEl = document.getElementById('uploadError');
-      errEl.classList.add('hidden');
-      if (!file) return;
-      try {
-        const parsed = await readWorkbook(file);
-        loadDataset(parsed.compactRecords, { reportDate: parsed.detectedDate, activeDate: '' });
-        showToast(`Loaded ${parsed.compactRecords.length} failures (Top ${state.criticalRecords.length} critical)`);
-      } catch (err) {
-        errEl.textContent = err.message || 'Invalid Excel file.';
-        errEl.classList.remove('hidden');
-        showToast(err.message || 'Error reading Excel file.', true);
-      }
-    }
-
-    async function initViewer() {
-      const params = new URLSearchParams(window.location.search);
-      const reqDate = params.get('date');
-      if (params.get('admin') === '1') openAdminModal();
-
-      try {
-        const res = await fetch(`data/dates.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('No dates.json');
-        const arr = await res.json();
-        if (!Array.isArray(arr) || !arr.length) throw new Error('Empty dates.json');
-
-        state.publishedDates = arr
-          .map(item => (typeof item === 'string' ? { date: item } : item))
-          .filter(d => d && d.date)
-          .sort((a, b) => String(b.date).localeCompare(String(a.date)));
-        state.publishedDateSet = new Set(state.publishedDates.map(d => d.date));
-        renderAdminDatesList();
-
-        const target = (reqDate && state.publishedDateSet.has(reqDate)) ? reqDate : state.publishedDates[0].date;
-        syncCalToISO(target);
-        await loadPublishedDate(target);
-      } catch (e) {
-        state.publishedDates = [];
-        state.publishedDateSet = new Set();
-        renderCalendar();
-        renderAdminDatesList();
-      }
-    }
-
-    async function loadPublishedDate(dateStr) {
-      if (!dateStr) return;
-      document.getElementById('emptyState').classList.add('hidden');
-      document.getElementById('loadingState').classList.remove('hidden');
-      document.getElementById('loadingText').textContent = `Loading ${formatDisplayDate(dateStr)}...`;
-
-      try {
-        const res = await fetch(`data/${encodeURIComponent(dateStr)}.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`Report for ${dateStr} not found.`);
-        const records = await res.json();
-        loadDataset(records, { reportDate: dateStr, activeDate: dateStr });
-
-        const url = new URL(window.location.href);
-        url.searchParams.set('date', dateStr);
-        window.history.replaceState({}, '', url.toString());
-      } catch (err) {
-        document.getElementById('loadingState').classList.add('hidden');
-        document.getElementById('emptyState').classList.remove('hidden');
-        showToast(err.message || 'Failed to load report.', true);
-      }
-    }
-
-    /* =========================================================================
-       7. SORTING HELPERS
-    ========================================================================= */
-    function sortList(list, cfg) {
-      const dir = cfg.dir === 'asc' ? 1 : -1;
-      const f = cfg.field;
+    function sortList(list, sortCfg) {
+      const { field, dir } = sortCfg;
+      const mult = dir === 'asc' ? 1 : -1;
       return [...list].sort((a, b) => {
-        if (f === 'duration' || f === 'severityScore') return ((a[f] || 0) - (b[f] || 0)) * dir;
-        return String(a[f] || '').localeCompare(String(b[f] || '')) * dir;
-      });
-    }
-
-    function updateSortIcons(tableKey, cfg) {
-      document.querySelectorAll(`th.sortable[data-table="${tableKey}"]`).forEach(th => {
-        const el = th.querySelector('.sort-arrow');
-        if (!el) return;
-        if (th.getAttribute('data-sort') === cfg.field) {
-          el.textContent = cfg.dir === 'asc' ? '▲' : '▼';
-          el.classList.add('text-rail-accent');
-        } else {
-          el.textContent = '↕';
-          el.classList.remove('text-rail-accent');
+        const va = a[field];
+        const vb = b[field];
+        if (typeof va === 'number' && typeof vb === 'number') {
+          return (va - vb) * mult;
         }
+        return String(va ?? '').localeCompare(String(vb ?? '')) * mult;
       });
     }
 
     /* =========================================================================
-       8. TAB 1: ALL FAILURES - FULL SEARCH (DEFAULT ACTIVE)
+       7. TAB 1: KEY SERIOUS FAILURES RENDERING
+    ========================================================================= */
+    function populateKeyDropdowns() {
+      const zones = [...new Set(state.criticalRecords.map(r => r.zone).filter(Boolean))].sort();
+      const zoneSel = document.getElementById('keyZoneFilter');
+      zoneSel.innerHTML = '<option value="">All Zones</option>' +
+        zones.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
+      zoneSel.value = state.keyFilters.zone;
+
+      updateKeyDivDropdown();
+    }
+
+    function updateKeyDivDropdown() {
+      const z = state.keyFilters.zone;
+      const pool = z ? state.criticalRecords.filter(r => r.zone === z) : state.criticalRecords;
+      const divs = [...new Set(pool.map(r => r.div).filter(Boolean))].sort();
+      const divSel = document.getElementById('keyDivFilter');
+      if (state.keyFilters.div && !divs.includes(state.keyFilters.div)) {
+        state.keyFilters.div = '';
+      }
+      divSel.innerHTML = '<option value="">All Divisions</option>' +
+        divs.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      divSel.value = state.keyFilters.div;
+    }
+
+    function renderSystemicStrip() {
+      const strip = document.getElementById('systemicStrip');
+      const listEl = document.getElementById('systemicAlertsList');
+      if (!state.systemicAlerts.length) {
+        strip.classList.add('hidden');
+        return;
+      }
+      strip.classList.remove('hidden');
+      listEl.innerHTML = state.systemicAlerts.map(a => {
+        const active = state.activeAlertId === a.id;
+        const cls = active
+          ? 'bg-rail-navy text-white border-rail-navy'
+          : 'bg-red-50/70 text-red-800 border-red-200 hover:bg-red-100';
+        return `<button type="button" data-alert-id="${escapeHtml(a.id)}"
+          class="px-3 py-1.5 rounded-full text-[13.5px] font-semibold border transition cursor-pointer ${cls}">
+          ${escapeHtml(a.label)}
+        </button>`;
+      }).join('');
+    }
+
+    function getFilteredKey() {
+      const f = state.keyFilters;
+      const res = state.criticalRecords.filter(r => {
+        if (state.activeAlertId && !r.alertIds.has(state.activeAlertId)) return false;
+        if (f.category && r.category !== f.category) return false;
+        if (f.lens && !r.lenses.has(f.lens)) return false;
+        if (f.zone && r.zone !== f.zone) return false;
+        if (f.div && r.div !== f.div) return false;
+        if (!matchesSearch(r, f.search, f.searchMode)) return false;
+        return true;
+      });
+      return sortList(res, state.keySort);
+    }
+
+    function renderKeyView() {
+      const f = state.keyFilters;
+      const hasFilter = Boolean(state.activeAlertId || f.category || f.lens || f.zone || f.div || f.search.trim());
+      document.getElementById('btnResetKey').classList.toggle('hidden', !hasFilter);
+      updateSearchModeUI('key', f.searchMode, f.search);
+      renderSystemicStrip();
+
+      // Category pills (NO counts)
+      const catEl = document.getElementById('keyCategoryPills');
+      const allCats = [{ label: 'All Critical', val: '' }, ...CRITICAL_CATEGORIES.map(c => ({ label: c, val: c }))];
+      catEl.innerHTML = allCats.map(c => {
+        const active = f.category === c.val;
+        const cls = active
+          ? 'bg-rail-accent text-white border-rail-accent'
+          : 'bg-slate-50 text-slate-700 border-rail-border hover:bg-slate-100';
+        return `<button type="button" data-key-cat="${escapeHtml(c.val)}"
+          class="px-3.5 py-1.5 rounded-full text-sm font-semibold border transition cursor-pointer ${cls}">
+          ${escapeHtml(c.label)}
+        </button>`;
+      }).join('');
+
+      // Lens pills (NO counts)
+      const lensEl = document.getElementById('keyLensPills');
+      const allLenses = [{ label: 'All Lenses', val: '' }, ...ANALYSIS_LENSES.map(l => ({ label: l, val: l }))];
+      lensEl.innerHTML = allLenses.map(l => {
+        const active = f.lens === l.val;
+        const cls = active
+          ? 'bg-rail-navy text-white border-rail-navy'
+          : 'bg-white text-slate-600 border-rail-border hover:bg-slate-50';
+        return `<button type="button" data-key-lens="${escapeHtml(l.val)}"
+          class="px-3 py-1.5 rounded-full text-[13px] font-semibold border transition cursor-pointer ${cls}">
+          ${escapeHtml(l.label)}
+        </button>`;
+      }).join('');
+
+      const rows = getFilteredKey();
+      document.getElementById('keyShowingText').textContent = `Showing ${rows.length} critical failures`;
+
+      const tbody = document.getElementById('keyTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-sm text-slate-400">No matching critical failures found.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map(r => {
+          const checked = state.keySelected.has(r.uid);
+          const catCls = CATEGORY_STYLES[r.category] || 'bg-slate-100 text-slate-700 border-slate-200';
+          const durCls = r.duration >= 60 ? 'font-bold text-red-600' : 'font-medium text-slate-700';
+          const tagsHtml = r.tags.map(t => {
+            const tCls = LENS_TAG_STYLES[t.lens] || 'bg-slate-100 text-slate-700 border-slate-200';
+            return `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold border ${tCls}">${highlightText(t.tag, f.search, f.searchMode)}</span>`;
+          }).join('');
+
+          return `<tr class="${checked ? 'row-selected' : ''}" data-uid="${escapeHtml(r.uid)}">
+            <td class="p-3 text-center">
+              <input type="checkbox" class="row-chk key-row-chk" data-uid="${escapeHtml(r.uid)}" ${checked ? 'checked' : ''} />
+            </td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="geo-pill">${highlightText(r.zone, f.search, f.searchMode)}</span>
+            </td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="geo-pill">${highlightText(r.div, f.search, f.searchMode)}</span>
+            </td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${catCls}">
+                ${highlightText(r.category, f.search, f.searchMode)}
+              </span>
+            </td>
+            <td class="p-3 whitespace-nowrap font-mono text-[12.5px] text-slate-600">
+              ${escapeHtml(r.startDateTime)}
+            </td>
+            <td class="p-3 whitespace-nowrap ${durCls}">
+              ${r.duration} m
+            </td>
+            <td class="p-3">
+              <div class="flex flex-wrap gap-1 mb-1.5">${tagsHtml}</div>
+              <div class="leading-relaxed text-slate-800">${highlightText(r.remarks, f.search, f.searchMode)}</div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      updateKeySelectionUI(rows);
+    }
+
+    function updateKeySelectionUI(visibleRows) {
+      const count = state.keySelected.size;
+      const badge = document.getElementById('keySelectedText');
+      badge.textContent = `${count} selected`;
+      badge.classList.toggle('hidden', count === 0);
+      document.getElementById('btnKeyCopyWA').disabled = count === 0;
+
+      const hdr = document.getElementById('keyHeaderCheck');
+      hdr.checked = visibleRows.length > 0 && visibleRows.every(r => state.keySelected.has(r.uid));
+    }
+
+    /* =========================================================================
+       8. TAB 2: ALL FAILURES - FULL SEARCH RENDERING
     ========================================================================= */
     function getFilteredAll() {
       const f = state.allFilters;
       const res = state.allRecords.filter(r => {
         if (f.zone && r.zone !== f.zone) return false;
         if (f.classification && r.classification !== f.classification) return false;
-        if (!matchesSearch(r, f.search)) return false;
+        if (!matchesSearch(r, f.search, f.searchMode)) return false;
         return true;
       });
       return sortList(res, state.allSort);
     }
 
-    function updateAllSelectionUI(visibleRows) {
-      const count = state.allSelected.size;
-      const selEl = document.getElementById('allSelectedText');
-      const btn = document.getElementById('btnAllForwardWA');
-      const lbl = document.getElementById('btnAllForwardLabel');
-
-      selEl.textContent = `${count} selected`;
-      selEl.classList.toggle('hidden', count === 0);
-      btn.disabled = count === 0;
-      lbl.textContent = count > 0 ? `Forward to WhatsApp (${count})` : 'Forward to WhatsApp';
-
-      const headerChk = document.getElementById('allHeaderCheck');
-      if (visibleRows && visibleRows.length > 0) {
-        headerChk.checked = visibleRows.every(r => state.allSelected.has(r.uid));
-      } else {
-        headerChk.checked = false;
-      }
-    }
-
     function renderAllView() {
       const f = state.allFilters;
-      document.getElementById('btnClearAllSearch').classList.toggle('hidden', !f.search.trim());
+      updateSearchModeUI('all', f.searchMode, f.search);
 
-      // 1. Zone tiles (NO counts)
-      const zGrid = document.getElementById('zoneTileGrid');
-      const zones = Array.from(new Set(state.allRecords.map(r => r.zone).filter(Boolean))).sort();
-      const zItems = [{ k: '', label: 'All' }, ...zones.map(z => ({ k: z, label: z }))];
-      zGrid.innerHTML = zItems.map(t => {
-        const active = f.zone === t.k;
-        return `<button type="button" data-zone="${escapeHtml(t.k)}"
-          class="px-2.5 py-1 rounded-md text-xs font-semibold border transition cursor-pointer ${
-            active
-              ? 'bg-rail-accent text-white border-rail-accent'
-              : 'bg-white text-slate-600 border-rail-border hover:border-rail-accent hover:text-rail-accent'
-          }">${escapeHtml(t.label)}</button>`;
+      // 1. Zone tiles (NO count numbers)
+      const zones = [...new Set(state.allRecords.map(r => r.zone).filter(Boolean))].sort();
+      const zoneGrid = document.getElementById('zoneTileGrid');
+      zoneGrid.innerHTML = [{ label: 'ALL', val: '' }, ...zones.map(z => ({ label: z, val: z }))].map(z => {
+        const active = f.zone === z.val;
+        const cls = active
+          ? 'bg-rail-accent text-white border-rail-accent shadow-xs'
+          : 'bg-rail-soft/60 text-rail-navy border-blue-100 hover:bg-rail-soft';
+        return `<button type="button" data-all-zone="${escapeHtml(z.val)}"
+          class="min-w-[58px] px-3 py-1.5 rounded-lg text-sm font-bold border transition cursor-pointer ${cls}">
+          ${escapeHtml(z.label)}
+        </button>`;
       }).join('');
-      zGrid.querySelectorAll('button[data-zone]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const val = btn.getAttribute('data-zone');
-          state.allFilters.zone = (state.allFilters.zone === val && val !== '') ? '' : val;
-          renderAllView();
-        });
-      });
 
-      // 2. Classification pills (NO counts)
-      const cBox = document.getElementById('classificationPills');
-      const classes = Array.from(new Set(state.allRecords.map(r => r.classification).filter(Boolean))).sort();
-      const cItems = [{ k: '', label: 'All' }, ...classes.map(c => ({ k: c, label: c }))];
-      cBox.innerHTML = cItems.map(p => {
-        const active = f.classification === p.k;
-        return `<button type="button" data-cls="${escapeHtml(p.k)}"
-          class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
-            active
-              ? 'bg-rail-accent text-white border-rail-accent'
-              : 'bg-white text-slate-600 border-rail-border hover:border-rail-accent hover:text-rail-accent'
-          }">${escapeHtml(p.label)}</button>`;
+      // 2. Classification pills (NO count numbers)
+      const classifications = [...new Set(state.allRecords.map(r => r.classification).filter(Boolean))].sort();
+      const clsEl = document.getElementById('classificationPills');
+      clsEl.innerHTML = [{ label: 'ALL', val: '' }, ...classifications.map(c => ({ label: c, val: c }))].map(c => {
+        const active = f.classification === c.val;
+        const cls = active
+          ? 'bg-rail-navy text-white border-rail-navy'
+          : 'bg-slate-50 text-slate-700 border-rail-border hover:bg-slate-100';
+        return `<button type="button" data-all-cls="${escapeHtml(c.val)}"
+          class="px-3.5 py-1.5 rounded-full text-sm font-semibold border transition cursor-pointer ${cls}">
+          ${escapeHtml(c.label)}
+        </button>`;
       }).join('');
-      cBox.querySelectorAll('button[data-cls]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const val = btn.getAttribute('data-cls');
-          state.allFilters.classification = (state.allFilters.classification === val && val !== '') ? '' : val;
-          renderAllView();
-        });
-      });
 
-      updateSortIcons('all', state.allSort);
       const rows = getFilteredAll();
-      const tbody = document.getElementById('allTableBody');
-
       document.getElementById('allShowingText').textContent = `Showing ${rows.length} of ${state.allRecords.length} failures`;
-      updateAllSelectionUI(rows);
 
+      const tbody = document.getElementById('allTableBody');
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-slate-400 text-sm">No failures match the current filters.</td></tr>`;
-        return;
-      }
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-sm text-slate-400">No matching failures found.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map(r => {
+          const checked = state.allSelected.has(r.uid);
+          const clsStyle = CLASSIFICATION_STYLES[r.classification] || 'bg-slate-100 text-slate-700 border-slate-200';
+          const durCls = r.duration >= 60 ? 'font-bold text-red-600' : 'font-medium text-slate-700';
 
-      tbody.innerHTML = rows.map(r => {
-        const checked = state.allSelected.has(r.uid);
-        const durCls = r.duration >= 60 ? 'font-bold text-red-600' : 'font-medium text-slate-700';
-        const clsStyle = CLASSIFICATION_STYLES[r.classification] || 'bg-slate-100 text-slate-700 border-slate-200';
-        return `
-          <tr class="${checked ? 'row-selected' : ''}">
+          return `<tr class="${checked ? 'row-selected' : ''}" data-uid="${escapeHtml(r.uid)}">
             <td class="p-3 text-center">
-              <input type="checkbox" class="row-chk all-chk" data-uid="${escapeHtml(r.uid)}" ${checked ? 'checked' : ''} />
+              <input type="checkbox" class="row-chk all-row-chk" data-uid="${escapeHtml(r.uid)}" ${checked ? 'checked' : ''} />
             </td>
             <td class="p-3 whitespace-nowrap">
-              <span class="geo-pill">${highlightText(r.zone, f.search)}</span>
+              <span class="geo-pill">${highlightText(r.zone, f.search, f.searchMode)}</span>
             </td>
             <td class="p-3 whitespace-nowrap">
-              <span class="geo-pill">${highlightText(r.div, f.search)}</span>
+              <span class="geo-pill">${highlightText(r.div, f.search, f.searchMode)}</span>
             </td>
             <td class="p-3 whitespace-nowrap">
               <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${clsStyle}">
-                ${highlightText(r.classification, f.search)}
+                ${highlightText(r.classification, f.search, f.searchMode)}
               </span>
             </td>
-            <td class="p-3 whitespace-nowrap font-mono text-[13px] text-slate-600">
+            <td class="p-3 whitespace-nowrap font-mono text-[12.5px] text-slate-600">
               ${escapeHtml(r.startDateTime)}
             </td>
             <td class="p-3 whitespace-nowrap ${durCls}">
               ${r.duration} m
             </td>
             <td class="p-3 leading-relaxed text-slate-800">
-              ${highlightText(r.remarks, f.search)}
+              ${highlightText(r.remarks, f.search, f.searchMode)}
             </td>
           </tr>`;
-      }).join('');
-
-      tbody.querySelectorAll('input.all-chk').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const uid = chk.getAttribute('data-uid');
-          if (chk.checked) {
-            state.allSelected.add(uid);
-            chk.closest('tr').classList.add('row-selected');
-          } else {
-            state.allSelected.delete(uid);
-            chk.closest('tr').classList.remove('row-selected');
-          }
-          updateAllSelectionUI(rows);
-        });
-      });
-    }
-
-    /* =========================================================================
-       9. TAB 2: KEY SERIOUS FAILURES (TOP 20 CRITICAL ONLY)
-    ========================================================================= */
-    function populateKeyDropdowns() {
-      const zSel = document.getElementById('keyZoneFilter');
-      const dSel = document.getElementById('keyDivFilter');
-
-      const zones = Array.from(new Set(state.criticalRecords.map(r => r.zone).filter(Boolean))).sort();
-      zSel.innerHTML = '<option value="">All Zones</option>' + zones.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
-      zSel.value = state.keyFilters.zone;
-
-      const divPool = state.keyFilters.zone
-        ? state.criticalRecords.filter(r => r.zone === state.keyFilters.zone)
-        : state.criticalRecords;
-      const divs = Array.from(new Set(divPool.map(r => r.div).filter(Boolean))).sort();
-      dSel.innerHTML = '<option value="">All Divisions</option>' + divs.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-      if (!divs.includes(state.keyFilters.div)) state.keyFilters.div = '';
-      dSel.value = state.keyFilters.div;
-    }
-
-    function getFilteredKey() {
-      const f = state.keyFilters;
-      const res = state.criticalRecords.filter(r => {
-        if (f.category && r.category !== f.category) return false;
-        if (f.zone && r.zone !== f.zone) return false;
-        if (f.div && r.div !== f.div) return false;
-        if (!matchesSearch(r, f.search)) return false;
-        return true;
-      });
-      return sortList(res, state.keySort);
-    }
-
-    function updateKeySelectionUI(visibleRows) {
-      const count = state.keySelected.size;
-      const selEl = document.getElementById('keySelectedText');
-      const btn = document.getElementById('btnKeyForwardWA');
-      const lbl = document.getElementById('btnKeyForwardLabel');
-
-      selEl.textContent = `${count} selected`;
-      selEl.classList.toggle('hidden', count === 0);
-      btn.disabled = count === 0;
-      lbl.textContent = count > 0 ? `Forward to WhatsApp (${count})` : 'Forward to WhatsApp';
-
-      const headerChk = document.getElementById('keyHeaderCheck');
-      if (visibleRows && visibleRows.length > 0) {
-        headerChk.checked = visibleRows.every(r => state.keySelected.has(r.uid));
-      } else {
-        headerChk.checked = false;
-      }
-    }
-
-    function renderKeyView() {
-      const f = state.keyFilters;
-      const hasFilter = Boolean(f.category || f.zone || f.div || f.search.trim());
-      document.getElementById('btnResetKey').classList.toggle('hidden', !hasFilter);
-
-      // Category pills (NO counts)
-      const pillBox = document.getElementById('keyCategoryPills');
-      const items = [{ k: '', label: 'All Critical' }, ...CRITICAL_CATEGORIES.map(c => ({ k: c, label: c }))];
-      pillBox.innerHTML = items.map(p => {
-        const active = f.category === p.k;
-        return `<button type="button" data-cat="${escapeHtml(p.k)}"
-          class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
-            active
-              ? 'bg-rail-accent text-white border-rail-accent'
-              : 'bg-white text-slate-600 border-rail-border hover:border-rail-accent hover:text-rail-accent'
-          }">${escapeHtml(p.label)}</button>`;
-      }).join('');
-      pillBox.querySelectorAll('button[data-cat]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.keyFilters.category = btn.getAttribute('data-cat');
-          renderKeyView();
-        });
-      });
-
-      updateSortIcons('key', state.keySort);
-      const rows = getFilteredKey();
-      const tbody = document.getElementById('keyTableBody');
-
-      document.getElementById('keyShowingText').textContent = `Showing ${rows.length} of Top ${state.criticalRecords.length} critical failures`;
-      updateKeySelectionUI(rows);
-
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-slate-400 text-sm">No critical failures match the current filters.</td></tr>`;
-        return;
+        }).join('');
       }
 
-      tbody.innerHTML = rows.map(r => {
-        const checked = state.keySelected.has(r.uid);
-        const durCls = r.duration >= 60 ? 'font-bold text-red-600' : 'font-medium text-slate-700';
-        const catCls = CATEGORY_STYLES[r.category] || 'bg-slate-100 text-slate-700 border-slate-200';
-        return `
-          <tr class="${checked ? 'row-selected' : ''}">
-            <td class="p-3 text-center">
-              <input type="checkbox" class="row-chk key-chk" data-uid="${escapeHtml(r.uid)}" ${checked ? 'checked' : ''} />
-            </td>
-            <td class="p-3 whitespace-nowrap">
-              <span class="geo-pill">${highlightText(r.zone, f.search)}</span>
-            </td>
-            <td class="p-3 whitespace-nowrap">
-              <span class="geo-pill">${highlightText(r.div, f.search)}</span>
-            </td>
-            <td class="p-3 whitespace-nowrap">
-              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${catCls}">
-                ${escapeHtml(r.category)}
-              </span>
-            </td>
-            <td class="p-3 whitespace-nowrap font-mono text-[13px] text-slate-600">
-              ${escapeHtml(r.startDateTime)}
-            </td>
-            <td class="p-3 whitespace-nowrap ${durCls}">
-              ${r.duration} m
-            </td>
-            <td class="p-3 leading-relaxed text-slate-800">
-              ${highlightText(r.remarks, f.search)}
-            </td>
-          </tr>`;
-      }).join('');
+      updateAllSelectionUI(rows);
+    }
 
-      tbody.querySelectorAll('input.key-chk').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const uid = chk.getAttribute('data-uid');
-          if (chk.checked) {
-            state.keySelected.add(uid);
-            chk.closest('tr').classList.add('row-selected');
-          } else {
-            state.keySelected.delete(uid);
-            chk.closest('tr').classList.remove('row-selected');
-          }
-          updateKeySelectionUI(rows);
-        });
-      });
+    function updateAllSelectionUI(visibleRows) {
+      const count = state.allSelected.size;
+      const badge = document.getElementById('allSelectedText');
+      badge.textContent = `${count} selected`;
+      badge.classList.toggle('hidden', count === 0);
+      document.getElementById('btnAllCopyWA').disabled = count === 0;
+
+      const hdr = document.getElementById('allHeaderCheck');
+      hdr.checked = visibleRows.length > 0 && visibleRows.every(r => state.allSelected.has(r.uid));
     }
 
     /* =========================================================================
-       10. WHATSAPP FORWARDING (EXACT TEMPLATE + AUTO-CLEAR + OPTIONAL WA LINK)
+       9. CALENDAR DATE PICKER & PUBLISHED DATA FETCHER
     ========================================================================= */
-    function formatWhatsApp(records) {
-      const body = records.map(r => [
-        `Zone: ${r.zone} | Classification: ${r.classification}`,
-        `Division: ${r.div} | Date: ${r.startDateTime}`,
-        `Remarks:`,
-        `${r.remarks}`
-      ].join('\n')).join('\n\n────────────────────\n\n');
-      return `🚨 ICMS Asset Failures Summary 🚨\n\n${body}`;
-    }
+    function renderCalendar() {
+      const y = state.calYear;
+      const m = state.calMonth;
+      document.getElementById('calMonthLabel').textContent = `${MONTH_NAMES[m]} ${y}`;
 
-    function forwardSelectedToWhatsApp(mode) {
-      const isKey = mode === 'key';
-      const sortedVisible = isKey ? getFilteredKey() : getFilteredAll();
-      const selectedSet = isKey ? state.keySelected : state.allSelected;
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const grid = document.getElementById('calDaysGrid');
 
-      // Preserve current table sort order
-      const selected = sortedVisible.filter(r => selectedSet.has(r.uid));
-      if (!selected.length) return;
-
-      const text = formatWhatsApp(selected);
-      copyText(text);
-
-      // Immediately clear all selected checkboxes / state
-      selectedSet.clear();
-      document.getElementById(isKey ? 'keyHeaderCheck' : 'allHeaderCheck').checked = false;
-      if (isKey) renderKeyView();
-      else renderAllView();
-
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      showToast(`Copied ${selected.length} failure${selected.length === 1 ? '' : 's'} for WhatsApp`, false, waUrl);
-    }
-
-    /* =========================================================================
-       11. TAB SWITCHING
-    ========================================================================= */
-    function switchTab(tab) {
-      state.activeTab = tab;
-      const btnAll = document.getElementById('tabBtnAll');
-      const btnKey = document.getElementById('tabBtnKey');
-      const pAll = document.getElementById('panelAll');
-      const pKey = document.getElementById('panelKey');
-
-      const activeCls = 'px-3.5 py-1.5 rounded-md text-sm font-semibold bg-white text-rail-accent shadow-xs transition cursor-pointer';
-      const idleCls = 'px-3.5 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-rail-ink transition cursor-pointer';
-
-      if (tab === 'all') {
-        btnAll.className = activeCls;
-        btnKey.className = idleCls;
-        btnAll.setAttribute('aria-selected', 'true');
-        btnKey.setAttribute('aria-selected', 'false');
-        pAll.classList.remove('hidden');
-        pKey.classList.add('hidden');
-      } else {
-        btnKey.className = activeCls;
-        btnAll.className = idleCls;
-        btnKey.setAttribute('aria-selected', 'true');
-        btnAll.setAttribute('aria-selected', 'false');
-        pKey.classList.remove('hidden');
-        pAll.classList.add('hidden');
+      let html = '';
+      for (let i = 0; i < firstDay; i++) {
+        html += '<div></div>';
       }
-    }
-
-    /* =========================================================================
-       12. ADMIN DAILY PUBLISHER (GITHUB CONTENTS API)
-    ========================================================================= */
-    function loadGhCfg() {
-      try {
-        const s = JSON.parse(localStorage.getItem(LS_GH_KEY) || 'null');
-        if (s) {
-          document.getElementById('ghRepoFull').value = s.repoFull || 'klonemaker/AssetFailure';
-          document.getElementById('ghBranch').value = s.branch || 'main';
-          document.getElementById('ghToken').value = s.token || '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+        const hasData = state.availableDateSet.has(iso);
+        const isSel = state.currentDate === iso;
+        if (hasData) {
+          html += `<button type="button" data-cal-date="${iso}"
+            class="cal-day cal-day-available ${isSel ? 'cal-day-selected' : ''}">${d}</button>`;
+        } else {
+          html += `<button type="button" disabled class="cal-day cal-day-disabled">${d}</button>`;
         }
-      } catch (e) {}
-    }
-
-    function getGhCfg() {
-      const repoFull = document.getElementById('ghRepoFull').value.trim();
-      const [owner = '', repo = ''] = repoFull.split('/');
-      return {
-        repoFull,
-        owner: owner.trim(),
-        repo: repo.trim(),
-        branch: document.getElementById('ghBranch').value.trim() || 'main',
-        token: document.getElementById('ghToken').value.trim(),
-      };
-    }
-
-    function openAdminModal() {
-      loadGhCfg();
-      renderAdminDatesList();
-      document.getElementById('adminModal').classList.remove('hidden');
-    }
-
-    function closeAdminModal() {
-      document.getElementById('adminModal').classList.add('hidden');
-    }
-
-    async function handleAdminFile(file) {
-      if (!file) return;
-      try {
-        const parsed = await readWorkbook(file);
-        const topCriticalCount = getTop20Critical(hydrateRecords(parsed.compactRecords)).length;
-        state.adminParsed = {
-          date: parsed.detectedDate,
-          records: parsed.compactRecords,
-          criticalCount: topCriticalCount,
-          jsonStr: JSON.stringify(parsed.compactRecords),
-        };
-        document.getElementById('adminDateInput').value = parsed.detectedDate;
-        document.getElementById('adminPrevFile').textContent = file.name;
-        document.getElementById('adminPrevTotal').textContent = parsed.compactRecords.length;
-        document.getElementById('adminPrevCritical').textContent = topCriticalCount;
-        document.getElementById('adminPreview').classList.remove('hidden');
-        document.getElementById('btnPublishGH').disabled = false;
-        document.getElementById('adminStatusMsg').textContent = '';
-      } catch (err) {
-        showToast(err.message || 'Failed to parse Excel.', true);
       }
+      grid.innerHTML = html;
     }
 
-    async function ghFetch(cfg, path, opts = {}) {
-      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}${opts.method ? '' : `?ref=${encodeURIComponent(cfg.branch)}`}`;
-      const res = await fetch(url, {
-        ...opts,
-        headers: {
-          'Authorization': `Bearer ${cfg.token}`,
-          'Accept': 'application/vnd.github+json',
-          ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
-        },
-      });
-      if (res.status === 404 && !opts.method) return null;
-      if (!res.ok) {
-        const e = await res.json().catch(() => ({}));
-        throw new Error(e.message || `GitHub error (${res.status})`);
-      }
-      return res.json();
-    }
-
-    async function publishToGitHub() {
-      const cfg = getGhCfg();
-      const dateStr = document.getElementById('adminDateInput').value.trim();
-      if (!cfg.owner || !cfg.repo || !cfg.token) return showToast('Enter Repository and GitHub Token first.', true);
-      if (!dateStr || !state.adminParsed) return showToast('Select a date and Excel file first.', true);
-
-      const btn = document.getElementById('btnPublishGH');
-      const status = document.getElementById('adminStatusMsg');
-      btn.disabled = true;
-      status.textContent = 'Publishing...';
-
+    async function fetchAvailableDates() {
       try {
-        const dataPath = `data/${dateStr}.json`;
-        const existingData = await ghFetch(cfg, dataPath);
-        await ghFetch(cfg, dataPath, {
-          method: 'PUT',
-          body: JSON.stringify({
-            message: `Publish ICMS failures for ${dateStr}`,
-            content: utf8ToBase64(state.adminParsed.jsonStr),
-            branch: cfg.branch,
-            ...(existingData ? { sha: existingData.sha } : {}),
-          }),
-        });
-
-        const existingIdx = await ghFetch(cfg, 'data/dates.json');
+        const resp = await fetch(`data/dates.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) return [];
+        const raw = await resp.json();
         let list = [];
-        if (existingIdx && existingIdx.content) {
-          try { list = JSON.parse(atob(existingIdx.content.replace(/\n/g, ''))); } catch (e) {}
+        if (Array.isArray(raw)) {
+          list = raw.map(item => typeof item === 'string' ? item : item?.date).filter(Boolean);
+        } else if (Array.isArray(raw?.dates)) {
+          list = raw.dates.map(item => typeof item === 'string' ? item : item?.date).filter(Boolean);
         }
-        list = list
-          .map(d => (typeof d === 'string' ? { date: d } : d))
-          .filter(d => d && d.date !== dateStr);
-        list.push({
-          date: dateStr,
-          total: state.adminParsed.records.length,
-          critical: state.adminParsed.criticalCount,
-          updatedAt: new Date().toISOString(),
-        });
-        list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-
-        await ghFetch(cfg, 'data/dates.json', {
-          method: 'PUT',
-          body: JSON.stringify({
-            message: `Update dates.json for ${dateStr}`,
-            content: utf8ToBase64(JSON.stringify(list, null, 2)),
-            branch: cfg.branch,
-            ...(existingIdx ? { sha: existingIdx.sha } : {}),
-          }),
-        });
-
-        state.publishedDates = list;
-        state.publishedDateSet = new Set(list.map(d => d.date));
+        list = [...new Set(list)].sort().reverse();
+        state.availableDates = list;
+        state.availableDateSet = new Set(list);
+        renderCalendar();
         renderAdminDatesList();
-        syncCalToISO(dateStr);
-        loadDataset(state.adminParsed.records, { reportDate: dateStr, activeDate: dateStr });
+        return list;
+      } catch (e) {
+        return [];
+      }
+    }
 
-        status.textContent = 'Published successfully!';
-        showToast(`Published ${dateStr} to GitHub`);
+    async function loadPublishedDate(isoDate) {
+      if (!isoDate) return;
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('workspace').classList.add('hidden');
+      document.getElementById('loadingState').classList.remove('hidden');
+      document.getElementById('loadingText').textContent = `Loading report for ${formatDisplayDate(isoDate)}...`;
+
+      try {
+        const resp = await fetch(`data/${isoDate}.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`Report for ${isoDate} not found.`);
+        const payload = await resp.json();
+        const records = Array.isArray(payload) ? payload : (payload.records || []);
+        const [y, m] = isoDate.split('-').map(Number);
+        state.calYear = y;
+        state.calMonth = m - 1;
+        loadDataset(records, isoDate);
+
+        // Update URL query string cleanly
+        const url = new URL(window.location.href);
+        url.searchParams.set('date', isoDate);
+        window.history.replaceState({}, '', url.toString());
+        showToast(`Loaded ${formatDisplayDate(isoDate)} (${records.length} failures).`, 'success');
       } catch (err) {
-        status.textContent = err.message;
-        showToast(err.message || 'Publish failed.', true);
-      } finally {
-        btn.disabled = false;
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('emptyState').classList.remove('hidden');
+        showToast(err.message || 'Failed to load published date.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       10. ADMIN DAILY PUBLISHER (GITHUB CONTENTS API)
+    ========================================================================= */
+    function loadGhSettings() {
+      const repo = localStorage.getItem('ir_af_gh_repo') || 'klonemaker/AssetFailure';
+      const branch = localStorage.getItem('ir_af_gh_branch') || 'main';
+      const token = localStorage.getItem('ir_af_gh_token') || '';
+      document.getElementById('ghRepoFull').value = repo;
+      document.getElementById('ghBranch').value = branch;
+      document.getElementById('ghToken').value = token;
+    }
+
+    function saveGhSettings() {
+      localStorage.setItem('ir_af_gh_repo', document.getElementById('ghRepoFull').value.trim());
+      localStorage.setItem('ir_af_gh_branch', document.getElementById('ghBranch').value.trim() || 'main');
+      localStorage.setItem('ir_af_gh_token', document.getElementById('ghToken').value.trim());
+      showToast('GitHub settings saved locally.', 'success');
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function ghGetFileSha(repo, branch, path, token) {
+      const resp = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+      });
+      if (resp.status === 404) return null;
+      if (!resp.ok) throw new Error(`GitHub read failed (${resp.status}) for ${path}`);
+      const data = await resp.json();
+      return data.sha || null;
+    }
+
+    async function ghPutFile(repo, branch, path, contentStr, message, token) {
+      const sha = await ghGetFileSha(repo, branch, path, token);
+      const body = { message, content: utf8ToBase64(contentStr), branch };
+      if (sha) body.sha = sha;
+      const resp = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.message || `GitHub write failed (${resp.status}) for ${path}`);
+      }
+      return resp.json();
+    }
+
+    async function ghDeleteFile(repo, branch, path, message, token) {
+      const sha = await ghGetFileSha(repo, branch, path, token);
+      if (!sha) return;
+      const resp = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message, sha, branch })
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.message || `GitHub delete failed (${resp.status})`);
       }
     }
 
     function renderAdminDatesList() {
-      const box = document.getElementById('adminDatesList');
-      if (!state.publishedDates.length) {
-        box.innerHTML = '<div class="text-xs text-slate-400">No published dates found.</div>';
+      const container = document.getElementById('adminDatesList');
+      if (!state.availableDates.length) {
+        container.innerHTML = '<div class="text-xs text-slate-400">No published dates found yet.</div>';
         return;
       }
-      box.innerHTML = state.publishedDates.map(d => {
-        const confirming = state.confirmDeleteDate === d.date;
-        return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 text-xs">
-            <span class="font-semibold text-rail-ink">${escapeHtml(d.date)}</span>
-            <div class="flex items-center gap-2">
-              ${confirming
-                ? `<button type="button" data-confirm-del="${escapeHtml(d.date)}" class="px-2 py-1 rounded bg-red-600 text-white font-semibold cursor-pointer">Confirm</button>
-                   <button type="button" data-cancel-del="1" class="px-2 py-1 rounded bg-white border border-slate-200 text-slate-600 cursor-pointer">Cancel</button>`
-                : `<button type="button" data-del="${escapeHtml(d.date)}" class="text-red-600 hover:underline font-medium cursor-pointer">Delete</button>`}
-            </div>
-          </div>`;
+      container.innerHTML = state.availableDates.map(d => {
+        const isConfirming = state.confirmDeleteDate === d;
+        return `<div class="flex items-center justify-between bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span class="font-semibold text-rail-ink text-xs">${escapeHtml(formatDisplayDate(d))}</span>
+            <span class="text-[11px] font-mono text-slate-400">(${escapeHtml(d)})</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-admin-load="${escapeHtml(d)}"
+              class="px-2.5 py-1 rounded text-xs font-semibold text-rail-accent hover:bg-rail-soft cursor-pointer">
+              Open
+            </button>
+            ${isConfirming
+              ? `<button type="button" data-admin-del-confirm="${escapeHtml(d)}"
+                   class="px-2.5 py-1 rounded text-xs font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer">
+                   Confirm Delete
+                 </button>
+                 <button type="button" data-admin-del-cancel="1"
+                   class="px-2 py-1 rounded text-xs font-medium text-slate-500 hover:bg-slate-200 cursor-pointer">
+                   Cancel
+                 </button>`
+              : `<button type="button" data-admin-del="${escapeHtml(d)}"
+                   class="px-2.5 py-1 rounded text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer">
+                   Delete
+                 </button>`
+            }
+          </div>
+        </div>`;
       }).join('');
-
-      box.querySelectorAll('button[data-del]').forEach(b => b.addEventListener('click', () => {
-        state.confirmDeleteDate = b.getAttribute('data-del');
-        renderAdminDatesList();
-      }));
-      box.querySelectorAll('button[data-cancel-del]').forEach(b => b.addEventListener('click', () => {
-        state.confirmDeleteDate = null;
-        renderAdminDatesList();
-      }));
-      box.querySelectorAll('button[data-confirm-del]').forEach(b => b.addEventListener('click', () => {
-        deletePublishedDate(b.getAttribute('data-confirm-del'));
-      }));
     }
 
-    async function deletePublishedDate(dateStr) {
-      const cfg = getGhCfg();
-      if (!cfg.owner || !cfg.repo || !cfg.token) return showToast('Enter Repository & Token to delete.', true);
+    async function handleLocalExcelFile(file) {
+      if (!file) return;
+      const errEl = document.getElementById('uploadError');
+      errEl.classList.add('hidden');
       try {
-        const existing = await ghFetch(cfg, `data/${dateStr}.json`);
-        if (existing && existing.sha) {
-          await ghFetch(cfg, `data/${dateStr}.json`, {
-            method: 'DELETE',
-            body: JSON.stringify({ message: `Delete ${dateStr}`, sha: existing.sha, branch: cfg.branch }),
-          });
-        }
-        const idxFile = await ghFetch(cfg, 'data/dates.json');
-        const nextList = state.publishedDates.filter(d => d.date !== dateStr);
-        if (idxFile && idxFile.sha) {
-          await ghFetch(cfg, 'data/dates.json', {
-            method: 'PUT',
-            body: JSON.stringify({
-              message: `Remove ${dateStr} from dates.json`,
-              content: utf8ToBase64(JSON.stringify(nextList, null, 2)),
-              branch: cfg.branch,
-              sha: idxFile.sha,
-            }),
-          });
-        }
-        state.confirmDeleteDate = null;
-        state.publishedDates = nextList;
-        state.publishedDateSet = new Set(nextList.map(d => d.date));
-        renderCalendar();
-        renderAdminDatesList();
-        showToast(`Deleted ${dateStr}`);
+        const buf = await file.arrayBuffer();
+        const { rawRecords, detectedDate } = parseExcelArrayBuffer(buf, file.name);
+        loadDataset(rawRecords, detectedDate);
+        showToast(`Parsed ${rawRecords.length} failures from ${file.name}.`, 'success');
       } catch (err) {
-        showToast(err.message || 'Delete failed.', true);
+        errEl.textContent = err.message || 'Failed to parse Excel file.';
+        errEl.classList.remove('hidden');
+        showToast(err.message || 'Failed to parse Excel file.', 'error');
+      }
+    }
+
+    async function handleAdminExcelFile(file) {
+      if (!file) return;
+      const statusEl = document.getElementById('adminStatusMsg');
+      try {
+        const buf = await file.arrayBuffer();
+        const { rawRecords, detectedDate } = parseExcelArrayBuffer(buf, file.name);
+        const diag = runDiagnosticEngine(rawRecords);
+        state.adminParsed = { filename: file.name, rawRecords, criticalCount: diag.critical.length };
+
+        document.getElementById('adminDateInput').value = detectedDate;
+        document.getElementById('adminPrevFile').textContent = file.name;
+        document.getElementById('adminPrevTotal').textContent = String(rawRecords.length);
+        document.getElementById('adminPrevCritical').textContent = String(diag.critical.length);
+        document.getElementById('adminPreview').classList.remove('hidden');
+        document.getElementById('btnPublishGH').disabled = false;
+        statusEl.textContent = 'Ready to publish.';
+      } catch (err) {
+        state.adminParsed = null;
+        document.getElementById('btnPublishGH').disabled = true;
+        statusEl.textContent = err.message || 'Error parsing file.';
+        showToast(err.message || 'Error parsing Excel file.', 'error');
       }
     }
 
     /* =========================================================================
-       13. EVENT WIRING
+       11. EVENT WIRING & INITIALIZATION
     ========================================================================= */
-    document.addEventListener('DOMContentLoaded', () => {
-      // Local Excel uploads
-      ['fileInputTop', 'fileInputHero'].forEach(id => {
-        document.getElementById(id).addEventListener('change', e => {
-          handleLocalFile(e.target.files[0]);
-          e.target.value = '';
-        });
-      });
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const isKey = tab === 'key';
+      const btnKey = document.getElementById('tabBtnKey');
+      const btnAll = document.getElementById('tabBtnAll');
 
-      const dz = document.getElementById('dropZoneLocal');
-      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drop-active'); }));
-      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drop-active'); }));
-      dz.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handleLocalFile(e.dataTransfer.files[0]); });
+      const activeCls = 'px-4 py-2 rounded-md text-[15px] font-semibold bg-white text-rail-accent shadow-xs transition cursor-pointer';
+      const idleCls = 'px-4 py-2 rounded-md text-[15px] font-medium text-slate-600 hover:text-rail-ink transition cursor-pointer';
 
-      // Tabs
-      document.getElementById('tabBtnAll').addEventListener('click', () => switchTab('all'));
+      btnKey.className = isKey ? activeCls : idleCls;
+      btnAll.className = !isKey ? activeCls : idleCls;
+      btnKey.setAttribute('aria-selected', String(isKey));
+      btnAll.setAttribute('aria-selected', String(!isKey));
+
+      document.getElementById('panelKey').classList.toggle('hidden', !isKey);
+      document.getElementById('panelAll').classList.toggle('hidden', isKey);
+    }
+
+    function wireEvents() {
+      // Tab switching
       document.getElementById('tabBtnKey').addEventListener('click', () => switchTab('key'));
+      document.getElementById('tabBtnAll').addEventListener('click', () => switchTab('all'));
 
-      // Copy shareable date link
-      document.getElementById('btnCopyDateLink').addEventListener('click', () => {
-        const url = new URL(window.location.href);
-        if (state.activeDate) url.searchParams.set('date', state.activeDate);
-        copyText(url.toString());
-        showToast(state.activeDate ? `Copied link for ${formatDisplayDate(state.activeDate)}` : 'Copied page link');
+      // File upload (top & hero & drag-drop)
+      document.getElementById('fileInputTop').addEventListener('change', e => {
+        handleLocalExcelFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('fileInputHero').addEventListener('change', e => {
+        handleLocalExcelFile(e.target.files[0]);
+        e.target.value = '';
       });
 
-      // Calendar
-      document.getElementById('btnCalendarTrigger').addEventListener('click', e => { e.stopPropagation(); toggleCalendar(); });
-      document.getElementById('btnCalPrev').addEventListener('click', () => {
-        state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar();
+      const dropLocal = document.getElementById('dropZoneLocal');
+      dropLocal.addEventListener('dragover', e => { e.preventDefault(); dropLocal.classList.add('drop-active'); });
+      dropLocal.addEventListener('dragleave', () => dropLocal.classList.remove('drop-active'));
+      dropLocal.addEventListener('drop', e => {
+        e.preventDefault();
+        dropLocal.classList.remove('drop-active');
+        if (e.dataTransfer.files[0]) handleLocalExcelFile(e.dataTransfer.files[0]);
       });
-      document.getElementById('btnCalNext').addEventListener('click', () => {
-        state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar();
-      });
-      document.getElementById('btnCalLatest').addEventListener('click', () => {
-        if (!state.publishedDates.length) return;
-        closeCalendar();
-        loadPublishedDate(state.publishedDates[0].date);
+
+      // Calendar controls
+      const calPopover = document.getElementById('calendarPopover');
+      const calTrigger = document.getElementById('btnCalendarTrigger');
+      calTrigger.addEventListener('click', e => {
+        e.stopPropagation();
+        const open = calPopover.classList.toggle('hidden');
+        calTrigger.setAttribute('aria-expanded', String(!open));
+        if (!open) renderCalendar();
       });
       document.addEventListener('click', e => {
-        if (!document.getElementById('calendarWrapper').contains(e.target)) closeCalendar();
+        if (!document.getElementById('calendarWrapper').contains(e.target)) {
+          calPopover.classList.add('hidden');
+          calTrigger.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.getElementById('btnCalPrev').addEventListener('click', () => {
+        state.calMonth--;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+        renderCalendar();
+      });
+      document.getElementById('btnCalNext').addEventListener('click', () => {
+        state.calMonth++;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+        renderCalendar();
+      });
+      document.getElementById('btnCalLatest').addEventListener('click', () => {
+        if (state.availableDates.length) {
+          calPopover.classList.add('hidden');
+          loadPublishedDate(state.availableDates[0]);
+        } else {
+          showToast('No published dates available.', 'error');
+        }
+      });
+      document.getElementById('calDaysGrid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-cal-date]');
+        if (!btn) return;
+        calPopover.classList.add('hidden');
+        loadPublishedDate(btn.getAttribute('data-cal-date'));
+      });
+      document.getElementById('btnCopyDateLink').addEventListener('click', () => {
+        const url = new URL(window.location.href);
+        if (state.currentDate) url.searchParams.set('date', state.currentDate);
+        url.searchParams.delete('admin');
+        if (copyTextToClipboard(url.toString())) {
+          showToast('Date link copied to clipboard.', 'success');
+        }
       });
 
-      // Tab 1 (All Failures) controls
-      document.getElementById('allSearchInput').addEventListener('input', e => {
-        state.allFilters.search = e.target.value;
-        renderAllView();
+      // Tab 1 (Key Serious Failures) filters
+      document.getElementById('systemicAlertsList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-alert-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-alert-id');
+        state.activeAlertId = state.activeAlertId === id ? '' : id;
+        renderKeyView();
       });
-      document.getElementById('btnClearAllSearch').addEventListener('click', () => {
-        state.allFilters.search = '';
-        document.getElementById('allSearchInput').value = '';
-        renderAllView();
+      document.getElementById('keyCategoryPills').addEventListener('click', e => {
+        const btn = e.target.closest('[data-key-cat]');
+        if (!btn) return;
+        state.keyFilters.category = btn.getAttribute('data-key-cat');
+        renderKeyView();
       });
-      document.getElementById('btnClearAllFilters').addEventListener('click', () => {
-        state.allFilters = { zone: '', classification: '', search: '' };
-        document.getElementById('allSearchInput').value = '';
-        renderAllView();
+      document.getElementById('keyLensPills').addEventListener('click', e => {
+        const btn = e.target.closest('[data-key-lens]');
+        if (!btn) return;
+        state.keyFilters.lens = btn.getAttribute('data-key-lens');
+        renderKeyView();
       });
-      document.getElementById('allHeaderCheck').addEventListener('change', e => {
-        const rows = getFilteredAll();
-        if (e.target.checked) rows.forEach(r => state.allSelected.add(r.uid));
-        else rows.forEach(r => state.allSelected.delete(r.uid));
-        renderAllView();
-      });
-      document.getElementById('btnAllForwardWA').addEventListener('click', () => forwardSelectedToWhatsApp('all'));
-
-      // Tab 2 (Key Serious Failures) controls
       document.getElementById('keyZoneFilter').addEventListener('change', e => {
         state.keyFilters.zone = e.target.value;
-        populateKeyDropdowns();
+        updateKeyDivDropdown();
         renderKeyView();
       });
       document.getElementById('keyDivFilter').addEventListener('change', e => {
@@ -1901,62 +2145,315 @@
         state.keyFilters.search = e.target.value;
         renderKeyView();
       });
+      document.getElementById('btnClearKeySearch').addEventListener('click', () => {
+        state.keyFilters.search = '';
+        document.getElementById('keySearchInput').value = '';
+        renderKeyView();
+      });
+      document.getElementById('keyModeWords').addEventListener('click', () => {
+        state.keyFilters.searchMode = 'words';
+        renderKeyView();
+      });
+      document.getElementById('keyModeExact').addEventListener('click', () => {
+        state.keyFilters.searchMode = 'exact';
+        renderKeyView();
+      });
       document.getElementById('btnResetKey').addEventListener('click', () => {
-        state.keyFilters = { category: '', zone: '', div: '', search: '' };
+        state.activeAlertId = '';
+        state.keyFilters = { category: '', lens: '', zone: '', div: '', search: '', searchMode: state.keyFilters.searchMode };
         document.getElementById('keySearchInput').value = '';
         populateKeyDropdowns();
         renderKeyView();
       });
+
+      // Tab 1 Selection & Actions
       document.getElementById('keyHeaderCheck').addEventListener('change', e => {
         const rows = getFilteredKey();
         if (e.target.checked) rows.forEach(r => state.keySelected.add(r.uid));
         else rows.forEach(r => state.keySelected.delete(r.uid));
         renderKeyView();
       });
-      document.getElementById('btnKeyForwardWA').addEventListener('click', () => forwardSelectedToWhatsApp('key'));
+      document.getElementById('btnKeyClearSel').addEventListener('click', () => {
+        state.keySelected.clear();
+        renderKeyView();
+      });
+      document.getElementById('btnKeyCopyWA').addEventListener('click', () => {
+        const selected = state.criticalRecords.filter(r => state.keySelected.has(r.uid));
+        if (!selected.length) return;
+        const msg = buildWhatsAppMessage(selected, false);
+        const copied = copyTextToClipboard(msg);
+        state.keySelected.clear();
+        renderKeyView();
+        showToast(
+          copied
+            ? `Copied ${selected.length} failure(s) for WhatsApp & cleared selection.`
+            : 'Could not copy to clipboard.',
+          copied ? 'success' : 'error'
+        );
+      });
+      document.getElementById('btnKeyExportExcel').addEventListener('click', () => {
+        const rows = getFilteredKey();
+        exportRecordsToExcel(rows, 'KeySerious', `ICMS_Key_Serious_${state.currentDate || 'Report'}.xlsx`);
+      });
 
-      // Sorting
+      // Tab 1 Table Delegation (checkboxes)
+      document.getElementById('keyTableBody').addEventListener('change', e => {
+        if (!e.target.classList.contains('key-row-chk')) return;
+        const uid = e.target.getAttribute('data-uid');
+        if (e.target.checked) state.keySelected.add(uid);
+        else state.keySelected.delete(uid);
+        e.target.closest('tr').classList.toggle('row-selected', e.target.checked);
+        updateKeySelectionUI(getFilteredKey());
+      });
+
+      // Tab 2 (All Failures) filters
+      document.getElementById('zoneTileGrid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-all-zone]');
+        if (!btn) return;
+        state.allFilters.zone = btn.getAttribute('data-all-zone');
+        renderAllView();
+      });
+      document.getElementById('classificationPills').addEventListener('click', e => {
+        const btn = e.target.closest('[data-all-cls]');
+        if (!btn) return;
+        state.allFilters.classification = btn.getAttribute('data-all-cls');
+        renderAllView();
+      });
+      document.getElementById('allSearchInput').addEventListener('input', e => {
+        state.allFilters.search = e.target.value;
+        renderAllView();
+      });
+      document.getElementById('btnClearAllSearch').addEventListener('click', () => {
+        state.allFilters.search = '';
+        document.getElementById('allSearchInput').value = '';
+        renderAllView();
+      });
+      document.getElementById('allModeWords').addEventListener('click', () => {
+        state.allFilters.searchMode = 'words';
+        renderAllView();
+      });
+      document.getElementById('allModeExact').addEventListener('click', () => {
+        state.allFilters.searchMode = 'exact';
+        renderAllView();
+      });
+      document.getElementById('btnClearAllFilters').addEventListener('click', () => {
+        state.allFilters = { zone: '', classification: '', search: '', searchMode: state.allFilters.searchMode };
+        document.getElementById('allSearchInput').value = '';
+        renderAllView();
+      });
+
+      // Tab 2 Selection & Actions
+      document.getElementById('allHeaderCheck').addEventListener('change', e => {
+        const rows = getFilteredAll();
+        if (e.target.checked) rows.forEach(r => state.allSelected.add(r.uid));
+        else rows.forEach(r => state.allSelected.delete(r.uid));
+        renderAllView();
+      });
+      document.getElementById('btnAllClearSel').addEventListener('click', () => {
+        state.allSelected.clear();
+        renderAllView();
+      });
+      document.getElementById('btnAllCopyWA').addEventListener('click', () => {
+        const selected = state.allRecords.filter(r => state.allSelected.has(r.uid));
+        if (!selected.length) return;
+        const msg = buildWhatsAppMessage(selected, false);
+        const copied = copyTextToClipboard(msg);
+        state.allSelected.clear();
+        renderAllView();
+        showToast(
+          copied
+            ? `Copied ${selected.length} failure(s) for WhatsApp & cleared selection.`
+            : 'Could not copy to clipboard.',
+          copied ? 'success' : 'error'
+        );
+      });
+      document.getElementById('btnAllExportExcel').addEventListener('click', () => {
+        const rows = getFilteredAll();
+        exportRecordsToExcel(rows, 'AllFailures', `ICMS_All_Failures_${state.currentDate || 'Report'}.xlsx`);
+      });
+
+      // Tab 2 Table Delegation (checkboxes)
+      document.getElementById('allTableBody').addEventListener('change', e => {
+        if (!e.target.classList.contains('all-row-chk')) return;
+        const uid = e.target.getAttribute('data-uid');
+        if (e.target.checked) state.allSelected.add(uid);
+        else state.allSelected.delete(uid);
+        e.target.closest('tr').classList.toggle('row-selected', e.target.checked);
+        updateAllSelectionUI(getFilteredAll());
+      });
+
+      // Column Sorting (both tables)
       document.querySelectorAll('th.sortable').forEach(th => {
         th.addEventListener('click', () => {
           const tbl = th.getAttribute('data-table');
           const field = th.getAttribute('data-sort');
-          const cfg = tbl === 'key' ? state.keySort : state.allSort;
-          if (cfg.field === field) cfg.dir = cfg.dir === 'asc' ? 'desc' : 'asc';
-          else { cfg.field = field; cfg.dir = field === 'duration' ? 'desc' : 'asc'; }
+          const sortObj = tbl === 'key' ? state.keySort : state.allSort;
+          if (sortObj.field === field) {
+            sortObj.dir = sortObj.dir === 'asc' ? 'desc' : 'asc';
+          } else {
+            sortObj.field = field;
+            sortObj.dir = (field === 'duration' || field === 'riskScore') ? 'desc' : 'asc';
+          }
           if (tbl === 'key') renderKeyView();
           else renderAllView();
         });
       });
 
-      // Admin Modal
-      document.getElementById('btnOpenAdmin').addEventListener('click', openAdminModal);
-      document.getElementById('btnOpenAdminHero').addEventListener('click', openAdminModal);
-      document.getElementById('btnCloseAdmin').addEventListener('click', closeAdminModal);
-      document.getElementById('adminModal').addEventListener('click', e => { if (e.target.id === 'adminModal') closeAdminModal(); });
-      document.getElementById('btnSaveGh').addEventListener('click', () => {
-        const cfg = getGhCfg();
-        localStorage.setItem(LS_GH_KEY, JSON.stringify({ repoFull: cfg.repoFull, branch: cfg.branch, token: cfg.token }));
-        showToast('GitHub settings saved');
+      // Admin Modal Controls
+      const openAdmin = () => {
+        loadGhSettings();
+        renderAdminDatesList();
+        document.getElementById('adminModal').classList.remove('hidden');
+      };
+      const closeAdmin = () => {
+        state.confirmDeleteDate = null;
+        document.getElementById('adminModal').classList.add('hidden');
+      };
+      document.getElementById('btnOpenAdmin').addEventListener('click', openAdmin);
+      document.getElementById('btnOpenAdminHero').addEventListener('click', openAdmin);
+      document.getElementById('btnCloseAdmin').addEventListener('click', closeAdmin);
+      document.getElementById('adminModal').addEventListener('click', e => {
+        if (e.target.id === 'adminModal') closeAdmin();
       });
+      document.getElementById('btnSaveGh').addEventListener('click', saveGhSettings);
       document.getElementById('btnClearToken').addEventListener('click', () => {
-        const cfg = getGhCfg();
+        localStorage.removeItem('ir_af_gh_token');
         document.getElementById('ghToken').value = '';
-        localStorage.setItem(LS_GH_KEY, JSON.stringify({ repoFull: cfg.repoFull, branch: cfg.branch, token: '' }));
-        showToast('Token cleared');
+        showToast('Saved token cleared.', 'info');
       });
+      document.getElementById('btnRefreshDates').addEventListener('click', async () => {
+        await fetchAvailableDates();
+        showToast('Refreshed published dates.', 'info');
+      });
+
       document.getElementById('adminFileInput').addEventListener('change', e => {
-        handleAdminFile(e.target.files[0]);
+        handleAdminExcelFile(e.target.files[0]);
         e.target.value = '';
       });
-      const adz = document.getElementById('adminDropZone');
-      ['dragenter', 'dragover'].forEach(ev => adz.addEventListener(ev, e => { e.preventDefault(); adz.classList.add('drop-active'); }));
-      ['dragleave', 'drop'].forEach(ev => adz.addEventListener(ev, e => { e.preventDefault(); adz.classList.remove('drop-active'); }));
-      adz.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handleAdminFile(e.dataTransfer.files[0]); });
-      document.getElementById('btnPublishGH').addEventListener('click', publishToGitHub);
-      document.getElementById('btnRefreshDates').addEventListener('click', initViewer);
+      const adminDrop = document.getElementById('adminDropZone');
+      adminDrop.addEventListener('dragover', e => { e.preventDefault(); adminDrop.classList.add('drop-active'); });
+      adminDrop.addEventListener('dragleave', () => adminDrop.classList.remove('drop-active'));
+      adminDrop.addEventListener('drop', e => {
+        e.preventDefault();
+        adminDrop.classList.remove('drop-active');
+        if (e.dataTransfer.files[0]) handleAdminExcelFile(e.dataTransfer.files[0]);
+      });
 
-      initViewer();
-    });
+      document.getElementById('btnPublishGH').addEventListener('click', async () => {
+        const repo = document.getElementById('ghRepoFull').value.trim();
+        const branch = document.getElementById('ghBranch').value.trim() || 'main';
+        const token = document.getElementById('ghToken').value.trim();
+        const dateStr = document.getElementById('adminDateInput').value;
+        const statusEl = document.getElementById('adminStatusMsg');
+
+        if (!repo || !token) {
+          showToast('Please enter GitHub Repository and Fine-Grained PAT.', 'error');
+          return;
+        }
+        if (!dateStr || !state.adminParsed) {
+          showToast('Please select a date and Excel file first.', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('btnPublishGH');
+        btn.disabled = true;
+        statusEl.textContent = 'Publishing to GitHub...';
+
+        try {
+          saveGhSettings();
+          const payload = {
+            date: dateStr,
+            publishedAt: new Date().toISOString(),
+            total: state.adminParsed.rawRecords.length,
+            records: state.adminParsed.rawRecords,
+          };
+          await ghPutFile(repo, branch, `data/${dateStr}.json`, JSON.stringify(payload), `Publish ICMS report ${dateStr}`, token);
+
+          const nextDates = [...new Set([dateStr, ...state.availableDates])].sort().reverse();
+          await ghPutFile(repo, branch, 'data/dates.json', JSON.stringify(nextDates, null, 2), `Update dates.json with ${dateStr}`, token);
+
+          state.availableDates = nextDates;
+          state.availableDateSet = new Set(nextDates);
+          renderCalendar();
+          renderAdminDatesList();
+          loadDataset(state.adminParsed.rawRecords, dateStr);
+          statusEl.textContent = `Published ${dateStr} successfully!`;
+          showToast(`Published ${formatDisplayDate(dateStr)} to GitHub.`, 'success');
+        } catch (err) {
+          statusEl.textContent = err.message || 'Publish failed.';
+          showToast(err.message || 'Publish failed.', 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('adminDatesList').addEventListener('click', async e => {
+        const loadBtn = e.target.closest('[data-admin-load]');
+        if (loadBtn) {
+          const d = loadBtn.getAttribute('data-admin-load');
+          closeAdmin();
+          loadPublishedDate(d);
+          return;
+        }
+        const delBtn = e.target.closest('[data-admin-del]');
+        if (delBtn) {
+          state.confirmDeleteDate = delBtn.getAttribute('data-admin-del');
+          renderAdminDatesList();
+          return;
+        }
+        if (e.target.closest('[data-admin-del-cancel]')) {
+          state.confirmDeleteDate = null;
+          renderAdminDatesList();
+          return;
+        }
+        const confirmBtn = e.target.closest('[data-admin-del-confirm]');
+        if (confirmBtn) {
+          const d = confirmBtn.getAttribute('data-admin-del-confirm');
+          const repo = document.getElementById('ghRepoFull').value.trim();
+          const branch = document.getElementById('ghBranch').value.trim() || 'main';
+          const token = document.getElementById('ghToken').value.trim();
+          if (!repo || !token) {
+            showToast('Enter GitHub repo and PAT to delete.', 'error');
+            return;
+          }
+          try {
+            await ghDeleteFile(repo, branch, `data/${d}.json`, `Delete ICMS report ${d}`, token);
+            const nextDates = state.availableDates.filter(x => x !== d);
+            await ghPutFile(repo, branch, 'data/dates.json', JSON.stringify(nextDates, null, 2), `Remove ${d} from dates.json`, token);
+            state.availableDates = nextDates;
+            state.availableDateSet = new Set(nextDates);
+            state.confirmDeleteDate = null;
+            renderCalendar();
+            renderAdminDatesList();
+            showToast(`Deleted ${formatDisplayDate(d)} from GitHub.`, 'success');
+          } catch (err) {
+            showToast(err.message || 'Delete failed.', 'error');
+          }
+        }
+      });
+    }
+
+    async function init() {
+      wireEvents();
+      loadGhSettings();
+      renderCalendar();
+
+      const params = new URLSearchParams(window.location.search);
+      const dates = await fetchAvailableDates();
+
+      if (params.get('admin') === '1') {
+        document.getElementById('adminModal').classList.remove('hidden');
+      }
+
+      const reqDate = params.get('date');
+      if (reqDate && state.availableDateSet.has(reqDate)) {
+        await loadPublishedDate(reqDate);
+      } else if (dates.length > 0) {
+        await loadPublishedDate(dates[0]);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
