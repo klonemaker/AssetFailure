@@ -940,49 +940,63 @@
       {
         lens: 'Safety Critical',
         tag: 'Derailment / Off-Track',
-        pts: 62,
+        pts: 64,
         catHint: 'Coach & Wagon',
         test: (r, rem, sh) => sh === 'DERL' || /\bderail(ed|ment)?\b|\boff[\s-]?track\b/i.test(rem)
       },
       {
         lens: 'Safety Critical',
         tag: 'Signal Fly-Back / SPAD Risk',
-        pts: 56,
+        pts: 58,
         catHint: 'Signaling & Telecom',
         test: (r, rem) => /(flew back|auto put back|raised back automatically|raised itself|spad|pass(?:ed)? the signal|overshoot|not obey|not obye|all signal flashing|all track circuit.*red|all up\/dn tracks failed)/i.test(rem)
       },
       {
         lens: 'Safety Critical',
         tag: 'Active Fire / Smoke / Burn',
-        pts: 54,
+        pts: 58,
         catHint: null,
-        test: (r, rem) => /(fire.*axle|axle.*fire|smoke.*transformer|transformer.*smoke|heavy smok|smoke.*coach|coach.*smoke|fire alarm|relay room.*fire|short circuit|mcb.*burnt|em pad.*burnt|resistance.*heat|burnt in pannel|rat.*pannel|smoke from ac)/i.test(rem)
+        test: (r, rem) => /(\bfire\b|smoke.*transformer|transformer.*smoke|heavy smok|smoke.*coach|coach.*smoke|fire alarm|relay room.*fire|short circuit|mcb.*burnt|em pad.*burnt|resistance.*heat|burnt in pannel|rat.*pannel|smoke from ac|burning smell|sparking)/i.test(rem)
+      },
+      {
+        lens: 'Safety Critical',
+        tag: 'Bridge Structural Failure',
+        pts: 56,
+        catHint: 'Track / Engineering',
+        test: (r, rem) => !/weigh\s*bridge/i.test(rem) && /(bridge girder|diagonal member|channel sleeper|bridge.*(crack|fracture|broken|damage|defect|scour|settle|tilt|sink|bearing|pier|abutment|bed block|timber|sleeper|bolt|plate|weld|fail)|girder.*(crack|broken|damage|defect|fracture|fail)|(major|minor)\s+bridge.*(defect|crack|damage|scour|fail)|br\.?\s*no\.?\s*\d+.*(crack|damage|broken|defect|scour|girder|bearing))/i.test(rem)
       },
       {
         lens: 'Safety Critical',
         tag: 'Confirmed Hot Axle',
-        pts: 52,
+        pts: 54,
         catHint: 'Coach & Wagon',
         test: (r, rem, sh) => sh === 'HEG' || (/\bhot axle\b/i.test(rem) && !/no hot axle|no symptoms of hot axle|no h\/a|within.*limit|found normal/i.test(rem))
       },
       {
         lens: 'Safety Critical',
         tag: 'Train Parting / Uncoupling',
-        pts: 50,
+        pts: 52,
         catHint: 'Coach & Wagon',
         test: (r, rem, sh) => sh === 'TUG' || sh === 'CPDG' || sh === 'CPDP' || /(train parting|parting in|cbc uncoupled|load uncoupled|load decouple|train uncouple|uncoupled.*wagon|buffer entangled|knuckle pin broken|coupler height)/i.test(rem)
       },
       {
         lens: 'Safety Critical',
         tag: 'OHE / Pantograph Breakdown',
-        pts: 46,
+        pts: 50,
         catHint: 'OHE & Locomotive',
         test: (r, rem, sh) => sh === 'ETFB' || /(panto.*broken|broken.*panto|both panto|entangled with pantograph|core insulator.*break|bracket insulator.*broken|drop arm|ohe breakdown|ohe wire ranging|snapping|panto horn broken)/i.test(rem)
       },
       {
         lens: 'Safety Critical',
+        tag: 'Long Duration OHE Failure',
+        pts: 48,
+        catHint: 'OHE & Locomotive',
+        test: (r, rem, sh) => (['OHE', 'OHEOTH', 'GRID', 'REOHE'].includes(sh) || r.mainHead === 'OHE' || /(ohe.*fail|ohe.*trip|ohe.*out|ohe.*fault|ohe.*not holding|ohe.*supply.*not|low voltage.*ohe|ohe.*low voltage|grid fail)/i.test(rem)) && r.duration >= 30
+      },
+      {
+        lens: 'Safety Critical',
         tag: 'Hazmat / Oil / Fuel Leakage',
-        pts: 45,
+        pts: 46,
         catHint: 'Coach & Wagon',
         test: (r, rem) => /(oil leakage|fuel leakage|heavy leakage.*btpn|btpn.*leakage)/i.test(rem)
       },
@@ -997,24 +1011,31 @@
       // LENS 2: MATERIAL / METALLURGY
       {
         lens: 'Material / Metallurgy',
-        tag: 'Rail / Weld / Girder Fracture',
-        pts: 54,
+        tag: 'Rail / Weld / Track Fracture',
+        pts: 56,
         catHint: 'Track / Engineering',
-        test: (r, rem, sh) => sh === 'RF' || sh === 'WF' || sh === 'TRB' || /(rail fracture|weld failure|weld crack|bridge girder|diagonal member|visual crack|tongue rail crack|crack in sej|fishplate.*crack|cms chipped|stretcher bar broken|slide chair bolt)/i.test(rem)
+        test: (r, rem, sh) => sh === 'RF' || sh === 'WF' || sh === 'TRB' || /(rail fracture|weld failure|weld crack|visual crack|tongue rail crack|crack in sej|fishplate.*crack|cms chipped|stretcher bar broken|slide chair bolt|\bfracture\b)/i.test(rem)
       },
       {
         lens: 'Material / Metallurgy',
         tag: 'USFD Metallurgy Flaw',
-        pts: 44,
+        pts: 46,
         catHint: 'Track / Engineering',
         test: (r, rem, sh) => sh === 'IMR' || /\bimr\b|\bdfwr\b|\busfd\b/i.test(rem)
       },
       {
         lens: 'Material / Metallurgy',
-        tag: 'Suspension / Wheel / Bearing Defect',
-        pts: 46,
+        tag: 'Wheel Defect / Flat Tyre',
+        pts: 52,
         catHint: 'Coach & Wagon',
-        test: (r, rem, sh) => sh === 'EMDG' || /(spring broken|springs.*broken|helical spring|snubber spring|primary.*spring|flat wheel|flat tyre|defective wheel|metal deposit|em pad|empad|damper bolt missing|adaptor canted|adopter canted|bss hanger|body bulge|bottom hole|brake shoe missing)/i.test(rem)
+        test: (r, rem) => /(flat wheel|flat tyre|defective wheel|wheel.*crack|crack.*wheel|wheel.*skid|wheel.*shell|wheel.*flange|wheel.*damage|wheel.*broken|metal deposit|tyre defect)/i.test(rem)
+      },
+      {
+        lens: 'Material / Metallurgy',
+        tag: 'Undergear Crack / Suspension Defect',
+        pts: 50,
+        catHint: 'Coach & Wagon',
+        test: (r, rem, sh) => sh === 'EMDG' || sh === 'HNPG' || /(under\s*gear|spring broken|springs.*broken|helical spring|snubber spring|primary.*spring|coil spring|em pad|empad|damper bolt missing|adaptor canted|adopter canted|bss hanger|brake beam|equalis.*beam|bogie.*crack|trolley.*crack|frame.*crack|axle box.*crack|bolster.*crack|underframe.*crack|body bulge|bottom hole|brake shoe missing|hanging part|connecting rod pin)/i.test(rem)
       },
       {
         lens: 'Material / Metallurgy',
@@ -1027,17 +1048,24 @@
       // LENS 3: PROCEDURAL / SYSTEMIC
       {
         lens: 'Procedural / Systemic',
+        tag: 'VDU / Panel Defective or Blank',
+        pts: 52,
+        catHint: 'Signaling & Telecom',
+        test: (r, rem, sh) => sh === 'PANF' || /(vdu.*(no light|blank|fail|defective|out of order|hang|freeze)|panel.*(no light|blank|fail|defective|out of order|locked)|both vdu|ei system fail|rri.*fail|route not cancelled|emergency signal cancellation button broken|button stuck)/i.test(rem)
+      },
+      {
+        lens: 'Procedural / Systemic',
+        tag: 'IPS / Battery System Failure',
+        pts: 50,
+        catHint: 'Signaling & Telecom',
+        test: (r, rem) => /(ips\s*(fail|not work|down|trip|defect|fault|off)|integrated power supply|battery\s*(system|bank|charger)?\s*(fail|down|low|drain|defect|fault|dead)|at supply.*burnt|mcb.*at supply)/i.test(rem)
+      },
+      {
+        lens: 'Procedural / Systemic',
         tag: 'Procedural: Uncoordinated Work',
         pts: 42,
         catHint: null,
         test: (r, rem, sh) => sh === 'STCC' || /(cable cut|cabble cut|cable were cut|without.*permission|without.*prior information|trenching work|fish plate.*opened|machine tamping)/i.test(rem)
-      },
-      {
-        lens: 'Procedural / Systemic',
-        tag: 'Interlocking / Power Defect',
-        pts: 42,
-        catHint: 'Signaling & Telecom',
-        test: (r, rem, sh) => sh === 'PANF' || /(vdu.*no light|panel.*no light|both vdu|panel.*out of order|panel locked|route not cancelled|battery system fail|ips not work|relay defective|relay fault|emergency signal cancellation button broken|button stuck)/i.test(rem)
       },
       {
         lens: 'Procedural / Systemic',
@@ -1046,13 +1074,6 @@
         catHint: 'OHE & Locomotive',
         test: (r, rem, sh) => sh === 'EPFMID' || sh === 'ELORWP' || /(badly overdue|both cab horn|vcd isolate|rf communication fail|traction bogie|3tm loco|brake electronics fail|rear loco traction failed|stalled.*excess load|all load jaam|whole train jaam|full train jam)/i.test(rem)
       },
-      {
-        lens: 'Procedural / Systemic',
-        tag: 'Operational: Block / Comm Blackout',
-        pts: 32,
-        catHint: 'Signaling & Telecom',
-        test: (r, rem) => /(all communication failed|cto phone.*out|control phone.*out|both.*bpac failed|both.*hsdac|both dlbi.*tlbi|block burst|data logger)/i.test(rem)
-      },
 
       // LENS 4: NEEDS DETAILED ANALYSIS
       {
@@ -1060,7 +1081,7 @@
         tag: 'Detailed Analysis: Point / Relay / Pressure',
         pts: 28,
         catHint: null,
-        test: (r, rem) => /(point.*flash|flashing|pressure drop|bp.*drop|fp.*drop|brake binding|hanging part|air spring|signal.*blank|track.*drop|track circuit fail|axle counter fail|tripping|low voltage|ohe trip|grid fail)/i.test(rem)
+        test: (r, rem) => /(point.*flash|flashing|relay defective|relay fault|pressure drop|bp.*drop|fp.*drop|brake binding|air spring|signal.*blank|track.*drop|track circuit fail|axle counter fail|bpac fail|hsdac fail|ufsbi.*fail|block instrument.*fail)/i.test(rem)
       },
     ];
 
@@ -1074,10 +1095,30 @@
       const isCatastrophicInternal =
         /\bderail(ed|ment)?\b/.test(rem) ||
         (/\bhot axle\b/.test(rem) && !/no hot axle|no symptoms of hot axle|no h\/a|within.*limit|found normal/.test(rem)) ||
-        /(rail fracture|weld failure|bridge girder|knuckle pin broken|load uncoupled|cbc uncoupled|buffer entangled|glued joint became defective|oil leakage.*btpn|btpn.*oil leakage|pu pad gap|adaptor canted|adopter canted)/.test(rem) ||
+        /(rail fracture|weld failure|bridge girder|diagonal member|knuckle pin broken|load uncoupled|cbc uncoupled|buffer entangled|glued joint became defective|oil leakage.*btpn|btpn.*oil leakage|pu pad gap|adaptor canted|adopter canted)/.test(rem) ||
         (rem.includes('relay room') && rem.includes('fire'));
 
       if (isCatastrophicInternal) return false;
+
+      // 1. Explicitly exclude Block Bursts & routine scheduled block overruns
+      if (['BBENG', 'BBST', 'BBOHE', 'ESTF'].includes(sh)) return true;
+      if (/(block burst|burst by\s*\d+|cleared at .*burst|or burst|or burs\b|undue additional time to p\/out|(unimat|pqrs|utv machine|girder work|destressing|rail panel unloading|brm line)\s*block\s*(permitted|allowed))/i.test(rem)) {
+        return true;
+      }
+
+      // 2. Explicitly exclude Data Logger / COA failures
+      if (sh === 'ICMS') return true;
+      if (/(data logger|coa failed|coa not working|mouse not working|keyboard defective|time not pic-up|not auto updated|manually report in coa|feed manually)/i.test(rem) &&
+          !/(vdu|panel.*no light|panel.*blank|ips|battery|relay|flew back|all track)/.test(rem)) {
+        return true;
+      }
+
+      // 3. Explicitly exclude Control Phone / Telecom Phone outages
+      if (sh === 'CCOMP') return true;
+      if (/(control phone|adm phone|pstn phone|auto\/control phone|cto phone|m\/phone|magneto\s*telephone|megnetotelephone|recording phone|gate phone|voip|all communication failed)/i.test(rem) &&
+          !/(vdu|panel.*no light|panel.*blank|ips|battery|relay|flew back|cable cut)/.test(rem)) {
+        return true;
+      }
 
       // Exclude external hazards, ACP, runovers, weather, crew shortages, LC gate road collisions, miscreants
       if (cls === 'LAW AND ORDER' || cls === 'OTHER') return true;
@@ -1261,10 +1302,11 @@
       // 3b. Division + Asset Defect Type Clusters
       const clusterDefs = [
         { key: 'usfd', label: 'USFD/IMR', min: 3, match: r => r.tags.some(t => t.tag === 'USFD Metallurgy Flaw') },
-        { key: 'spring', label: 'Broken Springs', min: 2, match: r => /spring broken|springs.*broken|helical spring|snubber spring|primary.*spring/i.test(r.remarks) },
+        { key: 'spring', label: 'Undergear / Springs', min: 2, match: r => r.tags.some(t => t.tag === 'Undergear Crack / Suspension Defect') },
+        { key: 'wheel', label: 'Wheel Defects', min: 2, match: r => r.tags.some(t => t.tag === 'Wheel Defect / Flat Tyre') },
         { key: 'hotaxle', label: 'Hot Axles', min: 2, match: r => r.tags.some(t => t.tag === 'Confirmed Hot Axle') },
         { key: 'glued', label: 'Glued Joint Defects', min: 2, match: r => /glued joint/i.test(r.remarks) },
-        { key: 'vdu', label: 'VDU/Panel/DL Blackouts', min: 2, match: r => r.tags.some(t => t.tag === 'Interlocking / Power Defect') },
+        { key: 'vdu', label: 'VDU/Panel/IPS/Battery Faults', min: 2, match: r => r.tags.some(t => t.tag === 'VDU / Panel Defective or Blank' || t.tag === 'IPS / Battery System Failure') },
         { key: 'jcb', label: 'JCB/Work Cable Cuts', min: 2, match: r => r.tags.some(t => t.tag === 'Procedural: Uncoordinated Work') },
       ];
 
